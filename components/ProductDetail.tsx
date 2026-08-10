@@ -7,12 +7,13 @@ import { getCopy } from "../lib/i18n/copy";
 import type { Locale } from "../lib/i18n/locales";
 import { localePath } from "../lib/i18n/routes";
 import type { Product } from "../lib/catalog/types";
-import { CartProvider, useCart } from "../features/cart/CartProvider";
+import { useCart } from "../features/cart/CartProvider";
 import { PreviewPanel } from "../features/live-preview/PreviewPanel";
 import styles from "./ProductDetail.module.css";
+import { SiteShell } from "./SiteShell";
 
 export function ProductDetail({ locale, product, related }: { locale: Locale; product: Product; related: Product[] }) {
-  return <CartProvider><ProductDetailContent locale={locale} product={product} related={related} /></CartProvider>;
+  return <SiteShell locale={locale} pathname={`/products/${product.slug}`}><ProductDetailContent locale={locale} product={product} related={related} /></SiteShell>;
 }
 
 function ProductDetailContent({ locale, product, related }: { locale: Locale; product: Product; related: Product[] }) {

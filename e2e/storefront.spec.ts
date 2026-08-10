@@ -59,3 +59,10 @@ test("商品详情与只读 Demo Admin 可访问", async ({ page }) => {
   await page.getByPlaceholder("Search orders").fill("lumen");
   await expect(page.getByRole("table")).toContainText("ORD-1042");
 });
+
+test("多页面目录、预览实验室与授权页可访问", async ({ page }) => {
+  for (const path of ["/en/products", "/en/products/templates", "/en/products/ui-kits", "/en/products/all-access", "/en/preview-lab", "/en/license"]) {
+    await page.goto(path);
+    await expect(page.getByRole("main")).toBeVisible();
+  }
+});

@@ -1,0 +1,8 @@
+"use client";
+import { useState } from "react";
+import type { CatalogCategory, CatalogSort } from "../../lib/catalog/categories";
+import { getSortedProducts } from "../../lib/catalog/categories";
+import type { Locale } from "../../lib/i18n/locales";
+import { CatalogTiles } from "./CatalogTiles";
+import styles from "./ProductCatalog.module.css";
+export function ProductCatalog({ locale, initialCategory = "all", title, intro }: { locale: Locale; initialCategory?: CatalogCategory; title: string; intro: string }) { const [category, setCategory] = useState<CatalogCategory>(initialCategory); const [sort, setSort] = useState<CatalogSort>("featured"); const zh = locale === "zh"; return <main className={styles.main}><header><p>{zh ? "产品目录" : "Product catalog"}</p><h1>{title}</h1><span>{intro}</span></header><div className={styles.controls}><div role="group" aria-label={zh ? "产品分类" : "Product category"}>{(["all", "templates", "ui-kits"] as const).map((item) => <button className={category === item ? styles.active : ""} key={item} onClick={() => setCategory(item)} type="button">{item === "all" ? (zh ? "全部" : "All") : item === "templates" ? (zh ? "网站模板" : "Website templates") : (zh ? "UI 套件" : "UI kits")}</button>)}</div><label>{zh ? "排序" : "Sort"}<select onChange={(event) => setSort(event.target.value as CatalogSort)} value={sort}><option value="featured">{zh ? "精选" : "Featured"}</option><option value="price-low">{zh ? "价格从低到高" : "Price: low to high"}</option><option value="price-high">{zh ? "价格从高到低" : "Price: high to low"}</option></select></label></div><CatalogTiles locale={locale} products={getSortedProducts(sort, category)} /></main>; }

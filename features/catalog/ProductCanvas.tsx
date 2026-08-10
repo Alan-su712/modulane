@@ -60,7 +60,7 @@ export function ProductCanvas({ locale }: { locale: Locale }) {
               <p>{product.category[locale]}</p>
               <h2>{product.name[locale]}</h2>
               <span>{product.summary[locale]}</span>
-              {featuredPreviewSlugs.includes(product.slug) && <ProductPreviewFragment compact slug={product.slug} />}
+              {featuredPreviewSlugs.includes(product.slug) && <ProductPreviewFragment compact locale={locale} slug={product.slug} />}
               <strong>${product.price}</strong>
               <div className={styles.actions}>
                 <button onClick={(event) => openPreview(product.slug, event.currentTarget)} type="button"><Eye aria-hidden="true" size={15} />{text.livePreview}</button>

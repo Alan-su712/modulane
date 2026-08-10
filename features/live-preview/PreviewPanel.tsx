@@ -16,7 +16,7 @@ export function PreviewPanel({ locale, slug }: { locale: Locale; slug: ProductSl
         <h2>{product.name[locale]}</h2>
         <span>{product.summary[locale]}</span>
       </header>
-      <ProductPreviewFragment slug={slug} />
+      <ProductPreviewFragment locale={locale} slug={slug} />
     </section>
   );
 }
