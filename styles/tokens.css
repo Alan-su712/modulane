@@ -1,0 +1,22 @@
+:root {
+  --canvas: #f6f4ee;
+  --surface: #eeece4;
+  --ink: #20251f;
+  --muted: #667067;
+  --line: #d8d7ce;
+  --line-strong: #bdbeb3;
+  --signal: #277b4d;
+  --signal-soft: #dcebdd;
+  --success: #277b4d;
+  --warning: #a46b1d;
+  --error: #aa4640;
+  --space-1: 0.4rem;
+  --space-2: 0.7rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2rem;
+  --space-6: 3rem;
+  --font-sans: "Aptos", "Segoe UI", Arial, sans-serif;
+  --font-mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  --ease: 160ms ease;
+}

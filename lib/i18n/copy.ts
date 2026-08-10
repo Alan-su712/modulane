@@ -1,0 +1,58 @@
+import type { Locale } from "./locales";
+
+export const copy = {
+  en: {
+    catalog: "Catalog",
+    demoAdmin: "Demo admin",
+    cart: "Cart",
+    openCart: "Open cart",
+    close: "Close",
+    livePreview: "Live preview",
+    addToCart: "Add to cart",
+    viewProduct: "View product",
+    included: "Included in All Access",
+    commercialLicense: "Commercial license · one project",
+    total: "Total",
+    remove: "Remove",
+    emptyCart: "Your cart is ready when you are.",
+    checkout: "Continue to checkout",
+    checkoutNote: "Checkout integration will be connected in the transaction phase.",
+    cartMode: "Test mode · no payment will be collected",
+    closePreview: "Close preview",
+    previewTitle: "Live preview",
+    detail: "Product details",
+    related: "Related building blocks",
+    files: "Included files",
+    technical: "Technical information",
+    noAuth: "Authentication is not configured in Phase 1.",
+  },
+  zh: {
+    catalog: "产品目录",
+    demoAdmin: "演示后台",
+    cart: "购物车",
+    openCart: "打开购物车",
+    close: "关闭",
+    livePreview: "实时预览",
+    addToCart: "加入购物车",
+    viewProduct: "查看产品",
+    included: "已包含在全套组合中",
+    commercialLicense: "商业许可证 · 一个项目",
+    total: "合计",
+    remove: "移除",
+    emptyCart: "需要时再把产品加入这里。",
+    checkout: "前往结算",
+    checkoutNote: "结算将在交易集成阶段接入。",
+    cartMode: "测试模式 · 不会收取费用",
+    closePreview: "关闭预览",
+    previewTitle: "实时预览",
+    detail: "产品详情",
+    related: "相关构建模块",
+    files: "包含文件",
+    technical: "技术信息",
+    noAuth: "第一阶段尚未配置认证。",
+  },
+} as const;
+
+export function getCopy(locale: Locale) {
+  return copy[locale];
+}
