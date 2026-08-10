@@ -16,6 +16,29 @@ test("实时预览可打开和关闭", async ({ page }) => {
   await expect(page.getByLabel("Live preview")).toHaveCount(0);
 });
 
+test("六个单品的实时预览与各自目录内容一致", async ({ page }) => {
+  const products = [
+    ["saas-launch-kit", "SaaS Launch Kit", "Marketing template", "launch"],
+    ["metric-dashboard", "Metric Dashboard", "Analytics UI kit", "metrics"],
+    ["ai-startup-kit", "AI Startup Kit", "Product template", "ai-workflow"],
+    ["developer-tool-kit", "Developer Tool Kit", "Developer template", "developer"],
+    ["fintech-launch", "Fintech Launch", "Fintech template", "fintech"],
+    ["admin-workspace", "Admin Workspace", "Admin UI kit", "admin"],
+  ] as const;
+
+  await page.goto("/en");
+
+  for (const [slug, name, category, fragment] of products) {
+    await page.getByTestId(`product-module-${slug}`).getByRole("button", { name: "Live preview" }).click();
+    const preview = page.getByTestId("live-preview-surface");
+    await expect(preview).toHaveAttribute("data-product-slug", slug);
+    await expect(preview).toContainText(name);
+    await expect(preview).toContainText(category);
+    await expect(preview.locator("[data-preview-fragment]")).toHaveAttribute("data-preview-fragment", fragment);
+    await page.keyboard.press("Escape");
+  }
+});
+
 test("Bundle 替换已加入的单品", async ({ page }) => {
   await page.goto("/en");
   const addButtons = page.getByRole("button", { name: "Add to cart" });

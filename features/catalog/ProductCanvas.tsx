@@ -10,8 +10,11 @@ import { getCopy } from "../../lib/i18n/copy";
 import type { Locale } from "../../lib/i18n/locales";
 import { localePath } from "../../lib/i18n/routes";
 import { useCart } from "../cart/CartProvider";
+import { ProductPreviewFragment } from "../live-preview/ProductPreviewFragment";
 import { PreviewPanel } from "../live-preview/PreviewPanel";
 import styles from "./ProductCanvas.module.css";
+
+const featuredPreviewSlugs: ProductSlug[] = ["metric-dashboard", "ai-startup-kit", "admin-workspace"];
 
 export function ProductCanvas({ locale }: { locale: Locale }) {
   const [preview, setPreview] = useState<ProductSlug | null>(null);
@@ -53,10 +56,11 @@ export function ProductCanvas({ locale }: { locale: Locale }) {
         </div>
         <div className={styles.productGrid} id="products">
           {products.map((product, index) => (
-            <article className={`${styles.product} ${styles[`product${index + 1}`] ?? ""}`} key={product.slug}>
+            <article className={`${styles.product} ${styles[`product${index + 1}`] ?? ""}`} data-testid={`product-module-${product.slug}`} key={product.slug}>
               <p>{product.category[locale]}</p>
               <h2>{product.name[locale]}</h2>
               <span>{product.summary[locale]}</span>
+              {featuredPreviewSlugs.includes(product.slug) && <ProductPreviewFragment compact slug={product.slug} />}
               <strong>${product.price}</strong>
               <div className={styles.actions}>
                 <button onClick={(event) => openPreview(product.slug, event.currentTarget)} type="button"><Eye aria-hidden="true" size={15} />{text.livePreview}</button>
