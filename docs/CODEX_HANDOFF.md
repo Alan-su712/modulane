@@ -16,6 +16,14 @@
 - 中文 Products 二级菜单读取 catalog 的中文显示名，slug 与英文显示名保持不变。
 - 最终截图、连续视频和捕获脚本：`scripts/capture-p1-final.mjs`；输出目录为 `F:\AI-Web-Studio\portfolio-screenshots\modulane-p1-final`。
 
+## P1 最终 Acceptance Patch
+
+- 中文 All Access 的显示名统一为“计划通”；英文仍为 `All Access Bundle`，内部 `all-access-bundle` 标识、路由与购物车语义不变。
+- `/[locale]/products` 将计划通作为独立推荐商品置顶；筛选与排序只处理六个单品，模板与 UI 套件分类目录不展示计划通。
+- 产品菜单顺序为计划、全部产品、网站模板、UI 套件；前两项为直接入口，后两项打开对应产品面板，移动端沿用相同信息架构。
+- `CustomSelect` 在移动端通过文档根部的底部选择面板渲染，避免页面进入动画的 transform 改变 fixed 定位上下文；面板含遮罩、关闭按钮、安全区和滚动恢复。
+- Demo Admin 在移动端将订单数量移至筛选工具栏之后的单行元信息，避免中文数量文本逐字换行。
+
 ## 架构与路由
 
 - Next.js App Router、React、TypeScript、CSS Modules。

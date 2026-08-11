@@ -35,7 +35,7 @@ export const copy = {
     livePreview: "实时预览",
     addToCart: "加入购物车",
     viewProduct: "查看产品",
-    included: "已包含在全套组合中",
+    included: "已包含在计划通中",
     commercialLicense: "商业许可证 · 一个项目",
     total: "合计",
     remove: "移除",

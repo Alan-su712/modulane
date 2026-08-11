@@ -18,9 +18,9 @@ export function CartToast({ feedback, locale, onClose, onOpenCart, onUndo }: Pro
   const zh = locale === "zh";
   const canUndo = feedback.kind === "added" || feedback.kind === "bundle-replaced";
   const message = feedback.kind === "bundle-replaced"
-    ? (zh ? "已用全套组合替换当前选择" : "Your selection was replaced with All Access Bundle")
+    ? (zh ? "已用计划通替换当前选择" : "Your selection was replaced with All Access Bundle")
     : feedback.kind === "included-in-all-access"
-      ? (zh ? `${product?.name[locale] ?? "该产品"} 已包含在全套组合中` : `${product?.name[locale] ?? "This product"} is already included in All Access Bundle`)
+      ? (zh ? `${product?.name[locale] ?? "该产品"} 已包含在计划通中` : `${product?.name[locale] ?? "This product"} is already included in All Access Bundle`)
       : (zh ? `${product?.name[locale] ?? "产品"} 已加入购物车` : `${product?.name[locale] ?? "Product"} added to cart`);
 
   useEffect(() => {

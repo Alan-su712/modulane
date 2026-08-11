@@ -3,6 +3,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, ChevronDown } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { getMotionPreset } from "../../lib/motion/presets";
 import styles from "./CustomSelect.module.css";
@@ -25,6 +26,7 @@ export function CustomSelect<T extends string>({ className, label, onChange, opt
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(Math.max(0, options.findIndex((option) => option.value === value)));
   const [placement, setPlacement] = useState<"top" | "bottom">("bottom");
+  const [mobile, setMobile] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -34,11 +36,28 @@ export function CustomSelect<T extends string>({ className, label, onChange, opt
 
   useEffect(() => {
     const closeOutside = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+      const target = event.target as Node;
+      if (!rootRef.current?.contains(target) && !menuRef.current?.contains(target)) setOpen(false);
     };
     window.addEventListener("pointerdown", closeOutside);
     return () => window.removeEventListener("pointerdown", closeOutside);
   }, []);
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const query = window.matchMedia("(max-width: 650px)");
+    const update = () => setMobile(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    if (!open || !mobile) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [mobile, open]);
 
   useLayoutEffect(() => {
     if (!open || !triggerRef.current || !menuRef.current) return;
@@ -92,6 +111,54 @@ export function CustomSelect<T extends string>({ className, label, onChange, opt
     }
   };
 
+  const close = () => {
+    setOpen(false);
+    requestAnimationFrame(() => triggerRef.current?.focus());
+  };
+
+  const optionButtons = options.map((option, index) => <button
+    aria-disabled={option.disabled || undefined}
+    aria-selected={option.value === value}
+    className={[styles.option, index === activeIndex ? styles.active : undefined].filter(Boolean).join(" ")}
+    disabled={option.disabled}
+    id={`${listboxId}-${index}`}
+    key={option.value}
+    onClick={() => { onChange(option.value); close(); }}
+    onMouseEnter={() => setActiveIndex(index)}
+    role="option"
+    tabIndex={-1}
+    type="button"
+  >
+    <span>{option.label}</span>
+    {option.value === value && <Check aria-hidden="true" size={14} />}
+  </button>);
+
+  const desktopMenu = <AnimatePresence>
+    {open && !mobile && <motion.div
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      aria-label={label}
+      className={styles.menu}
+      data-placement={placement}
+      exit={{ opacity: 0, scale: 0.985, y: placement === "bottom" ? -4 : 4 }}
+      id={listboxId}
+      initial={reduceMotion ? false : { opacity: 0, scale: 0.98, y: placement === "bottom" ? -6 : 6 }}
+      ref={menuRef}
+      role="listbox"
+      transition={getMotionPreset("menu", reduceMotion)}
+    >
+      {optionButtons}
+    </motion.div>}
+  </AnimatePresence>;
+
+  const mobileSheet = typeof document === "undefined" ? null : createPortal(<AnimatePresence>
+    {open && mobile && <motion.div animate={{ opacity: 1 }} className={styles.backdrop} exit={{ opacity: 0 }} initial={reduceMotion ? false : { opacity: 0 }} onPointerDown={close} transition={getMotionPreset("menu", reduceMotion)}>
+      <motion.div animate={{ opacity: 1, y: 0 }} aria-label={label} aria-modal="true" className={styles.sheet} exit={{ opacity: 0, y: 12 }} initial={reduceMotion ? false : { opacity: 0, y: 16 }} onPointerDown={(event) => event.stopPropagation()} ref={menuRef} role="dialog" transition={getMotionPreset("menu", reduceMotion)}>
+        <div className={styles.sheetHeader}><span>{label}</span><button aria-label={`Close ${label}`} onClick={close} type="button">×</button></div>
+        <div aria-label={label} className={styles.options} id={listboxId} role="listbox">{optionButtons}</div>
+      </motion.div>
+    </motion.div>}
+  </AnimatePresence>, document.body);
+
   return <div className={[styles.root, className].filter(Boolean).join(" ")} ref={rootRef}>
     <span className={styles.label}>{label}</span>
     <button
@@ -113,37 +180,7 @@ export function CustomSelect<T extends string>({ className, label, onChange, opt
       <span>{selected.label}</span>
       <motion.span animate={{ rotate: open ? 180 : 0 }} aria-hidden="true" transition={{ duration: reduceMotion ? 0 : 0.18 }}><ChevronDown size={14} /></motion.span>
     </button>
-    <AnimatePresence>
-      {open && <motion.div
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        aria-label={label}
-        className={styles.menu}
-        data-placement={placement}
-        exit={{ opacity: 0, scale: 0.985, y: placement === "bottom" ? -4 : 4 }}
-        id={listboxId}
-        initial={reduceMotion ? false : { opacity: 0, scale: 0.98, y: placement === "bottom" ? -6 : 6 }}
-        ref={menuRef}
-        role="listbox"
-        transition={getMotionPreset("menu", reduceMotion)}
-      >
-        {options.map((option, index) => <button
-          aria-disabled={option.disabled || undefined}
-          aria-selected={option.value === value}
-          className={index === activeIndex ? styles.active : undefined}
-          disabled={option.disabled}
-          id={`${listboxId}-${index}`}
-          key={option.value}
-          onClick={() => { onChange(option.value); setOpen(false); triggerRef.current?.focus(); }}
-          onMouseEnter={() => setActiveIndex(index)}
-          onMouseDown={(event) => event.preventDefault()}
-          role="option"
-          tabIndex={-1}
-          type="button"
-        >
-          <span>{option.label}</span>
-          {option.value === value && <Check aria-hidden="true" size={14} />}
-        </button>)}
-      </motion.div>}
-    </AnimatePresence>
+    {desktopMenu}
+    {mobileSheet}
   </div>;
 }

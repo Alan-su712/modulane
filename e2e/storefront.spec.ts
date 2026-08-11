@@ -31,6 +31,32 @@ test("中文 Products 子菜单使用本地化产品显示名", async ({ page })
   await expect(page.getByRole("menu", { name: "UI 套件" })).toContainText("后台工作台");
 });
 
+test("产品菜单按计划、全部产品、模板和 UI 套件组织桌面与移动入口", async ({ page }) => {
+  await page.goto("/zh");
+  await page.getByRole("button", { name: "产品" }).click();
+  const menu = page.getByRole("menu", { exact: true, name: "产品" });
+  const menuPrimary = menu.locator("[class*='groupList']");
+  const plan = menuPrimary.getByRole("menuitem", { name: /^计划通/ });
+  await expect(plan).toHaveAttribute("href", "/zh/products/all-access");
+  await expect(menuPrimary.getByRole("menuitem", { name: "全部产品" })).toHaveAttribute("href", "/zh/products");
+  await page.getByRole("menuitem", { name: "网站模板" }).hover();
+  const templates = page.getByRole("menu", { name: "网站模板" });
+  await expect(templates).toContainText("SaaS 发布套件");
+  await expect(templates).not.toContainText("计划通");
+  await page.getByRole("menuitem", { name: "UI 套件" }).hover();
+  const kits = page.getByRole("menu", { name: "UI 套件" });
+  await expect(kits).toContainText("指标仪表盘");
+  await expect(kits).not.toContainText("计划通");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "打开菜单" }).click();
+  const mobile = page.getByRole("navigation", { name: "移动导航" });
+  await expect(mobile.getByRole("link", { name: /^计划通/ })).toHaveAttribute("href", "/zh/products/all-access");
+  await expect(mobile.getByRole("link", { name: "全部产品" })).toHaveAttribute("href", "/zh/products");
+  await expect(mobile.getByRole("link", { name: "SaaS 发布套件" })).toBeVisible();
+  await expect(mobile.getByRole("link", { name: "指标仪表盘" })).toBeVisible();
+});
+
 test("六个产品详情使用统一演示内边距", async ({ page }) => {
   for (const slug of ["saas-launch-kit", "metric-dashboard", "ai-startup-kit", "developer-tool-kit", "fintech-launch", "admin-workspace"]) {
     await page.goto(`/en/products/${slug}`);
@@ -63,6 +89,23 @@ test("目录筛选和排序展示真实产品", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Admin Workspace" })).toBeVisible();
   await page.getByRole("combobox", { name: "Sort" }).click();
   await page.getByRole("option", { name: "Price: high to low" }).click();
+});
+
+test("推荐计划固定在产品目录顶部且不参与单品排序", async ({ page }) => {
+  await page.goto("/en/products");
+  const articles = page.getByRole("article");
+  await expect(articles.first().getByRole("heading", { name: "All Access Bundle" })).toBeVisible();
+  await page.getByRole("combobox", { name: "Sort" }).click();
+  await page.getByRole("option", { name: "Price: high to low" }).click();
+  await expect(articles.first().getByRole("heading", { name: "All Access Bundle" })).toBeVisible();
+  await expect(articles).toHaveCount(7);
+
+  await page.goto("/en/products/templates");
+  await expect(page.getByRole("article")).toHaveCount(4);
+  await expect(page.getByRole("heading", { name: "All Access Bundle" })).toHaveCount(0);
+  await page.goto("/en/products/ui-kits");
+  await expect(page.getByRole("article")).toHaveCount(2);
+  await expect(page.getByRole("heading", { name: "All Access Bundle" })).toHaveCount(0);
 });
 
 test("Preview Lab 与购物车保持交互", async ({ page }) => {
@@ -121,6 +164,41 @@ test("移动导航、购物车焦点回归与后台详情可用", async ({ page 
   const row = page.getByRole("row").filter({ hasText: "ORD-1042" });
   await row.click();
   await expect(page.getByRole("complementary", { name: "Order details" })).toContainText("ORD-1042");
+});
+
+test("移动端中文选择器以底部选择面板完成后台筛选、排序和产品排序", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  await page.goto("/zh/demo-admin");
+  const count = page.getByText("6 条演示订单", { exact: true });
+  await expect(count).toBeVisible();
+  const countBox = await count.boundingBox();
+  expect(countBox?.width).toBeGreaterThan(100);
+  expect(countBox?.height).toBeLessThan(48);
+  const status = page.getByRole("combobox", { name: "状态" });
+  await status.click();
+  const statusSheet = page.getByRole("dialog", { name: "状态" });
+  await expect(statusSheet).toBeVisible();
+  await statusSheet.getByRole("option", { name: "已付款" }).click();
+  await expect(status).toContainText("已付款");
+  await expect(statusSheet).toHaveCount(0);
+  await expect(page.getByRole("row")).toHaveCount(2);
+
+  const sort = page.getByRole("combobox", { name: "排序订单" });
+  await sort.click();
+  const sortSheet = page.getByRole("dialog", { name: "排序订单" });
+  await expect(sortSheet).toBeVisible();
+  await sortSheet.getByRole("option", { name: "金额最高" }).click();
+  await expect(sort).toContainText("金额最高");
+  await expect(page.getByRole("row").first()).toContainText("ORD-1042");
+
+  await page.goto("/zh/products");
+  const productsSort = page.getByRole("combobox", { name: "排序" });
+  await productsSort.click();
+  const productsSheet = page.getByRole("dialog", { name: "排序" });
+  await expect(productsSheet).toBeVisible();
+  await productsSheet.getByRole("option", { name: "价格从高到低" }).click();
+  await expect(productsSort).toContainText("价格从高到低");
 });
 
 test("减弱动效偏好不阻断交互", async ({ page }) => {

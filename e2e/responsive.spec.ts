@@ -25,8 +25,10 @@ test("390px 核心页面与交互层没有横向溢出", async ({ page }) => {
 
   await page.goto("/en/products");
   await page.getByRole("combobox", { name: "Sort" }).click();
-  await expect(page.getByRole("listbox", { name: "Sort" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Sort" })).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Sort" })).toHaveCount(0);
 
   const metric = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Metric Dashboard" }) });
   await metric.getByRole("button", { name: "Add to cart" }).click();

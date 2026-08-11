@@ -3,10 +3,14 @@ import { describe, expect, it } from "vitest";
 import { getProduct, products } from "./products";
 
 describe("商品目录", () => {
-  it("包含六个单品和一个全套组合", () => {
+  it("保留计划通的内部标识，只更改中文展示名称", () => {
     expect(products).toHaveLength(7);
     expect(products.filter((product) => product.kind === "single")).toHaveLength(6);
-    expect(getProduct("all-access-bundle")?.price).toBe(249);
+    expect(getProduct("all-access-bundle")).toMatchObject({
+      slug: "all-access-bundle",
+      price: 249,
+      name: { en: "All Access Bundle", zh: "计划通" },
+    });
   });
 
   it("使用唯一 slug 和美元定价", () => {
