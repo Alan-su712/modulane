@@ -9,7 +9,7 @@ describe("商品目录", () => {
     expect(getProduct("all-access-bundle")).toMatchObject({
       slug: "all-access-bundle",
       price: 249,
-      name: { en: "All Access Bundle", zh: "计划通" },
+      name: { en: "Modulane Pass", zh: "计划通" },
     });
   });
 

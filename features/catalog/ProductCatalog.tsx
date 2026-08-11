@@ -29,7 +29,7 @@ export function ProductCatalog({ locale, initialCategory = "all", title, intro }
   return <main className={styles.main}>
     <header><p>{zh ? "产品目录" : "Product catalog"}</p><h1>{title}</h1><span>{intro}</span></header>
     {initialCategory === "all" && <article aria-label={zh ? "推荐" : "Recommended"} className={styles.featured}>
-      <div><p>{zh ? "推荐" : "Recommended"}</p><h2>{plan.name[locale]}</h2><span>{plan.summary[locale]}</span><div className={styles.featuredMeta}><strong>${plan.price}</strong><span>{zh ? "6 个产品" : "6 products"}</span><span>{zh ? "商业授权" : "Commercial license"}</span></div><div className={styles.featuredActions}><Link href={localePath(locale, "/products/all-access")}>{zh ? "查看计划" : "View plan"}<ArrowRight aria-hidden="true" size={14} /></Link><button onClick={() => add(plan.slug)} type="button"><Plus aria-hidden="true" size={14} />{zh ? "加入购物车" : "Add to cart"}</button></div></div>
+      <div><p>{zh ? "推荐" : "Recommended"}</p><h2>{plan.name[locale]}</h2><span>{plan.summary[locale]}</span><div className={styles.featuredMeta}><strong>${plan.price}</strong><span>{zh ? "6 个产品" : "6 products"}</span><span>{zh ? "商业授权" : "Commercial license"}</span></div><div className={styles.featuredActions}><Link href={localePath(locale, "/products/all-access")}>{zh ? "查看计划通" : "Explore Modulane Pass"}<ArrowRight aria-hidden="true" size={14} /></Link><button onClick={() => add(plan.slug)} type="button"><Plus aria-hidden="true" size={14} />{zh ? "加入购物车" : "Add to cart"}</button></div></div>
       <ProductPreviewFragment compact locale={locale} slug={plan.slug} />
     </article>}
     <div className={styles.controls}>

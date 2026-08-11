@@ -18,7 +18,7 @@ import styles from "./SiteShell.module.css";
 type Props = { children: React.ReactNode; locale: Locale; pathname?: string };
 
 const copy = {
-  en: { home: "Home", products: "Products", plan: "Plan", recommended: "Recommended", all: "All products", templates: "Website templates", kits: "UI kits", bundle: "All Access Bundle", preview: "Preview Lab", license: "License", admin: "Demo Admin", menu: "Open menu", close: "Close menu", cart: "Cart", openCart: "Open cart", footer: "Digital building blocks for modern product teams." },
+  en: { home: "Home", products: "Products", plan: "Modulane Pass", recommended: "Recommended", all: "All products", templates: "Website templates", kits: "UI kits", bundle: "Modulane Pass", preview: "Preview Lab", license: "License", admin: "Demo Admin", menu: "Open menu", close: "Close menu", cart: "Cart", openCart: "Open cart", footer: "Digital building blocks for modern product teams." },
   zh: { home: "首页", products: "产品", plan: "计划通", recommended: "推荐", all: "全部产品", templates: "网站模板", kits: "UI 套件", bundle: "计划通", preview: "预览实验室", license: "授权说明", admin: "演示后台", menu: "打开菜单", close: "关闭菜单", cart: "购物车", openCart: "打开购物车", footer: "为现代产品团队打造的数字构建模块。" },
 } as const;
 
@@ -79,17 +79,15 @@ function ShellContent({ children, locale, pathname }: Props) {
         <div className={styles.productMenu} ref={menuRef}>
           <button aria-expanded={productsOpen} aria-haspopup="menu" onClick={() => setProductsOpen((value) => !value)} onKeyDown={(event) => { if (event.key === "ArrowDown") { event.preventDefault(); setProductsOpen(true); requestAnimationFrame(() => focusGroup(0)); } }} ref={productButtonRef} type="button">{text.products}<motion.span animate={{ rotate: productsOpen ? 180 : 0 }} aria-hidden="true" transition={menuTransition}><ChevronDown size={13} /></motion.span></button>
           <AnimatePresence>
-            {productsOpen && <motion.div animate={{ opacity: 1, scale: 1, y: 0 }} aria-label={text.products} className={styles.dropdown} exit={{ opacity: 0, scale: 0.985, y: -5 }} initial={reduceMotion ? false : { opacity: 0, scale: 0.98, y: -7 }} role="menu" transition={menuTransition}>
+            {productsOpen && <motion.div animate={{ opacity: 1, y: 0 }} aria-label={text.products} className={styles.dropdown} exit={{ opacity: 0, y: -4 }} initial={reduceMotion ? false : { opacity: 0, y: -6 }} role="menu" transition={menuTransition}>
               <div className={styles.groupList}>
                 {directProducts.map((item) => <Link className={item.note ? styles.groupDirectRecommended : styles.groupDirect} href={localePath(locale, item.href)} key={item.href} onClick={() => closeProducts()} role="menuitem"><span>{item.label}</span>{item.note && <small>{item.note}</small>}</Link>)}
                 {productGroups.map((group, index) => <button aria-expanded={activeGroup === index} aria-haspopup="menu" className={activeGroup === index ? styles.groupActive : undefined} key={group.label} onFocus={() => setActiveGroup(index)} onKeyDown={(event) => { if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); focusGroup(index + (event.key === "ArrowDown" ? 1 : -1)); } else if (event.key === "ArrowRight") { event.preventDefault(); submenuRef.current?.querySelector<HTMLElement>("[role='menuitem']")?.focus(); } }} onMouseEnter={() => setActiveGroup(index)} ref={(node) => { groupRefs.current[index] = node; }} role="menuitem" type="button"><span>{group.label}</span><ChevronRight aria-hidden="true" size={14} /></button>)}
               </div>
-              <AnimatePresence mode="popLayout" initial={false}>
-                <motion.div animate={{ opacity: 1, x: 0 }} aria-label={productGroups[activeGroup].label} className={styles.submenu} exit={{ opacity: 0, x: -5 }} key={productGroups[activeGroup].label} initial={reduceMotion ? false : { opacity: 0, x: 7 }} onKeyDown={(event) => { if (event.key === "ArrowLeft") { event.preventDefault(); groupRefs.current[activeGroup]?.focus(); } }} ref={submenuRef} role="menu" transition={menuTransition}>
+              <div aria-label={productGroups[activeGroup].label} className={styles.submenu} onKeyDown={(event) => { if (event.key === "ArrowLeft") { event.preventDefault(); groupRefs.current[activeGroup]?.focus(); } }} ref={submenuRef} role="menu">
                   <span>{productGroups[activeGroup].label}</span>
                   {productGroups[activeGroup].items.map(([href, label]) => <Link href={localePath(locale, href)} key={href} onClick={() => closeProducts()} role="menuitem">{label}<ChevronRight aria-hidden="true" size={13} /></Link>)}
-                </motion.div>
-              </AnimatePresence>
+              </div>
             </motion.div>}
           </AnimatePresence>
         </div>

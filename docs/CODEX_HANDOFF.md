@@ -24,6 +24,14 @@
 - `CustomSelect` 在移动端通过文档根部的底部选择面板渲染，避免页面进入动画的 transform 改变 fixed 定位上下文；面板含遮罩、关闭按钮、安全区和滚动恢复。
 - Demo Admin 在移动端将订单数量移至筛选工具栏之后的单行元信息，避免中文数量文本逐字换行。
 
+## P1 最终热修
+
+- 推荐产品的公开英文名称统一为 `Modulane Pass`；中文仍为“计划通”，内部 `all-access-bundle` 标识、路由与后续交易映射保持不变。
+- Mega Menu 移除会改变 surface 几何的缩放与二级面板 layout 退出；overlay 的宽高固定，只保留轻量透明度和纵向过渡。
+- Demo Admin 的订单行不再使用 Motion layout 插值；筛选、排序与 inspector 切换保持表格壳层坐标稳定。
+- 首页 Hero 重新平衡桌面列比例、标题尺寸、间距与首屏高度；1366×768、1440×900、1920×1080 均可完整显示主内容和 CTA。
+- POST-P2 OPTIONAL POLISH：Spatial Showcase visual redesign / CSS spatial replacement。本轮不修改空间展示。
+
 ## 架构与路由
 
 - Next.js App Router、React、TypeScript、CSS Modules。

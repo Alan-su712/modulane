@@ -7,6 +7,6 @@ import { pageMetadata } from "../../../../lib/seo/page-metadata";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const locale = getLocale((await params).locale);
-  return locale ? pageMetadata(locale, "/products/all-access", locale === "zh" ? "计划通｜Modulane" : "All Access Bundle | Modulane", locale === "zh" ? "一次获得 Modulane 的全部产品、商业授权与后续更新。" : "Get every Modulane product, commercial license, and future updates in one collection.") : {};
+  return locale ? pageMetadata(locale, "/products/all-access", locale === "zh" ? "计划通｜Modulane" : "Modulane Pass | Modulane", locale === "zh" ? "一次获得 Modulane 的全部产品、商业授权与后续更新。" : "Get every Modulane product, commercial license, and future updates in one collection.") : {};
 }
 export default async function AllAccessRoute({ params }: { params: Promise<{ locale: string }> }) { const locale = getLocale((await params).locale); if (!locale) notFound(); return <SiteShell locale={locale} pathname="/products/all-access"><AllAccessPage locale={locale} /></SiteShell>; }

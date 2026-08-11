@@ -7,7 +7,7 @@
 .productMenu { position: relative; }
 .productMenu > button { display: inline-flex; align-items: center; gap: 0.2rem; }
 .productMenu > button > span { display: inline-flex; }
-.dropdown { position: absolute; top: calc(100% + 1rem); left: 50%; display: grid; grid-template-columns: minmax(10.5rem, 0.8fr) minmax(15rem, 1.2fr); width: min(34rem, calc(100vw - 2rem)); padding: var(--inset-compact); border: 1px solid var(--structure); background: var(--surface-elevated); box-shadow: var(--shadow-elevated); transform-origin: top left; }
+.dropdown { position: absolute; top: calc(100% + 1rem); left: 50%; display: grid; grid-template-columns: minmax(10.5rem, 0.8fr) minmax(15rem, 1.2fr); width: min(34rem, calc(100vw - 2rem)); height: 13.625rem; padding: var(--inset-compact); border: 1px solid var(--structure); background: var(--surface-elevated); box-shadow: var(--shadow-elevated); }
 .groupList { display: grid; align-content: start; gap: 0.2rem; padding-right: var(--inset-compact); border-right: 1px solid var(--structure); }
 .groupList button, .groupList a { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; min-height: 2.55rem; padding: 0.65rem var(--inset-compact); border: 0; background: transparent; color: var(--ink); font-size: 0.76rem; text-align: left; text-decoration: none; cursor: pointer; }
 .groupList button:hover, .groupList .groupActive, .groupList a:hover { background: var(--signal-soft); color: var(--signal-hover); }

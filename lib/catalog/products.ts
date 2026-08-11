@@ -91,7 +91,7 @@ export const products: Product[] = [
     price: 249,
     currency: "USD",
     category: { en: "Complete collection", zh: "完整组合" },
-    name: { en: "All Access Bundle", zh: "计划通" },
+    name: { en: "Modulane Pass", zh: "计划通" },
     summary: {
       en: "Every Modulane product in one commercial license collection.",
       zh: "一次获得全部 Modulane 产品的商业授权组合。",

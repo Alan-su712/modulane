@@ -18,6 +18,44 @@ test("Products 下拉菜单支持打开和 Escape 关闭", async ({ page }) => {
   await expect(page.getByRole("menu", { exact: true, name: "Products" })).toHaveCount(0);
 });
 
+test("Products Mega Menu 在开合和二级切换时保持外层几何稳定", async ({ page }) => {
+  await page.goto("/en");
+  await page.waitForTimeout(500);
+  const trigger = page.getByRole("button", { name: "Products" });
+  const hero = page.locator("main > section:first-child");
+  const before = await hero.boundingBox();
+
+  await trigger.click();
+  const menu = page.getByRole("menu", { exact: true, name: "Products" });
+  await expect(menu).toBeVisible();
+  const openingWidths = await menu.evaluate(async (element) => {
+    const widths: number[] = [];
+    for (let index = 0; index < 8; index += 1) {
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      widths.push(element.getBoundingClientRect().width);
+    }
+    return widths;
+  });
+  expect(Math.max(...openingWidths) - Math.min(...openingWidths)).toBeLessThanOrEqual(1);
+
+  for (let index = 0; index < 10; index += 1) {
+    await page.getByRole("menuitem", { name: "UI kits" }).hover();
+    await page.getByRole("menuitem", { name: "Website templates" }).hover();
+  }
+  const after = await hero.boundingBox();
+  expect(after?.y).toBeCloseTo(before?.y ?? 0, 1);
+  expect(after?.height).toBeCloseTo(before?.height ?? 0, 1);
+  await trigger.click();
+  await expect(menu).toHaveCount(0);
+
+  for (let index = 0; index < 10; index += 1) {
+    await trigger.click();
+    await expect(menu).toBeVisible();
+    await trigger.click();
+    await expect(menu).toHaveCount(0);
+  }
+});
+
 test("中文 Products 子菜单使用本地化产品显示名", async ({ page }) => {
   await page.goto("/zh");
   await page.getByRole("button", { name: "产品" }).click();
@@ -94,18 +132,69 @@ test("目录筛选和排序展示真实产品", async ({ page }) => {
 test("推荐计划固定在产品目录顶部且不参与单品排序", async ({ page }) => {
   await page.goto("/en/products");
   const articles = page.getByRole("article");
-  await expect(articles.first().getByRole("heading", { name: "All Access Bundle" })).toBeVisible();
+  await expect(articles.first().getByRole("heading", { name: "Modulane Pass" })).toBeVisible();
   await page.getByRole("combobox", { name: "Sort" }).click();
   await page.getByRole("option", { name: "Price: high to low" }).click();
-  await expect(articles.first().getByRole("heading", { name: "All Access Bundle" })).toBeVisible();
+  await expect(articles.first().getByRole("heading", { name: "Modulane Pass" })).toBeVisible();
   await expect(articles).toHaveCount(7);
 
   await page.goto("/en/products/templates");
   await expect(page.getByRole("article")).toHaveCount(4);
-  await expect(page.getByRole("heading", { name: "All Access Bundle" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Modulane Pass" })).toHaveCount(0);
   await page.goto("/en/products/ui-kits");
   await expect(page.getByRole("article")).toHaveCount(2);
-  await expect(page.getByRole("heading", { name: "All Access Bundle" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Modulane Pass" })).toHaveCount(0);
+});
+
+test("首页桌面首屏完整显示 CTA 与主 Hero", async ({ page }) => {
+  for (const [width, height] of [[1366, 768], [1440, 900], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/en");
+    const hero = page.locator("main > section:first-child");
+    await expect(hero.getByRole("link", { name: "Browse all products" })).toBeVisible();
+    await expect(hero.getByRole("link", { name: "Explore Preview Lab" })).toBeVisible();
+    const heroBox = await hero.boundingBox();
+    expect((heroBox?.y ?? 0) + (heroBox?.height ?? 0)).toBeLessThanOrEqual(height);
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/en");
+  const mobileHero = page.locator("main > section:first-child");
+  await expect(mobileHero.getByRole("link", { name: "Browse all products" })).toBeVisible();
+  await expect(mobileHero.getByRole("link", { name: "Explore Preview Lab" })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test("Modulane Pass 是英文公开名称", async ({ page }) => {
+  await page.goto("/en/products");
+  await expect(page.getByRole("heading", { name: "Modulane Pass" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Explore Modulane Pass" })).toBeVisible();
+  await page.getByRole("button", { name: "Products" }).click();
+  await expect(page.getByRole("menuitem", { name: /^Modulane Pass/ })).toHaveAttribute("href", "/en/products/all-access");
+});
+
+test("Demo Admin 快速筛选、排序与订单切换不对表格坐标做 layout 插值", async ({ page }) => {
+  await page.goto("/en/demo-admin");
+  await page.waitForTimeout(500);
+
+  for (const status of ["Paid", "Delivered", "Pending", "All statuses"]) {
+    await page.getByRole("combobox", { name: "Status" }).click();
+    await page.getByRole("option", { name: status }).click();
+    const transforms = await page.locator("tbody tr").evaluateAll((rows) => rows.map((row) => getComputedStyle(row).transform));
+    expect(transforms.every((transform) => transform === "none")).toBe(true);
+  }
+
+  for (const sort of ["Highest amount", "Latest first"]) {
+    await page.getByRole("combobox", { name: "Sort orders" }).click();
+    await page.getByRole("option", { name: sort }).click();
+    const transforms = await page.locator("tbody tr").evaluateAll((rows) => rows.map((row) => getComputedStyle(row).transform));
+    expect(transforms.every((transform) => transform === "none")).toBe(true);
+  }
+
+  for (const order of ["ORD-1041", "ORD-1039", "ORD-1042"]) {
+    await page.getByRole("row").filter({ hasText: order }).click();
+    await expect(page.getByRole("complementary", { name: "Order details" })).toContainText(order);
+  }
 });
 
 test("Preview Lab 与购物车保持交互", async ({ page }) => {
@@ -122,10 +211,10 @@ test("组合包替换单品", async ({ page }) => {
   await page.goto("/en/products");
   const metric = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Metric Dashboard" }) });
   await metric.getByRole("button", { name: "Add to cart" }).click();
-  const bundle = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "All Access Bundle" }) });
+  const bundle = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Modulane Pass" }) });
   await bundle.getByRole("button", { name: "Add to cart" }).click();
   await page.getByRole("button", { name: "Open cart" }).click();
-  await expect(page.getByRole("dialog")).toContainText("All Access Bundle");
+  await expect(page.getByRole("dialog")).toContainText("Modulane Pass");
   await expect(page.getByRole("dialog")).not.toContainText("Metric Dashboard");
 });
 

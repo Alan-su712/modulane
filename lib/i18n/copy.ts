@@ -10,7 +10,7 @@ export const copy = {
     livePreview: "Live preview",
     addToCart: "Add to cart",
     viewProduct: "View product",
-    included: "Included in All Access",
+    included: "Included in Modulane Pass",
     commercialLicense: "Commercial license · one project",
     total: "Total",
     remove: "Remove",
