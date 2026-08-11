@@ -8,8 +8,13 @@ describe("Kinetic Modular Gallery 空间配置", () => {
     expect(new Set(spatialProducts.map((product) => product.slug)).size).toBe(6);
     expect(new Set(spatialProducts.map((product) => product.moduleType)).size).toBe(6);
     expect(new Set(spatialProducts.map((product) => product.position.join(":"))).size).toBe(6);
-    expect(new Set(spatialProducts.map((product) => product.focusPosition.join(":"))).size).toBe(6);
-    expect(spatialProducts.every((product) => product.focusTarget.join(":") === product.position.join(":"))).toBe(true);
+    expect(new Set(spatialProducts.map((product) => product.focus.position.join(":"))).size).toBe(6);
+    expect(spatialProducts.every((product) => product.focus.target.join(":") === product.position.join(":"))).toBe(true);
+    expect(spatialProducts.every((product) => Math.hypot(
+      product.focus.position[0] - product.focus.target[0],
+      product.focus.position[1] - product.focus.target[1],
+      product.focus.position[2] - product.focus.target[2],
+    ) >= 6.2)).toBe(true);
 
     const outerDepth = spatialProducts[0].position[2];
     const centreDepth = spatialProducts[2].position[2];

@@ -4,6 +4,7 @@ import type { ThreeEvent } from "@react-three/fiber";
 import { useRef, useState } from "react";
 
 import type { ProductSlug } from "../../lib/catalog/types";
+import { isSpatialClick } from "./spatial-interaction";
 import type { SpatialProduct } from "./spatial-products";
 
 type Tuple3 = [number, number, number];
@@ -50,6 +51,7 @@ function EmbeddedInterface({ product, z }: { product: SpatialProduct; z: number 
 export function SpatialProductModule({ product, selected, onFocus }: { product: SpatialProduct; selected: boolean; onFocus: (slug: ProductSlug) => void }) {
   const [hovered, setHovered] = useState(false);
   const pointerStart = useRef<{ x: number; y: number; id: number } | null>(null);
+  const dragged = useRef(false);
   const [width, height, depth] = product.size;
   const front = depth / 2 + 0.055;
   const scale = selected ? 1.055 : hovered ? 1.025 : 1;
@@ -57,19 +59,24 @@ export function SpatialProductModule({ product, selected, onFocus }: { product: 
   const onPointerDown = (event: ThreeEvent<PointerEvent>) => {
     pointerStart.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
     (event.target as Element).setPointerCapture?.(event.pointerId);
+    dragged.current = false;
     document.body.style.cursor = "grabbing";
+  };
+  const onPointerMove = (event: ThreeEvent<PointerEvent>) => {
+    const start = pointerStart.current;
+    if (start?.id === event.pointerId && !isSpatialClick(start, { x: event.clientX, y: event.clientY })) dragged.current = true;
   };
   const onPointerUp = (event: ThreeEvent<PointerEvent>) => {
     const start = pointerStart.current;
     pointerStart.current = null;
     (event.target as Element).releasePointerCapture?.(event.pointerId);
     document.body.style.cursor = hovered ? "grab" : "default";
-    if (!start || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 6) return;
+    if (!start || dragged.current || !isSpatialClick(start, { x: event.clientX, y: event.clientY })) return;
     event.stopPropagation();
     onFocus(product.slug);
   };
 
-  return <group onPointerDown={onPointerDown} onPointerOut={() => { setHovered(false); document.body.style.cursor = "default"; }} onPointerOver={() => { setHovered(true); document.body.style.cursor = "grab"; }} onPointerUp={onPointerUp} position={product.position} rotation={product.rotation} scale={scale}>
+  return <group onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerOut={() => { setHovered(false); document.body.style.cursor = "default"; }} onPointerOver={() => { setHovered(true); document.body.style.cursor = "grab"; }} onPointerUp={onPointerUp} position={product.position} rotation={product.rotation} scale={scale}>
     <mesh position={[0, -height / 2 - 0.15, -0.04]}><boxGeometry args={[width * 0.62, 0.16, depth * 1.8]} /><meshStandardMaterial color="#303832" roughness={0.88} /></mesh>
     <mesh position={[0, 0, -0.02]}><boxGeometry args={[width + 0.14, height + 0.14, depth]} /><meshStandardMaterial color="#222a25" roughness={0.78} /></mesh>
     <mesh position={[0, 0, depth / 2 + 0.01]}><boxGeometry args={[width, height, 0.075]} /><meshStandardMaterial color="#f7f5ef" roughness={0.94} /></mesh>

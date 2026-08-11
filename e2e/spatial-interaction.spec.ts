@@ -10,6 +10,7 @@ test("桌面空间展廊保持单一画布并支持拖拽与确定性聚焦", as
   const canvas = gallery.locator("canvas");
   await expect(canvas).toHaveCount(1);
   await expect(gallery).toHaveAttribute("data-focused-product", "overview");
+  await expect(gallery).toHaveAttribute("data-camera-product", "overview");
   await page.waitForTimeout(900);
 
   const box = await canvas.boundingBox();
@@ -38,6 +39,8 @@ test("桌面空间展廊保持单一画布并支持拖拽与确定性聚焦", as
     await page.waitForTimeout(250);
   }
   await expect(stage(page)).toHaveAttribute("data-focused-product", "developer-tool-kit");
+  await expect(stage(page)).toHaveAttribute("data-camera-product", "developer-tool-kit");
+  await expect(stage(page)).toHaveAttribute("data-camera-target", "1.08:0.95:0.27");
   await expect(resetCanvas).toHaveCount(1);
 
   const developer = page.getByRole("button", { name: /Developer Tool Kit/ });
@@ -50,6 +53,8 @@ test("桌面空间展廊保持单一画布并支持拖拽与确定性聚焦", as
   const admin = page.getByRole("button", { name: /Admin Workspace/ });
   await admin.click();
   await expect(stage(page)).toHaveAttribute("data-focused-product", "admin-workspace");
+  await expect(stage(page)).toHaveAttribute("data-camera-product", "admin-workspace");
+  await expect(stage(page)).toHaveAttribute("data-camera-target", "4.78:0.22:-1.72");
   await expect(admin).toHaveAttribute("aria-pressed", "true");
   await expect(resetCanvas).toHaveCount(1);
 

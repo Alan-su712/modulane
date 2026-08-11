@@ -12,7 +12,7 @@ import { localePath } from "../../lib/i18n/routes";
 import { getMotionPreset } from "../../lib/motion/presets";
 import { useCart } from "../cart/CartProvider";
 import { ProductPreviewFragment } from "../live-preview/ProductPreviewFragment";
-import { getSpatialFallback, spatialProducts } from "./spatial-products";
+import { getSpatialFallback, spatialOverview, spatialProducts, type SpatialFocusProfile } from "./spatial-products";
 import styles from "./SpatialShowcase.module.css";
 
 const SpatialScene = dynamic(() => import("./SpatialScene").then((module) => module.SpatialScene), { loading: () => <SceneBackdrop />, ssr: false });
@@ -27,6 +27,7 @@ export function SpatialShowcase({ locale }: { locale: Locale }) {
   const [selected, setSelected] = useState<ProductSlug | null>(null);
   const [focusRevision, setFocusRevision] = useState(0);
   const [orbitRevision, setOrbitRevision] = useState(0);
+  const [cameraState, setCameraState] = useState<{ product: ProductSlug | "overview"; target: SpatialFocusProfile["target"] }>({ product: "overview", target: spatialOverview.target });
   const reduceMotion = useReducedMotion();
   const { add } = useCart();
   const zh = locale === "zh";
@@ -36,6 +37,7 @@ export function SpatialShowcase({ locale }: { locale: Locale }) {
     setSelected(slug);
     setFocusRevision((revision) => revision + 1);
   }, []);
+  const reportCameraState = useCallback((product: ProductSlug | "overview", target: SpatialFocusProfile["target"]) => setCameraState({ product, target }), []);
 
   useEffect(() => {
     const update = () => setFallback(getSpatialFallback({ webgl: detectWebgl(), hardwareConcurrency: navigator.hardwareConcurrency ?? 4, viewportWidth: window.innerWidth }));
@@ -52,10 +54,10 @@ export function SpatialShowcase({ locale }: { locale: Locale }) {
 
   return <main className={styles.main}>
     <header className={styles.intro}><p>{zh ? "空间展示" : "Spatial Showcase"}</p><h1>{zh ? "在动态模块展廊中检视产品界面。" : "Inspect product interfaces in a kinetic modular gallery."}</h1><span>{zh ? "拖拽浏览有序弧形展廊，或从产品导航精准聚焦。" : "Drag through the ordered arc, or use the product rail for a deterministic focus."}</span></header>
-    <section aria-label={zh ? "产品空间展示" : "Product spatial showcase"} className={styles.stage} data-focus-revision={focusRevision} data-focused-product={selected ?? "overview"} data-orbit-revision={orbitRevision}>
+    <section aria-label={zh ? "产品空间展示" : "Product spatial showcase"} className={styles.stage} data-camera-product={cameraState.product} data-camera-target={cameraState.target.join(":")} data-focus-revision={focusRevision} data-focused-product={selected ?? "overview"} data-orbit-revision={orbitRevision}>
       <aside className={styles.rail}><p>{zh ? "产品模块" : "Product modules"}</p>{spatialProducts.map((item) => <button aria-pressed={selected === item.slug} className={selected === item.slug ? styles.active : ""} key={item.slug} onClick={() => focusProduct(item.slug)} type="button"><span>{item.category[locale]}</span>{item.name[locale]}</button>)}<button className={styles.clear} onClick={() => focusProduct(null)} type="button">{zh ? "返回总览" : "Return to overview"}</button></aside>
       <div className={styles.canvasArea}>
-        {fallback === null ? <SceneBackdrop /> : fallback ? <FallbackGallery locale={locale} onFocus={focusProduct} selected={selected} /> : <SpatialScene focusRevision={focusRevision} onFocus={focusProduct} onOrbit={() => setOrbitRevision((revision) => revision + 1)} reduceMotion={Boolean(reduceMotion)} selected={selected} />}
+        {fallback === null ? <SceneBackdrop /> : fallback ? <FallbackGallery locale={locale} onFocus={focusProduct} selected={selected} /> : <SpatialScene focusRevision={focusRevision} onCameraState={reportCameraState} onFocus={focusProduct} onOrbit={() => setOrbitRevision((revision) => revision + 1)} reduceMotion={Boolean(reduceMotion)} selected={selected} />}
         <div className={styles.hint}><Rotate3D aria-hidden="true" size={15} />{fallback ? (zh ? "当前设备使用轻量二维展廊" : "Lightweight guided gallery on this device") : (zh ? "拖拽旋转 · 点击聚焦 · ESC 返回" : "Drag to orbit · Click to focus · ESC to return")}</div>
       </div>
       <aside aria-label={zh ? "空间检视信息" : "Spatial inspect information"} className={styles.detail}>

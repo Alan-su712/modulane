@@ -6,18 +6,20 @@ import { useEffect, useRef } from "react";
 
 import type { ProductSlug } from "../../lib/catalog/types";
 import { SpatialProductModule } from "./SpatialProductModule";
-import { spatialOverview, spatialProducts } from "./spatial-products";
+import { spatialOverview, spatialProducts, type SpatialFocusProfile } from "./spatial-products";
 
 type Props = {
   selected: ProductSlug | null;
   focusRevision: number;
   reduceMotion: boolean;
+  onCameraState: (product: ProductSlug | "overview", target: SpatialFocusProfile["target"]) => void;
   onFocus: (slug: ProductSlug) => void;
   onOrbit: () => void;
 };
 
-function GalleryControls({ focusRevision, onOrbit, reduceMotion, selected }: Pick<Props, "focusRevision" | "onOrbit" | "reduceMotion" | "selected">) {
+function GalleryControls({ focusRevision, onCameraState, onOrbit, reduceMotion, selected }: Pick<Props, "focusRevision" | "onCameraState" | "onOrbit" | "reduceMotion" | "selected">) {
   const controls = useRef<CameraControlsImpl>(null);
+  const transitionRevision = useRef(0);
 
   useEffect(() => {
     const control = controls.current;
@@ -33,16 +35,21 @@ function GalleryControls({ focusRevision, onOrbit, reduceMotion, selected }: Pic
   }, []);
 
   useEffect(() => {
+    const control = controls.current;
+    if (!control) return;
     const product = spatialProducts.find((item) => item.slug === selected);
-    const position = product?.focusPosition ?? spatialOverview.position;
-    const target = product?.focusTarget ?? spatialOverview.target;
-    void controls.current?.setLookAt(...position, ...target, !reduceMotion);
-  }, [focusRevision, reduceMotion, selected]);
+    const focus = product?.focus ?? spatialOverview;
+    const revision = transitionRevision.current + 1;
+    transitionRevision.current = revision;
+    void control.setLookAt(...focus.position, ...focus.target, !reduceMotion).then(() => {
+      if (transitionRevision.current === revision) onCameraState(product?.slug ?? "overview", focus.target);
+    });
+  }, [focusRevision, onCameraState, reduceMotion, selected]);
 
   return <CameraControls makeDefault maxAzimuthAngle={0.72} maxDistance={13.5} maxPolarAngle={1.72} minAzimuthAngle={-0.72} minDistance={4.1} minPolarAngle={1.08} onControlEnd={onOrbit} ref={controls} />;
 }
 
-export function SpatialScene({ selected, focusRevision, onFocus, onOrbit, reduceMotion }: Props) {
+export function SpatialScene({ selected, focusRevision, onCameraState, onFocus, onOrbit, reduceMotion }: Props) {
   return <Canvas camera={{ fov: 38, position: spatialOverview.position }} dpr={[1, 1.5]} frameloop="demand" gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}>
     <color args={["#eeeae1"]} attach="background" />
     <fog attach="fog" args={["#eeeae1", 12, 22]} />
@@ -53,6 +60,6 @@ export function SpatialScene({ selected, focusRevision, onFocus, onOrbit, reduce
     <mesh position={[0, -1.05, -0.65]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[18, 10]} /><meshStandardMaterial color="#e7e3da" roughness={1} /></mesh>
     <ContactShadows blur={2.4} color="#454d47" far={5} frames={1} opacity={0.2} position={[0, -1.02, 0]} resolution={512} scale={[15, 6]} />
     {spatialProducts.map((product) => <SpatialProductModule key={product.slug} onFocus={onFocus} product={product} selected={selected === product.slug} />)}
-    <GalleryControls focusRevision={focusRevision} onOrbit={onOrbit} reduceMotion={reduceMotion} selected={selected} />
+    <GalleryControls focusRevision={focusRevision} onCameraState={onCameraState} onOrbit={onOrbit} reduceMotion={reduceMotion} selected={selected} />
   </Canvas>;
 }
