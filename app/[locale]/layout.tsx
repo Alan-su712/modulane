@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
+import { Noto_Sans_SC } from "next/font/google";
 import { notFound } from "next/navigation";
 
 import { getLocale } from "../../lib/i18n/locales";
+import { getLocaleTypography } from "../../lib/i18n/typography";
+
+const notoSansSC = Noto_Sans_SC({ display: "swap", preload: false, variable: "--font-zh", weight: "variable" });
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: localeParam } = await params;
@@ -21,5 +25,6 @@ export default async function LocaleLayout({ children, params }: Readonly<{ chil
   const locale = getLocale(localeParam);
   if (!locale) notFound();
 
-  return <div lang={locale}>{children}</div>;
+  const typography = getLocaleTypography(locale);
+  return <div className={`${notoSansSC.variable} ${typography.className}`} lang={locale}>{children}</div>;
 }

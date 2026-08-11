@@ -17,6 +17,11 @@
   --space-5: 2rem;
   --space-6: 3rem;
   --font-sans: "Aptos", "Segoe UI", Arial, sans-serif;
+  --font-zh: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   --font-mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
-  --ease: 160ms ease;
+  --motion-fast: 120ms;
+  --motion-base: 180ms;
+  --motion-slow: 280ms;
+  --motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease: var(--motion-base) var(--motion-ease);
 }

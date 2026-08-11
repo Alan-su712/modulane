@@ -11,9 +11,12 @@ type CartContextValue = {
   items: ProductSlug[];
   total: number;
   notice: "included-in-all-access" | null;
+  feedback: import("./cart-reducer").CartFeedback;
   add: (slug: ProductSlug) => void;
   remove: (slug: ProductSlug) => void;
   clearNotice: () => void;
+  clearFeedback: () => void;
+  undo: () => void;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -35,9 +38,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     items: state.items,
     total: state.items.reduce((sum, slug) => sum + (products.find((product) => product.slug === slug)?.price ?? 0), 0),
     notice: state.notice,
+    feedback: state.feedback,
     add: (slug) => dispatch({ type: "add", slug }),
     remove: (slug) => dispatch({ type: "remove", slug }),
     clearNotice: () => dispatch({ type: "clear-notice" }),
+    clearFeedback: () => dispatch({ type: "clear-feedback" }),
+    undo: () => dispatch({ type: "undo" }),
   }), [state]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
