@@ -12,7 +12,7 @@ test("购物车提示支持撤销与查看购物车", async ({ page }) => {
 
 test("空间展示在英文和中文下均可通过产品导航操作", async ({ page }) => {
   await page.goto("/en/spatial-showcase");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Browse purchasable product interfaces in space");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Inspect product interfaces in a kinetic modular gallery");
   const admin = page.locator("button[aria-pressed]", { hasText: "Admin Workspace" });
   await admin.click();
   await expect(admin).toHaveAttribute("aria-pressed", "true");
