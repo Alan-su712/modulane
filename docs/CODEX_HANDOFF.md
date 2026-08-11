@@ -8,6 +8,14 @@
 - 最新提交：以本文件所在提交及 `git log -1 --oneline` 为准。
 - 边界：未接入支付、数据库、邮件服务；未 Push、未部署、未进入 Phase 2。
 
+## P1 最终验收修复
+
+- 空间展廊的六个产品改用统一的 `focus` 取景配置；rail、3D 模块、清除与 Escape 继续共用 `focusProduct(slug | null)`。
+- 场景在镜头完成聚焦后回传产品与目标坐标，浏览器测试同时断言选中产品、相机状态、检视器和单一 Canvas；指针移动超过 8px 时不会作为点击聚焦。
+- 演示界面统一使用 `--demo-inset-xs/sm/md/lg`，覆盖六种产品详情和 Preview Lab 共享片段。
+- 中文 Products 二级菜单读取 catalog 的中文显示名，slug 与英文显示名保持不变。
+- 最终截图、连续视频和捕获脚本：`scripts/capture-p1-final.mjs`；输出目录为 `F:\AI-Web-Studio\portfolio-screenshots\modulane-p1-final`。
+
 ## 架构与路由
 
 - Next.js App Router、React、TypeScript、CSS Modules。

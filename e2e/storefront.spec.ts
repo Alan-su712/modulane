@@ -18,6 +18,44 @@ test("Products 下拉菜单支持打开和 Escape 关闭", async ({ page }) => {
   await expect(page.getByRole("menu", { exact: true, name: "Products" })).toHaveCount(0);
 });
 
+test("中文 Products 子菜单使用本地化产品显示名", async ({ page }) => {
+  await page.goto("/zh");
+  await page.getByRole("button", { name: "产品" }).click();
+  await page.getByRole("menuitem", { name: "网站模板" }).hover();
+  await expect(page.getByRole("menu", { name: "网站模板" })).toContainText("SaaS 发布套件");
+  await expect(page.getByRole("menu", { name: "网站模板" })).toContainText("AI 创业套件");
+  await expect(page.getByRole("menu", { name: "网站模板" })).toContainText("开发者工具套件");
+  await expect(page.getByRole("menu", { name: "网站模板" })).toContainText("金融科技发布模板");
+  await page.getByRole("menuitem", { name: "UI 套件" }).hover();
+  await expect(page.getByRole("menu", { name: "UI 套件" })).toContainText("指标仪表盘");
+  await expect(page.getByRole("menu", { name: "UI 套件" })).toContainText("后台工作台");
+});
+
+test("六个产品详情使用统一演示内边距", async ({ page }) => {
+  for (const slug of ["saas-launch-kit", "metric-dashboard", "ai-startup-kit", "developer-tool-kit", "fintech-launch", "admin-workspace"]) {
+    await page.goto(`/en/products/${slug}`);
+    const preview = page.getByTestId("live-preview-surface");
+    await expect(preview).toBeVisible();
+    const inset = await preview.evaluate((surface) => {
+      const root = getComputedStyle(document.documentElement);
+      const header = surface.querySelector("[data-preview-fragment] [class*='fragmentHeader']");
+      if (!header) return { headerLeft: 0, headerRight: 0, xs: "", sm: "", md: "", lg: "" };
+      const styles = getComputedStyle(header);
+      return {
+        headerLeft: Number.parseFloat(styles.paddingLeft),
+        headerRight: Number.parseFloat(styles.paddingRight),
+        xs: root.getPropertyValue("--demo-inset-xs").trim(),
+        sm: root.getPropertyValue("--demo-inset-sm").trim(),
+        md: root.getPropertyValue("--demo-inset-md").trim(),
+        lg: root.getPropertyValue("--demo-inset-lg").trim(),
+      };
+    });
+    expect(inset).toMatchObject({ xs: expect.any(String), sm: expect.any(String), md: expect.any(String), lg: expect.any(String) });
+    expect(inset.headerLeft).toBeGreaterThanOrEqual(14);
+    expect(inset.headerRight).toBeGreaterThanOrEqual(14);
+  }
+});
+
 test("目录筛选和排序展示真实产品", async ({ page }) => {
   await page.goto("/en/products");
   await page.getByRole("button", { name: "UI kits" }).click();

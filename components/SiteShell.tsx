@@ -8,6 +8,8 @@ import { useEffect, useRef, useState } from "react";
 import { CartDrawer } from "../features/cart/CartDrawer";
 import { CartToast } from "../features/cart/CartToast";
 import { CartProvider, useCart } from "../features/cart/CartProvider";
+import { getProduct } from "../lib/catalog/products";
+import type { ProductSlug } from "../lib/catalog/types";
 import type { Locale } from "../lib/i18n/locales";
 import { localePath, switchLocalePath } from "../lib/i18n/routes";
 import { getMotionPreset } from "../lib/motion/presets";
@@ -38,11 +40,12 @@ function ShellContent({ children, locale, pathname }: Props) {
   const { items, feedback, clearFeedback, undo } = useCart();
   const text = copy[locale];
   const otherLocale = locale === "en" ? "zh" : "en";
+  const productLabel = (slug: ProductSlug) => getProduct(slug)?.name[locale] ?? slug;
   const productGroups = [
     { label: text.all, items: [["/products", text.all], ["/products/all-access", text.bundle]] },
-    { label: text.templates, items: [["/products/saas-launch-kit", "SaaS Launch Kit"], ["/products/ai-startup-kit", "AI Startup Kit"], ["/products/developer-tool-kit", "Developer Tool Kit"], ["/products/fintech-launch", "Fintech Launch"]] },
-    { label: text.kits, items: [["/products/metric-dashboard", "Metric Dashboard"], ["/products/admin-workspace", "Admin Workspace"]] },
-  ] as const;
+    { label: text.templates, items: [["/products/saas-launch-kit", productLabel("saas-launch-kit")], ["/products/ai-startup-kit", productLabel("ai-startup-kit")], ["/products/developer-tool-kit", productLabel("developer-tool-kit")], ["/products/fintech-launch", productLabel("fintech-launch")]] },
+    { label: text.kits, items: [["/products/metric-dashboard", productLabel("metric-dashboard")], ["/products/admin-workspace", productLabel("admin-workspace")]] },
+  ];
 
   const closeProducts = (restoreFocus = false) => {
     setProductsOpen(false);
