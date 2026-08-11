@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Eye, Plus, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -9,6 +10,7 @@ import type { ProductSlug } from "../../lib/catalog/types";
 import { getCopy } from "../../lib/i18n/copy";
 import type { Locale } from "../../lib/i18n/locales";
 import { localePath } from "../../lib/i18n/routes";
+import { getMotionPreset } from "../../lib/motion/presets";
 import { useCart } from "../cart/CartProvider";
 import { ProductPreviewFragment } from "../live-preview/ProductPreviewFragment";
 import { PreviewPanel } from "../live-preview/PreviewPanel";
@@ -18,6 +20,7 @@ const featuredPreviewSlugs: ProductSlug[] = ["metric-dashboard", "ai-startup-kit
 
 export function ProductCanvas({ locale }: { locale: Locale }) {
   const [preview, setPreview] = useState<ProductSlug | null>(null);
+  const reduceMotion = useReducedMotion();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const { add, notice, clearNotice } = useCart();
   const text = getCopy(locale);
@@ -56,7 +59,7 @@ export function ProductCanvas({ locale }: { locale: Locale }) {
         </div>
         <div className={styles.productGrid} id="products">
           {products.map((product, index) => (
-            <article className={`${styles.product} ${styles[`product${index + 1}`] ?? ""}`} data-testid={`product-module-${product.slug}`} key={product.slug}>
+            <motion.article className={`${styles.product} ${styles[`product${index + 1}`] ?? ""}`} data-testid={`product-module-${product.slug}`} key={product.slug} layout transition={getMotionPreset("layout", reduceMotion)}>
               <p>{product.category[locale]}</p>
               <h2>{product.name[locale]}</h2>
               <span>{product.summary[locale]}</span>
@@ -67,12 +70,12 @@ export function ProductCanvas({ locale }: { locale: Locale }) {
                 <button onClick={() => add(product.slug)} type="button"><Plus aria-hidden="true" size={15} />{text.addToCart}</button>
               </div>
               <Link href={localePath(locale, `/products/${product.slug}`)}>{text.viewProduct} <ArrowRight aria-hidden="true" size={14} /></Link>
-            </article>
+            </motion.article>
           ))}
         </div>
-        {notice === "included-in-all-access" && <p className={styles.notice} role="status">{text.included}</p>}
+        <AnimatePresence>{notice === "included-in-all-access" && <motion.p animate={{ opacity: 1, y: 0 }} className={styles.notice} exit={{ opacity: 0, y: -5 }} initial={{ opacity: 0, y: 5 }} role="status" transition={getMotionPreset("micro", reduceMotion)}>{text.included}</motion.p>}</AnimatePresence>
       </section>
-      {preview && <section aria-label={text.previewTitle} className={styles.preview} id="preview"><div className={styles.previewHeading}><p>{text.previewTitle} / {products.find((product) => product.slug === preview)?.name[locale]}</p><button onClick={closePreview} type="button"><X aria-hidden="true" size={16} />{text.closePreview}</button></div><PreviewPanel locale={locale} slug={preview} /></section>}
+      <AnimatePresence initial={false}>{preview && <motion.section animate={{ opacity: 1, y: 0 }} aria-label={text.previewTitle} className={styles.preview} exit={{ opacity: 0, y: -12 }} id="preview" initial={reduceMotion ? false : { opacity: 0, y: 18 }} key={preview} layout transition={getMotionPreset("panel", reduceMotion)}><div className={styles.previewHeading}><p>{text.previewTitle} / {products.find((product) => product.slug === preview)?.name[locale]}</p><button onClick={closePreview} type="button"><X aria-hidden="true" size={16} />{text.closePreview}</button></div><PreviewPanel locale={locale} slug={preview} /></motion.section>}</AnimatePresence>
     </main>
   );
 }

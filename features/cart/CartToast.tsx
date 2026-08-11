@@ -1,22 +1,19 @@
 "use client";
 
+import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 
 import { products } from "../../lib/catalog/products";
 import type { Locale } from "../../lib/i18n/locales";
+import { getMotionPreset } from "../../lib/motion/presets";
 import type { CartFeedback } from "./cart-reducer";
 import styles from "./CartToast.module.css";
 
-type Props = {
-  feedback: Exclude<CartFeedback, null>;
-  locale: Locale;
-  onClose: () => void;
-  onOpenCart: () => void;
-  onUndo: () => void;
-};
+type Props = { feedback: Exclude<CartFeedback, null>; locale: Locale; onClose: () => void; onOpenCart: () => void; onUndo: () => void };
 
 export function CartToast({ feedback, locale, onClose, onOpenCart, onUndo }: Props) {
   const [paused, setPaused] = useState(false);
+  const reduceMotion = useReducedMotion();
   const product = feedback.kind === "bundle-replaced" ? undefined : products.find((item) => item.slug === feedback.slug);
   const zh = locale === "zh";
   const canUndo = feedback.kind === "added" || feedback.kind === "bundle-replaced";
@@ -32,21 +29,7 @@ export function CartToast({ feedback, locale, onClose, onOpenCart, onUndo }: Pro
     return () => window.clearTimeout(timeout);
   }, [onClose, paused, feedback]);
 
-  return (
-    <div
-      aria-live="polite"
-      className={styles.toast}
-      onBlur={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      role="status"
-    >
-      <p>{message}</p>
-      <div>
-        <button onClick={onOpenCart} type="button">{zh ? "查看购物车" : "View cart"}</button>
-        {canUndo && <button className={styles.undo} onClick={onUndo} type="button">{zh ? "撤销" : "Undo"}</button>}
-      </div>
-    </div>
-  );
+  return <motion.div animate={{ opacity: 1, scale: 1, y: 0 }} aria-live="polite" className={styles.toast} exit={{ opacity: 0, scale: 0.985, y: 10 }} initial={reduceMotion ? false : { opacity: 0, scale: 0.98, y: 16 }} onBlur={() => setPaused(false)} onFocus={() => setPaused(true)} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} role="status" transition={getMotionPreset("panel", reduceMotion)}>
+    <p>{message}</p><div><button onClick={onOpenCart} type="button">{zh ? "查看购物车" : "View cart"}</button>{canUndo && <button className={styles.undo} onClick={onUndo} type="button">{zh ? "撤销" : "Undo"}</button>}</div>
+  </motion.div>;
 }
