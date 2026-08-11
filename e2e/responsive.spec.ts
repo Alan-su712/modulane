@@ -7,3 +7,30 @@ for (const width of [360, 390, 768, 1024, 1440, 1920]) {
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 }
+
+test("390px 核心页面与交互层没有横向溢出", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  for (const path of [
+    "/en/products",
+    "/en/products/metric-dashboard",
+    "/en/preview-lab",
+    "/en/license",
+    "/en/demo-admin",
+    "/en/spatial-showcase",
+  ]) {
+    await page.goto(path);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  }
+
+  await page.goto("/en/products");
+  await page.getByRole("combobox", { name: "Sort" }).click();
+  await expect(page.getByRole("listbox", { name: "Sort" })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  const metric = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Metric Dashboard" }) });
+  await metric.getByRole("button", { name: "Add to cart" }).click();
+  await page.getByRole("button", { name: "Open cart" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
