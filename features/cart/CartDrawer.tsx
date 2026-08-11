@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { products } from "../../lib/catalog/products";
 import type { Locale } from "../../lib/i18n/locales";
@@ -18,25 +18,59 @@ type CartDrawerProps = {
 
 export function CartDrawer({ locale, open, onClose, returnFocusRef }: CartDrawerProps) {
   const dialogRef = useRef<HTMLElement>(null);
+  const [present, setPresent] = useState(open);
+  const [closing, setClosing] = useState(false);
   const { items, total, remove } = useCart();
   const text = getCopy(locale);
 
   useEffect(() => {
-    if (!open) return;
+    if (open) {
+      const timeout = window.setTimeout(() => {
+        setPresent(true);
+        setClosing(false);
+      }, 0);
+      return () => window.clearTimeout(timeout);
+    }
+    if (!present) return;
+    const closingTimeout = window.setTimeout(() => setClosing(true), 0);
+    const presentTimeout = window.setTimeout(() => setPresent(false), 180);
+    return () => {
+      window.clearTimeout(closingTimeout);
+      window.clearTimeout(presentTimeout);
+    };
+  }, [open, present]);
+
+  useEffect(() => {
+    if (!open || closing) return;
 
     dialogRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = dialogRef.current?.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+      if (!focusable?.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose, open]);
+  }, [closing, onClose, open]);
 
   useEffect(() => {
-    if (!open) returnFocusRef.current?.focus();
-  }, [open, returnFocusRef]);
+    if (!open && !present) returnFocusRef.current?.focus();
+  }, [open, present, returnFocusRef]);
 
-  if (!open) return null;
+  if (!present) return null;
 
   const selectedProducts = items.flatMap((slug) => {
     const product = products.find((item) => item.slug === slug);
@@ -44,7 +78,7 @@ export function CartDrawer({ locale, open, onClose, returnFocusRef }: CartDrawer
   });
 
   return (
-    <div className={styles.backdrop} onMouseDown={onClose}>
+    <div aria-hidden={closing || undefined} className={`${styles.backdrop} ${closing ? styles.closing : ""}`} onMouseDown={onClose}>
       <aside
         aria-label={text.cart}
         aria-modal="true"

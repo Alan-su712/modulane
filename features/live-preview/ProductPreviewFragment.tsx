@@ -40,7 +40,7 @@ function MetricsFragment({ compact, density, locale }: { compact: boolean; densi
 
   return (
     <div className={`${styles.fragment} ${styles.metrics} ${density}`} data-preview-fragment="metrics">
-      <div className={styles.fragmentHeader}><strong>{locale === "zh" ? "指标概览" : "Metrics overview"}</strong>{!compact && <div className={styles.filterGroup}><button className={period === "7d" ? styles.activeFilter : ""} onClick={() => setPeriod("7d")} type="button">7天</button><button className={period === "30d" ? styles.activeFilter : ""} onClick={() => setPeriod("30d")} type="button">30天</button></div>}</div>
+      <div className={styles.fragmentHeader}><strong>{locale === "zh" ? "指标概览" : "Metrics overview"}</strong>{!compact && <div className={styles.filterGroup}><button className={period === "7d" ? styles.activeFilter : ""} onClick={() => setPeriod("7d")} type="button">{locale === "zh" ? "7天" : "7d"}</button><button className={period === "30d" ? styles.activeFilter : ""} onClick={() => setPeriod("30d")} type="button">{locale === "zh" ? "30天" : "30d"}</button></div>}</div>
       <div className={styles.kpis}><div><span>{locale === "zh" ? "活跃" : "Active"}</span><strong>{period === "7d" ? "842" : "3,624"}</strong></div><div><span>{locale === "zh" ? "增长" : "Growth"}</span><strong>+14.2%</strong></div><div><span>{locale === "zh" ? "状态" : "Signal"}</span><strong>{locale === "zh" ? "稳定" : "Stable"}</strong></div></div>
       <div className={styles.microChart}><span>{locale === "zh" ? "工作流趋势" : "Workflow trend"}</span><svg aria-label={locale === "zh" ? "工作流趋势" : "Workflow trend"} viewBox="0 0 380 90"><polyline fill="none" points="0,72 36,60 72,68 108,35 144,53 180,40 216,55 252,20 288,35 324,14 380,26" stroke="currentColor" strokeWidth="3" /></svg></div>
       <div className={styles.table}><div><span>{locale === "zh" ? "工作区" : "Workspace"}</span><span>{locale === "zh" ? "状态" : "Status"}</span><span>{locale === "zh" ? "负责人" : "Owner"}</span></div><div><strong>{locale === "zh" ? "核心产品" : "Core product"}</strong><span>{locale === "zh" ? "审核中" : "Review"}</span><span>{locale === "zh" ? "设计" : "Design"}</span></div>{!compact && <div><strong>{locale === "zh" ? "新手流程" : "Onboarding"}</strong><span>{locale === "zh" ? "就绪" : "Ready"}</span><span>{locale === "zh" ? "增长" : "Growth"}</span></div>}</div>
@@ -69,7 +69,7 @@ function AdminFragment({ compact, density, locale }: { compact: boolean; density
 }
 
 function LaunchFragment({ density, locale }: { density: string; locale: Locale }) {
-  return <div className={`${styles.fragment} ${styles.launch} ${density}`} data-preview-fragment="launch"><div className={styles.fragmentHeader}><strong>{locale === "zh" ? "发布页面" : "Launch page"}</strong><span>01 / system</span></div><h3>{locale === "zh" ? "在活动开始前，先确立产品叙事。" : "Set the product narrative before the campaign starts."}</h3><div className={styles.launchRows}><i /><i /><i /></div></div>;
+  return <div className={`${styles.fragment} ${styles.launch} ${density}`} data-preview-fragment="launch"><div className={styles.fragmentHeader}><strong>{locale === "zh" ? "发布页面" : "Launch page"}</strong><span>{locale === "zh" ? "01 / 系统" : "01 / system"}</span></div><h3>{locale === "zh" ? "在活动开始前，先确立产品叙事。" : "Set the product narrative before the campaign starts."}</h3><div className={styles.launchRows}><i /><i /><i /></div></div>;
 }
 
 function DeveloperFragment({ density, locale }: { density: string; locale: Locale }) {

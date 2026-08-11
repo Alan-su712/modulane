@@ -1,5 +1,6 @@
-.backdrop { position: fixed; inset: 0; z-index: 30; display: flex; justify-content: flex-end; background: rgb(25 28 24 / 24%); }
-.drawer { display: grid; grid-template-rows: auto 1fr auto; width: min(28rem, 100%); min-height: 100%; background: var(--canvas); border-left: 1px solid var(--line-strong); box-shadow: -16px 0 40px rgb(25 28 24 / 10%); outline: none; }
+.backdrop { position: fixed; inset: 0; z-index: 30; display: flex; justify-content: flex-end; background: rgb(25 28 24 / 24%); animation: backdropIn 180ms ease both; }
+.drawer { display: grid; grid-template-rows: auto 1fr auto; width: min(28rem, 100%); min-height: 100%; background: var(--canvas); border-left: 1px solid var(--line-strong); box-shadow: -16px 0 40px rgb(25 28 24 / 10%); outline: none; animation: drawerIn 180ms ease both; }
+.closing { animation: backdropOut 180ms ease both; }.closing .drawer { animation: drawerOut 180ms ease both; }
 .header, .footer { padding: var(--space-5); border-bottom: 1px solid var(--line); }
 .header { display: flex; align-items: start; justify-content: space-between; gap: var(--space-4); }
 .header h2, .item h3 { margin: 0; font-size: 1.2rem; letter-spacing: -0.03em; }
@@ -14,4 +15,5 @@
 .footer { border-top: 1px solid var(--line); border-bottom: 0; }.footer > p:first-child { margin: 0 0 var(--space-3); color: var(--muted); font-size: 0.84rem; }
 .total { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-3); font-family: var(--font-mono); }.total strong { color: var(--signal); font-size: 1.4rem; }
 .checkout { width: 100%; border: 1px solid var(--signal); background: var(--signal); color: #fff; padding: 0.9rem 1rem; font: 600 0.9rem var(--font-sans); cursor: pointer; }.checkoutNote { margin-top: var(--space-3); text-transform: none; letter-spacing: 0; }
-@media (max-width: 640px) { .backdrop { align-items: flex-end; }.drawer { width: 100%; min-height: min(78vh, 44rem); border: 1px solid var(--line-strong); border-bottom: 0; } }
+@keyframes backdropIn { from { opacity: 0; } to { opacity: 1; } } @keyframes backdropOut { from { opacity: 1; } to { opacity: 0; } } @keyframes drawerIn { from { transform: translateX(1.25rem); } to { transform: translateX(0); } } @keyframes drawerOut { from { transform: translateX(0); } to { transform: translateX(1.25rem); } }
+@media (max-width: 640px) { .backdrop { align-items: flex-end; }.drawer { width: 100%; min-height: min(78vh, 44rem); border: 1px solid var(--line-strong); border-bottom: 0; animation-name: sheetIn; }.closing .drawer { animation-name: sheetOut; } } @keyframes sheetIn { from { transform: translateY(1.25rem); } to { transform: translateY(0); } } @keyframes sheetOut { from { transform: translateY(0); } to { transform: translateY(1.25rem); } }

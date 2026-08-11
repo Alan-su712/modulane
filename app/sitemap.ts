@@ -5,16 +5,11 @@ import { products } from "../lib/catalog/products";
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://modulane.example";
   const locales = ["en", "zh"];
+  const paths = ["", "/products", "/products/templates", "/products/ui-kits", "/products/all-access", "/preview-lab", "/license", "/demo-admin"];
+  const alternate = (path: string) => ({ languages: { en: `${baseUrl}/en${path}`, zh: `${baseUrl}/zh${path}` } });
 
   return locales.flatMap((locale) => [
-    { url: `${baseUrl}/${locale}`, alternates: { languages: { en: `${baseUrl}/en`, zh: `${baseUrl}/zh` } } },
-    { url: `${baseUrl}/${locale}/products` },
-    { url: `${baseUrl}/${locale}/products/templates` },
-    { url: `${baseUrl}/${locale}/products/ui-kits` },
-    { url: `${baseUrl}/${locale}/products/all-access` },
-    { url: `${baseUrl}/${locale}/preview-lab` },
-    { url: `${baseUrl}/${locale}/license` },
-    { url: `${baseUrl}/${locale}/demo-admin` },
-    ...products.map((product) => ({ url: `${baseUrl}/${locale}/products/${product.slug}` })),
+    ...paths.map((path) => ({ url: `${baseUrl}/${locale}${path}`, alternates: alternate(path) })),
+    ...products.map((product) => ({ url: `${baseUrl}/${locale}/products/${product.slug}`, alternates: alternate(`/products/${product.slug}`) })),
   ]);
 }

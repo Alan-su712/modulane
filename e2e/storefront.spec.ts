@@ -1,58 +1,55 @@
 import { expect, test } from "@playwright/test";
 
-test("英语和中文首页都可访问，并保留语言切换语义", async ({ page }) => {
-  await page.goto("/en");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Start with a system");
+test("首页语言切换保留当前语义路径", async ({ page }) => {
+  await page.goto("/en/products/templates");
   await page.getByRole("link", { name: "中文" }).click();
-  await expect(page).toHaveURL(/\/zh$/);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("从系统开始");
+  await expect(page).toHaveURL(/\/zh\/products\/templates$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("网站模板");
 });
 
-test("实时预览可打开和关闭", async ({ page }) => {
+test("Products 下拉菜单支持打开和 Escape 关闭", async ({ page }) => {
   await page.goto("/en");
-  await page.getByRole("button", { name: "Live preview" }).nth(1).click();
-  await expect(page.getByLabel("Live preview")).toContainText("Metric Dashboard");
+  const trigger = page.getByRole("button", { name: "Products" });
+  await trigger.click();
+  await expect(page.getByRole("menu")).toContainText("All products");
   await page.keyboard.press("Escape");
-  await expect(page.getByLabel("Live preview")).toHaveCount(0);
+  await expect(page.getByRole("menu")).toHaveCount(0);
 });
 
-test("六个单品的实时预览与各自目录内容一致", async ({ page }) => {
-  const products = [
-    ["saas-launch-kit", "SaaS Launch Kit", "Marketing template", "launch"],
-    ["metric-dashboard", "Metric Dashboard", "Analytics UI kit", "metrics"],
-    ["ai-startup-kit", "AI Startup Kit", "Product template", "ai-workflow"],
-    ["developer-tool-kit", "Developer Tool Kit", "Developer template", "developer"],
-    ["fintech-launch", "Fintech Launch", "Fintech template", "fintech"],
-    ["admin-workspace", "Admin Workspace", "Admin UI kit", "admin"],
-  ] as const;
-
-  await page.goto("/en");
-
-  for (const [slug, name, category, fragment] of products) {
-    await page.getByTestId(`product-module-${slug}`).getByRole("button", { name: "Live preview" }).click();
-    const preview = page.getByTestId("live-preview-surface");
-    await expect(preview).toHaveAttribute("data-product-slug", slug);
-    await expect(preview).toContainText(name);
-    await expect(preview).toContainText(category);
-    await expect(preview.locator("[data-preview-fragment]")).toHaveAttribute("data-preview-fragment", fragment);
-    await page.keyboard.press("Escape");
-  }
+test("目录筛选和排序展示真实产品", async ({ page }) => {
+  await page.goto("/en/products");
+  await page.getByRole("button", { name: "UI kits" }).click();
+  await expect(page.getByRole("heading", { name: "Metric Dashboard" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Admin Workspace" })).toBeVisible();
+  await page.getByLabel("Sort").selectOption("price-high");
 });
 
-test("Bundle 替换已加入的单品", async ({ page }) => {
-  await page.goto("/en");
-  const addButtons = page.getByRole("button", { name: "Add to cart" });
-  await addButtons.nth(1).click();
+test("Preview Lab 与购物车保持交互", async ({ page }) => {
+  await page.goto("/en/preview-lab");
+  await page.getByRole("button", { name: "Admin Workspace" }).click();
+  await expect(page.getByRole("heading", { name: "Admin Workspace" })).toBeVisible();
+  await page.getByRole("button", { name: "Add to cart" }).click();
   await page.getByRole("button", { name: "Open cart" }).click();
-  await expect(page.getByRole("dialog")).toContainText("Metric Dashboard");
-  await page.getByRole("button", { name: "Close" }).click();
-  await addButtons.nth(6).click();
+  await expect(page.getByRole("dialog")).toContainText("Admin Workspace");
+});
+
+test("组合包替换单品", async ({ page }) => {
+  await page.goto("/en/products");
+  const metric = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Metric Dashboard" }) });
+  await metric.getByRole("button", { name: "Add to cart" }).click();
+  const bundle = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "All Access Bundle" }) });
+  await bundle.getByRole("button", { name: "Add to cart" }).click();
   await page.getByRole("button", { name: "Open cart" }).click();
   await expect(page.getByRole("dialog")).toContainText("All Access Bundle");
   await expect(page.getByRole("dialog")).not.toContainText("Metric Dashboard");
 });
 
-test("商品详情与只读 Demo Admin 可访问", async ({ page }) => {
+test("授权 FAQ、详情页和演示后台可访问", async ({ page }) => {
+  await page.goto("/en/license");
+  const question = page.getByRole("button", { name: "Is this a one-time payment?" });
+  await expect(question).toHaveAttribute("aria-expanded", "true");
+  await question.click();
+  await expect(question).toHaveAttribute("aria-expanded", "false");
   await page.goto("/en/products/metric-dashboard");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Metric Dashboard");
   await page.goto("/en/demo-admin");
@@ -60,9 +57,33 @@ test("商品详情与只读 Demo Admin 可访问", async ({ page }) => {
   await expect(page.getByRole("table")).toContainText("ORD-1042");
 });
 
-test("多页面目录、预览实验室与授权页可访问", async ({ page }) => {
-  for (const path of ["/en/products", "/en/products/templates", "/en/products/ui-kits", "/en/products/all-access", "/en/preview-lab", "/en/license"]) {
-    await page.goto(path);
-    await expect(page.getByRole("main")).toBeVisible();
-  }
+test("移动导航、购物车焦点回归与后台详情可用", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/en/products");
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await expect(page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Preview Lab" })).toBeVisible();
+  await page.getByRole("button", { name: "Close menu" }).click();
+  const product = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Metric Dashboard" }) });
+  await product.getByRole("button", { name: "Add to cart" }).click();
+  const cart = page.getByRole("button", { name: "Open cart" });
+  await cart.click();
+  await expect(page.getByRole("dialog")).toContainText("Metric Dashboard");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(cart).toBeFocused();
+  await page.goto("/en/demo-admin");
+  await page.getByLabel("Status").selectOption("paid");
+  await page.getByLabel("Sort orders").selectOption("amount-desc");
+  const row = page.getByRole("row").filter({ hasText: "ORD-1042" });
+  await row.click();
+  await expect(page.getByRole("complementary", { name: "Order details" })).toContainText("ORD-1042");
+});
+
+test("减弱动效偏好不阻断交互", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/en");
+  await page.getByRole("button", { name: "Products" }).click();
+  await expect(page.getByRole("menu")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toHaveCount(0);
 });
