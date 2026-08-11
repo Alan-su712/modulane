@@ -1,0 +1,69 @@
+# Modulane Phase 1D 交接
+
+## 当前状态
+
+- 分支：`phase-1d-final-experience`
+- 基线：`phase-1c-motion-3d-typography` 的 `d50e94d`
+- Phase 1D 里程碑：设计规划、品牌字体与颜色、品牌化控件、统一动效、空间展廊、移动端与可访问性回归。
+- 最新提交：以本文件所在提交及 `git log -1 --oneline` 为准。
+- 边界：未接入支付、数据库、邮件服务；未 Push、未部署、未进入 Phase 2。
+
+## 架构与路由
+
+- Next.js App Router、React、TypeScript、CSS Modules。
+- 双语入口：`/[locale]`，支持 `en` 与 `zh`，切换语言时保留当前语义路径。
+- 商店路由：`/[locale]/products`、分类目录、`/[locale]/products/[slug]`、All Access Bundle。
+- 体验路由：`/[locale]/preview-lab`、`/[locale]/spatial-showcase`、`/[locale]/license`、`/[locale]/demo-admin`。
+- 管理占位路由：`/admin/login`、`/admin/orders`，不包含真实后台能力。
+
+## 商品与购物车
+
+- 六个单品：SaaS Launch Kit、Metric Dashboard、AI Startup Kit、Developer Tool Kit、Fintech Launch、Admin Workspace。
+- 一个组合：All Access Bundle；加入组合时会替换单品，避免重复结算语义。
+- 购物车由 `CartProvider`、reducer 与 `localStorage` 驱动，仅用于前端演示。
+- Drawer 支持焦点约束、ESC 关闭、关闭后焦点归还；手机端为底部面板。
+- Toast 支持查看购物车、撤销和自动退出。
+
+## Phase 1D 设计系统
+
+- 英文：Sora 展示字、Instrument Sans 正文与界面字。
+- 中文：Noto Serif SC 展示字、Noto Sans SC 正文与界面字。
+- 颜色：Warm Neutral 画布、Ink 主色、Signal Green 状态色，辅以克制的数据青色与警告/错误色。
+- 布局：继续使用严格网格、边线和开放画布，不引入渐变、玻璃拟态、发光或装饰性大动画。
+- 自定义控件：目录排序与演示后台均使用 `CustomSelect`，桌面为定位列表，手机为品牌化底部选择面板。
+- 产品菜单：桌面二级导航支持指针与键盘，移动端折叠到主导航。
+
+## 动效与空间展廊
+
+- Motion 预设集中在 `lib/motion/presets.ts`，覆盖 micro、menu、control、panel、drawer、layout、hero、spatialFocus。
+- AnimatePresence 用于菜单、Preview、商品展开、FAQ、Cart Drawer 与 Toast；快速反向操作可中断，不依赖手写延时状态机。
+- 空间展廊保留一个稳定 Canvas、一个 CameraControls 控制器和一条 `setLookAt` 聚焦路径。
+- 六个商品拥有不同的 3D UI 几何片段、弧形空间位置与确定性镜头焦点。
+- 支持拖拽环绕、Canvas 本体点击、产品栏聚焦、重复聚焦与 ESC 返回总览。
+- 390px、低核心设备或无 WebGL 时自动使用可操作的二维展廊；`prefers-reduced-motion` 下取消非必要运动。
+
+## 视觉对照账本
+
+1. 保留参考稿的 Warm Neutral、Ink、Signal Green 和细边框基调；没有转成通用 SaaS 卡片站。
+2. 保留模块化画布与严格栅格；产品视觉直接嵌入模块，不额外套统一图片卡。
+3. 首页左侧大型文字保持主导，右侧升级为真实 Metrics/Workspace 组合界面，首屏可直接感知 UI Kit 品质。
+4. 商品目录通过不同密度的真实界面片段建立层级，All Access 仍是深色高权重模块但不变成促销横幅。
+5. 中文展示字使用独立 Serif 体系，英文使用几何 Sans；导航与元数据保持克制但不再过轻。
+6. 3D 展廊延续平面产品的构成语言，用实体模块、边框与工作台几何表现，不使用发光、粒子或夸张景深。
+7. 手机端保持相同品牌结构，复杂 3D 降级为二维模块选择，不挤压成桌面画布缩略图。
+
+## QA 与交付物
+
+- 自动截图与录像入口：`node scripts/capture-phase1d.mjs`。
+- 默认生产地址：`http://127.0.0.1:3011`，可用 `PHASE1D_BASE_URL` 覆盖。
+- 默认输出：`F:\AI-Web-Studio\portfolio-screenshots\modulane-phase1d`。
+- 模式：`PHASE1D_CAPTURE_MODE=all|screenshots-only|desktop-only|mobile-video`。
+- 自动截图前检查控制台错误、破损图片、加载占位和页面级横向溢出。
+- 回归命令：`npm run lint`、`npm run typecheck`、`npm test`、`npm run test:e2e`、`npm run build`。
+
+## Phase 2 边界与已知限制
+
+- 当前价格、授权、订单与下载均为前端演示数据。
+- Demo Admin 明确为只读作品集数据，不连接真实客户或管理操作。
+- 不应在本分支继续接入 Stripe、Supabase、Resend 或任何真实结算、鉴权、邮件能力。
+- 生产构建需要联网下载 `next/font` 配置的 Google 字体；离线环境会在字体获取阶段失败。

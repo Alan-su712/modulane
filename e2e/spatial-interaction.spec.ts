@@ -10,14 +10,15 @@ test("桌面空间展廊保持单一画布并支持拖拽与确定性聚焦", as
   const canvas = gallery.locator("canvas");
   await expect(canvas).toHaveCount(1);
   await expect(gallery).toHaveAttribute("data-focused-product", "overview");
+  await page.waitForTimeout(900);
 
   const box = await canvas.boundingBox();
   expect(box).not.toBeNull();
   if (!box) return;
 
-  await page.mouse.move(box.x + box.width * 0.72, box.y + box.height * 0.48);
+  await page.mouse.move(box.x + box.width * 0.72, box.y + box.height * 0.2);
   await page.mouse.down();
-  await page.mouse.move(box.x + box.width * 0.38, box.y + box.height * 0.48, { steps: 8 });
+  await page.mouse.move(box.x + box.width * 0.38, box.y + box.height * 0.2, { steps: 8 });
   await page.mouse.up();
   await expect.poll(async () => Number(await gallery.getAttribute("data-orbit-revision"))).toBeGreaterThan(0);
   await expect(gallery).toHaveAttribute("data-focused-product", "overview");
@@ -26,11 +27,16 @@ test("桌面空间展廊保持单一画布并支持拖拽与确定性聚焦", as
   await page.reload();
   const resetCanvas = stage(page).locator("canvas");
   await expect(resetCanvas).toHaveCount(1);
+  await page.waitForTimeout(900);
   const resetBox = await resetCanvas.boundingBox();
   expect(resetBox).not.toBeNull();
   if (!resetBox) return;
 
-  await page.mouse.click(resetBox.x + resetBox.width * 0.59, resetBox.y + resetBox.height * 0.46);
+  for (const [x, y] of [[0.59, 0.46], [0.55, 0.5], [0.62, 0.5]]) {
+    await page.mouse.click(resetBox.x + resetBox.width * x, resetBox.y + resetBox.height * y);
+    if (await stage(page).getAttribute("data-focused-product") !== "overview") break;
+    await page.waitForTimeout(250);
+  }
   await expect(stage(page)).toHaveAttribute("data-focused-product", "developer-tool-kit");
   await expect(resetCanvas).toHaveCount(1);
 

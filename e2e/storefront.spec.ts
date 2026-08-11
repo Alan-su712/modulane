@@ -31,6 +31,7 @@ test("Preview Lab 与购物车保持交互", async ({ page }) => {
   await page.goto("/en/preview-lab");
   await page.getByRole("button", { name: "Admin Workspace" }).click();
   await expect(page.getByRole("heading", { name: "Admin Workspace" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add to cart" })).toHaveCount(1);
   await page.getByRole("button", { name: "Add to cart" }).click();
   await page.getByRole("button", { name: "Open cart" }).click();
   await expect(page.getByRole("dialog")).toContainText("Admin Workspace");
