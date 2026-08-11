@@ -1,24 +1,45 @@
 :root {
-  --canvas: #f6f4ee;
-  --surface: #eeece4;
-  --ink: #20251f;
-  --muted: #667067;
-  --line: #d8d7ce;
-  --line-strong: #bdbeb3;
-  --signal: #277b4d;
-  --signal-soft: #dcebdd;
-  --success: #277b4d;
-  --warning: #a46b1d;
-  --error: #aa4640;
+  --canvas: #f4f2ec;
+  --surface-1: #faf9f5;
+  --surface-2: #ebeae3;
+  --surface-elevated: #fffefa;
+  --ink: #1b211e;
+  --ink-muted: #626b64;
+  --structure: #d4d4ca;
+  --structure-strong: #aeb2a8;
+  --signal: #2e744e;
+  --signal-hover: #235d3e;
+  --signal-soft: #dbe8dd;
+  --data-cyan: #3f7f84;
+  --warning: #9a681f;
+  --danger: #a14943;
+  --shadow-elevated: 0 1.25rem 3.5rem rgb(27 33 30 / 10%);
+
+  --surface: var(--surface-2);
+  --muted: var(--ink-muted);
+  --line: var(--structure);
+  --line-strong: var(--structure-strong);
+  --success: var(--signal);
+  --error: var(--danger);
+
   --space-1: 0.4rem;
   --space-2: 0.7rem;
   --space-3: 1rem;
   --space-4: 1.5rem;
   --space-5: 2rem;
   --space-6: 3rem;
-  --font-sans: "Aptos", "Segoe UI", Arial, sans-serif;
-  --font-zh: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --space-7: 4.5rem;
+
+  --inset-compact: 0.75rem;
+  --inset-regular: 1.25rem;
+  --inset-comfortable: clamp(1.75rem, 2.6vw, 2.5rem);
+  --inset-hero: clamp(2rem, 4.5vw, 4.5rem);
+
+  --font-display: var(--font-en-display), "Segoe UI", sans-serif;
+  --font-body: var(--font-en-body), "Segoe UI", sans-serif;
+  --font-sans: var(--font-body);
   --font-mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+
   --motion-fast: 120ms;
   --motion-base: 180ms;
   --motion-slow: 280ms;

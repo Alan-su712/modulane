@@ -2,14 +2,17 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--canvas); }
-body { min-width: 320px; margin: 0; background: var(--canvas); color: var(--ink); font-family: var(--font-sans); }
-.locale-zh { --font-sans: var(--font-zh); }
-.locale-zh :is(p, li, button, input, select, textarea) { letter-spacing: 0.01em; }
-.locale-zh :is(h1, h2, h3) { letter-spacing: -0.035em; }
+body { min-width: 320px; margin: 0; background: var(--canvas); color: var(--ink); font-family: "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+.locale-en { --font-display: var(--font-en-display), "Segoe UI", sans-serif; --font-body: var(--font-en-body), "Segoe UI", sans-serif; --font-sans: var(--font-body); }
+.locale-zh { --font-display: var(--font-zh-display), "Songti SC", serif; --font-body: var(--font-zh-body), "Microsoft YaHei", "PingFang SC", sans-serif; --font-sans: var(--font-body); }
+.locale-en, .locale-zh { min-height: 100vh; font-family: var(--font-body); }
+:is(h1, h2, h3) { font-family: var(--font-display); font-optical-sizing: auto; }
+.locale-zh :is(p, li, button, input, textarea) { letter-spacing: 0.01em; }
+.locale-zh :is(h1, h2, h3) { font-weight: 600; line-height: 1.08; letter-spacing: -0.045em; text-wrap: balance; }
 main { animation: page-enter var(--motion-slow) var(--motion-ease) both; }
-button, input, select { font: inherit; }
-button, a, input, select { outline-offset: 3px; }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--signal); }
+button, input { font: inherit; }
+button, a, input { outline-offset: 3px; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--signal); }
 ::selection { background: var(--signal-soft); color: var(--ink); }
 @keyframes page-enter { from { opacity: 0; transform: translateY(0.35rem); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { :root { --motion-fast: 0ms; --motion-base: 0ms; --motion-slow: 0ms; } *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; } }

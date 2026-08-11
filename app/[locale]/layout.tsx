@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
-import { Noto_Sans_SC } from "next/font/google";
+import { Instrument_Sans, Noto_Sans_SC, Noto_Serif_SC, Sora } from "next/font/google";
 import { notFound } from "next/navigation";
 
 import { getLocale } from "../../lib/i18n/locales";
 import { getLocaleTypography } from "../../lib/i18n/typography";
 
-const notoSansSC = Noto_Sans_SC({ display: "swap", preload: false, variable: "--font-zh", weight: "variable" });
+const instrumentSans = Instrument_Sans({ display: "swap", subsets: ["latin"], variable: "--font-en-body", weight: "variable" });
+const sora = Sora({ display: "swap", subsets: ["latin"], variable: "--font-en-display", weight: "variable" });
+const notoSansSC = Noto_Sans_SC({ display: "swap", preload: false, variable: "--font-zh-body", weight: "variable" });
+const notoSerifSC = Noto_Serif_SC({ display: "swap", preload: false, variable: "--font-zh-display", weight: "variable" });
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: localeParam } = await params;
@@ -26,5 +29,6 @@ export default async function LocaleLayout({ children, params }: Readonly<{ chil
   if (!locale) notFound();
 
   const typography = getLocaleTypography(locale);
-  return <div className={`${notoSansSC.variable} ${typography.className}`} lang={locale}>{children}</div>;
+  const fontVariables = `${instrumentSans.variable} ${sora.variable} ${notoSansSC.variable} ${notoSerifSC.variable}`;
+  return <div className={`${fontVariables} ${typography.className}`} lang={locale}>{children}</div>;
 }

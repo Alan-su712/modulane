@@ -3,11 +3,21 @@ import { describe, expect, it } from "vitest";
 import { getLocaleTypography } from "./typography";
 
 describe("语言排版映射", () => {
-  it("为中文路由启用中文字体变量和适度字距", () => {
-    expect(getLocaleTypography("zh")).toEqual({ className: "locale-zh", fontVariable: "--font-zh", letterSpacing: "0.01em" });
+  it("中文路由使用独立的编辑型标题字体和清晰的界面字体", () => {
+    expect(getLocaleTypography("zh")).toEqual({
+      className: "locale-zh",
+      displayVariable: "--font-zh-display",
+      bodyVariable: "--font-zh-body",
+      letterSpacing: "0.01em",
+    });
   });
 
-  it("英文路由保持既有无衬线字体节奏", () => {
-    expect(getLocaleTypography("en")).toEqual({ className: "locale-en", fontVariable: "--font-sans", letterSpacing: "normal" });
+  it("英文路由区分品牌标题字体与正文界面字体", () => {
+    expect(getLocaleTypography("en")).toEqual({
+      className: "locale-en",
+      displayVariable: "--font-en-display",
+      bodyVariable: "--font-en-body",
+      letterSpacing: "normal",
+    });
   });
 });
