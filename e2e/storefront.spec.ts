@@ -11,9 +11,11 @@ test("Products 下拉菜单支持打开和 Escape 关闭", async ({ page }) => {
   await page.goto("/en");
   const trigger = page.getByRole("button", { name: "Products" });
   await trigger.click();
-  await expect(page.getByRole("menu")).toContainText("All products");
+  await expect(page.getByRole("menu", { exact: true, name: "Products" })).toContainText("All products");
+  await page.getByRole("menuitem", { name: "UI kits" }).hover();
+  await expect(page.getByRole("menu", { name: "UI kits" })).toContainText("Metric Dashboard");
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(page.getByRole("menu", { exact: true, name: "Products" })).toHaveCount(0);
 });
 
 test("目录筛选和排序展示真实产品", async ({ page }) => {
@@ -21,7 +23,8 @@ test("目录筛选和排序展示真实产品", async ({ page }) => {
   await page.getByRole("button", { name: "UI kits" }).click();
   await expect(page.getByRole("heading", { name: "Metric Dashboard" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Admin Workspace" })).toBeVisible();
-  await page.getByLabel("Sort").selectOption("price-high");
+  await page.getByRole("combobox", { name: "Sort" }).click();
+  await page.getByRole("option", { name: "Price: high to low" }).click();
 });
 
 test("Preview Lab 与购物车保持交互", async ({ page }) => {
@@ -72,8 +75,10 @@ test("移动导航、购物车焦点回归与后台详情可用", async ({ page 
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(cart).toBeFocused();
   await page.goto("/en/demo-admin");
-  await page.getByLabel("Status").selectOption("paid");
-  await page.getByLabel("Sort orders").selectOption("amount-desc");
+  await page.getByRole("combobox", { name: "Status" }).click();
+  await page.getByRole("option", { name: "Paid" }).click();
+  await page.getByRole("combobox", { name: "Sort orders" }).click();
+  await page.getByRole("option", { name: "Highest amount" }).click();
   const row = page.getByRole("row").filter({ hasText: "ORD-1042" });
   await row.click();
   await expect(page.getByRole("complementary", { name: "Order details" })).toContainText("ORD-1042");
@@ -83,7 +88,7 @@ test("减弱动效偏好不阻断交互", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/en");
   await page.getByRole("button", { name: "Products" }).click();
-  await expect(page.getByRole("menu")).toBeVisible();
+  await expect(page.getByRole("menu", { exact: true, name: "Products" })).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(page.getByRole("menu", { exact: true, name: "Products" })).toHaveCount(0);
 });

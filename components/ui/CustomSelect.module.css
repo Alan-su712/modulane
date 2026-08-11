@@ -1,0 +1,19 @@
+.root { position: relative; display: inline-flex; align-items: center; gap: 0.55rem; color: var(--ink-muted); font-size: 0.75rem; }
+.label { white-space: nowrap; }
+.trigger { display: inline-flex; align-items: center; justify-content: space-between; gap: 1rem; min-width: 11.5rem; min-height: 2.45rem; padding: 0.58rem var(--inset-compact); border: 1px solid var(--structure); background: var(--surface-1); color: var(--ink); font-size: 0.76rem; cursor: pointer; transition: border-color var(--ease), background var(--ease), color var(--ease); }
+.trigger:hover, .trigger[aria-expanded="true"] { border-color: var(--signal); background: var(--surface-elevated); color: var(--signal); }
+.trigger > span:last-child { display: inline-flex; }
+.menu { position: absolute; right: 0; z-index: 60; display: grid; width: max(100%, 14rem); padding: 0.45rem; border: 1px solid var(--structure); background: var(--surface-elevated); box-shadow: var(--shadow-elevated); transform-origin: top right; }
+.menu[data-placement="bottom"] { top: calc(100% + 0.45rem); }
+.menu[data-placement="top"] { bottom: calc(100% + 0.45rem); transform-origin: bottom right; }
+.menu button { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 2.4rem; padding: 0.62rem var(--inset-compact); border: 0; background: transparent; color: var(--ink); font-size: 0.76rem; text-align: left; cursor: pointer; }
+.menu button:hover, .menu button.active { background: var(--signal-soft); color: var(--signal-hover); }
+.menu button[aria-selected="true"] { font-weight: 650; }
+.menu button:disabled { color: var(--ink-muted); opacity: 0.45; cursor: not-allowed; }
+
+@media (max-width: 650px) {
+  .root { justify-content: space-between; width: 100%; }
+  .trigger { min-width: min(14rem, 72vw); }
+  .menu, .menu[data-placement="top"], .menu[data-placement="bottom"] { position: fixed; right: var(--inset-compact); bottom: max(var(--inset-compact), env(safe-area-inset-bottom)); top: auto; left: var(--inset-compact); width: auto; padding: var(--inset-compact); transform-origin: bottom center; }
+  .menu button { min-height: 2.9rem; }
+}
