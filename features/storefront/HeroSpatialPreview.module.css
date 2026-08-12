@@ -61,7 +61,8 @@
 
 @media (max-width: 900px) {
   .stage { min-height: 26rem; }
-  .planeSecondary { right: 0; top: 8%; width: 50%; }
+  .planeSecondary { right: 0; top: 8%; width: 50%; transform: none; }
+  .frame, .planeFront, .planeSecondary, .planeControl { max-width: 100%; }
 }
 @media (max-width: 760px) {
   .stage { min-height: 0; }
