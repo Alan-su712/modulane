@@ -109,3 +109,94 @@ describe("订单确认邮件持久化", () => {
     expect(updateQuery.is).toHaveBeenCalledWith("confirmation_email_sent_at", null);
   });
 });
+
+describe("订单读取边界", () => {
+  const customerOrder = {
+    created_at: "2026-08-12T00:00:00.000Z",
+    currency: "USD",
+    id: "uuid_private_customer",
+    public_reference: "ord_customer_123",
+    status: "paid" as const,
+    total_amount: 24900,
+  };
+  const customerItem = {
+    display_name: "Modulane Pass",
+    line_total_amount: 24900,
+    quantity: 1,
+  };
+
+  it("客户查询只按 public reference 选择状态页所需字段", async () => {
+    const orderQuery = {
+      eq: vi.fn().mockReturnThis(),
+      maybeSingle: vi.fn(async () => ({ data: customerOrder, error: null })),
+    };
+    const itemQuery = {
+      eq: vi.fn().mockReturnThis(),
+      order: vi.fn(async () => ({ data: [customerItem], error: null })),
+    };
+    const orderSelect = vi.fn((fields: string) => {
+      expect(fields).toBe("id, public_reference, status, currency, total_amount, created_at");
+      return orderQuery;
+    });
+    const itemSelect = vi.fn((fields: string) => {
+      expect(fields).toBe("display_name, quantity, line_total_amount");
+      return itemQuery;
+    });
+    const client = {
+      from: vi.fn((table: string) => table === "orders" ? { select: orderSelect } : { select: itemSelect }),
+    };
+    const repository = new OrderRepository(client as never);
+
+    await expect(repository.findCustomerOrderByPublicReference("ord_customer_123")).resolves.toEqual({
+      ...customerOrder,
+      items: [customerItem],
+    });
+    expect(orderQuery.eq).toHaveBeenCalledWith("public_reference", "ord_customer_123");
+    expect(itemQuery.eq).toHaveBeenCalledWith("order_id", "uuid_private_customer");
+  });
+
+  it("Admin 查询只选择受限字段并把商品按订单关联", async () => {
+    const adminOrders = [{
+      ...customerOrder,
+      customer_email: "buyer@example.test",
+    }];
+    const adminItems = [{
+      ...customerItem,
+      order_id: "uuid_private_customer",
+    }];
+    const orderQuery = {
+      order: vi.fn(async () => ({ data: adminOrders, error: null })),
+    };
+    const itemQuery = {
+      in: vi.fn().mockReturnThis(),
+      order: vi.fn(async () => ({ data: adminItems, error: null })),
+    };
+    const orderSelect = vi.fn((fields: string) => {
+      expect(fields).toBe("id, public_reference, status, currency, total_amount, customer_email, created_at");
+      return orderQuery;
+    });
+    const itemSelect = vi.fn((fields: string) => {
+      expect(fields).toBe("order_id, display_name, quantity, line_total_amount");
+      return itemQuery;
+    });
+    const client = {
+      from: vi.fn((table: string) => table === "orders" ? { select: orderSelect } : { select: itemSelect }),
+    };
+    const repository = new OrderRepository(client as never);
+
+    await expect(repository.findAllForAdmin()).resolves.toEqual([{ ...adminOrders[0], items: [customerItem] }]);
+    expect(orderQuery.order).toHaveBeenCalledWith("created_at", { ascending: false });
+    expect(itemQuery.in).toHaveBeenCalledWith("order_id", ["uuid_private_customer"]);
+    expect(itemQuery.order).toHaveBeenCalledWith("created_at", { ascending: true });
+  });
+
+  it("没有订单时不读取商品表", async () => {
+    const orderQuery = { order: vi.fn(async () => ({ data: [], error: null })) };
+    const select = vi.fn(() => orderQuery);
+    const from = vi.fn(() => ({ select }));
+    const repository = new OrderRepository({ from } as never);
+
+    await expect(repository.findAllForAdmin()).resolves.toEqual([]);
+    expect(from).toHaveBeenCalledTimes(1);
+  });
+});

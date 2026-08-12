@@ -16,5 +16,5 @@ export default async function CheckoutSuccessPage({ params, searchParams }: { pa
   const order = sessionId?.startsWith("cs_") ? await createOrderRepository().findByStripeCheckoutSessionId(sessionId) : null;
   const initialStatus = order?.status ?? "not_found";
 
-  return <SiteShell locale={locale} pathname="/checkout/success"><main className={styles.page}><section className={styles.panel}><CheckoutStatus initialStatus={initialStatus} locale={locale} sessionId={sessionId} /></section></main></SiteShell>;
+  return <SiteShell locale={locale} pathname="/checkout/success"><main className={styles.page}><section className={styles.panel}><CheckoutStatus initialStatus={initialStatus} locale={locale} publicReference={order?.public_reference} sessionId={sessionId} /></section></main></SiteShell>;
 }

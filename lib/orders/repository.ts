@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "../supabase/database";
 import { assertOrderStatusTransition, type OrderDraft, type OrderStatus } from "./domain";
+import type { AdminOrderRecord, CustomerOrderRecord, OrderItemRecord } from "./dto";
 import { mapDraftToCreateOrderArgs } from "./repository-mapping";
 
 type OrderRow = Database["public"]["Tables"]["orders"]["Row"];
@@ -21,6 +22,54 @@ export class OrderRepository {
     const { data, error } = await this.client.from("orders").select().eq("public_reference", publicReference).maybeSingle();
     if (error) throw new Error(`查询订单失败：${error.message}`);
     return data;
+  }
+
+  async findCustomerOrderByPublicReference(publicReference: string): Promise<CustomerOrderRecord | null> {
+    const { data: order, error } = await this.client
+      .from("orders")
+      .select("id, public_reference, status, currency, total_amount, created_at")
+      .eq("public_reference", publicReference)
+      .maybeSingle();
+    if (error) throw new Error(`查询客户订单失败：${error.message}`);
+    if (!order) return null;
+
+    const { data: items, error: itemsError } = await this.client
+      .from("order_items")
+      .select("display_name, quantity, line_total_amount")
+      .eq("order_id", order.id)
+      .order("created_at", { ascending: true });
+    if (itemsError) throw new Error(`查询客户订单商品失败：${itemsError.message}`);
+
+    return { ...order, items: (items ?? []) as OrderItemRecord[] } as CustomerOrderRecord;
+  }
+
+  async findAllForAdmin(): Promise<AdminOrderRecord[]> {
+    const { data: orders, error } = await this.client
+      .from("orders")
+      .select("id, public_reference, status, currency, total_amount, customer_email, created_at")
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(`查询后台订单失败：${error.message}`);
+    if (!orders?.length) return [];
+
+    const orderIds = orders.map((order) => order.id);
+    const { data: items, error: itemsError } = await this.client
+      .from("order_items")
+      .select("order_id, display_name, quantity, line_total_amount")
+      .in("order_id", orderIds)
+      .order("created_at", { ascending: true });
+    if (itemsError) throw new Error(`查询后台订单商品失败：${itemsError.message}`);
+
+    const itemsByOrderId = new Map<string, OrderItemRecord[]>();
+    for (const item of items ?? []) {
+      const orderItems = itemsByOrderId.get(item.order_id) ?? [];
+      orderItems.push({ display_name: item.display_name, line_total_amount: item.line_total_amount, quantity: item.quantity });
+      itemsByOrderId.set(item.order_id, orderItems);
+    }
+
+    return orders.map((order) => ({
+      ...order,
+      items: itemsByOrderId.get(order.id) ?? [],
+    })) as AdminOrderRecord[];
   }
 
   async findById(orderId: string) {

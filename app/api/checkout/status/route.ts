@@ -12,5 +12,5 @@ export async function GET(request: Request) {
   const order = await createOrderRepository().findByStripeCheckoutSessionId(sessionId);
   if (!order) return NextResponse.json({ status: "not_found" }, { status: 404 });
 
-  return NextResponse.json({ status: order.status }, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ public_reference: order.public_reference, status: order.status }, { headers: { "Cache-Control": "no-store" } });
 }

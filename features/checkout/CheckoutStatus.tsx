@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import type { Locale } from "../../lib/i18n/locales";
+import { localePath } from "../../lib/i18n/routes";
 import { getCheckoutSuccessMessage, isCheckoutTerminalStatus, type CheckoutDisplayStatus } from "../../lib/checkout/return-state";
 import styles from "./CheckoutReturn.module.css";
 
@@ -17,11 +18,13 @@ function isCheckoutDisplayStatus(value: unknown): value is CheckoutDisplayStatus
 type Props = {
   initialStatus: CheckoutDisplayStatus;
   locale: Locale;
+  publicReference?: string;
   sessionId?: string;
 };
 
-export function CheckoutStatus({ initialStatus, locale, sessionId }: Props) {
+export function CheckoutStatus({ initialStatus, locale, publicReference: initialPublicReference, sessionId }: Props) {
   const [status, setStatus] = useState(initialStatus);
+  const [publicReference, setPublicReference] = useState(initialPublicReference);
   const message = getCheckoutSuccessMessage(status, locale);
   const isZh = locale === "zh";
 
@@ -34,8 +37,9 @@ export function CheckoutStatus({ initialStatus, locale, sessionId }: Props) {
 
       try {
         const response = await fetch(`/api/checkout/status?session_id=${encodeURIComponent(sessionId)}`, { cache: "no-store" });
-        const payload = await response.json() as { status?: unknown };
+        const payload = await response.json() as { public_reference?: unknown; status?: unknown };
         if (isCheckoutDisplayStatus(payload.status)) setStatus(payload.status);
+        if (typeof payload.public_reference === "string") setPublicReference(payload.public_reference);
       } finally {
         if (attempts >= maxPollingAttempts) window.clearInterval(interval);
       }
@@ -44,5 +48,5 @@ export function CheckoutStatus({ initialStatus, locale, sessionId }: Props) {
     return () => window.clearInterval(interval);
   }, [sessionId, status]);
 
-  return <><p className={styles.eyeline}>{isZh ? "付款确认" : "Payment confirmation"}</p><h1 className={styles.title}>{message.title}</h1><p className={styles.detail}>{message.detail}</p><Link className={styles.link} href={`/${locale}/products`}>{isZh ? "返回产品目录" : "Back to catalog"}</Link></>;
+  return <><p className={styles.eyeline}>{isZh ? "付款确认" : "Payment confirmation"}</p><h1 className={styles.title}>{message.title}</h1><p className={styles.detail}>{message.detail}</p>{publicReference && <Link className={styles.link} href={localePath(locale, `/orders/${encodeURIComponent(publicReference)}`)}>{isZh ? "查看订单" : "View order"}</Link>}<Link className={styles.link} href={`/${locale}/products`}>{isZh ? "返回产品目录" : "Back to catalog"}</Link></>;
 }

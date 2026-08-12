@@ -39,4 +39,21 @@ describe("Checkout 成功页状态", () => {
 
     expect(screen.getByRole("heading", { name: "无法找到订单" })).toBeInTheDocument();
   });
+
+  it("有公开订单编号时提供 Order Status 链接", () => {
+    render(<CheckoutStatus initialStatus="paid" locale="en" publicReference="ord_public_1234567890" />);
+
+    expect(screen.getByRole("link", { name: "View order" })).toHaveAttribute("href", "/en/orders/ord_public_1234567890");
+  });
+
+  it("轮询拿到公开订单编号后提供 Order Status 链接", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ public_reference: "ord_public_1234567890", status: "paid" }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<CheckoutStatus initialStatus="checkout_created" locale="zh" sessionId="cs_test_pending" />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(1500); });
+
+    expect(screen.getByRole("link", { name: "查看订单" })).toHaveAttribute("href", "/zh/orders/ord_public_1234567890");
+  });
 });

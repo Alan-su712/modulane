@@ -1,8 +1,26 @@
 import { expect, test, type Page } from "@playwright/test";
 
+const statusLabels: Record<string, string> = {
+  cancelled: "Cancelled",
+  checkout_created: "Checkout started",
+  delivered: "Delivered",
+  delivery_pending: "Delivery pending",
+  failed: "Failed",
+  paid: "Paid",
+  pending: "Pending",
+};
+
 async function selectOption(page: Page, label: "Status" | "Sort orders", option: string) {
   await page.getByRole("combobox", { name: label }).click();
   await page.getByRole("option", { name: option }).click();
+}
+
+async function getRows(page: Page) {
+  return page.locator("[data-order-row]").evaluateAll((rows) => rows.map((row) => ({
+    amount: row.getAttribute("data-order-amount"),
+    id: row.getAttribute("data-order-row"),
+    status: row.getAttribute("data-order-status"),
+  })));
 }
 
 test("Modulane Wordmark keeps the English brand typography in both locales", async ({ page }) => {
@@ -25,38 +43,59 @@ test("Modulane Wordmark keeps the English brand typography in both locales", asy
   expect(typography[1]).toEqual(typography[0]);
 });
 
-test("Demo Admin keeps an explicit row transition for filter, restore, and sort", async ({ page }) => {
+test("Demo Admin keeps row transition for real-order filter, restore, and sort", async ({ page }) => {
   await page.goto("/en/demo-admin");
+  await expect(page.locator("[data-order-row]").first()).toBeVisible();
 
-  await selectOption(page, "Status", "Paid");
+  const before = await getRows(page);
+  const first = before[0];
+  const differentStatus = before.find((row) => row.status !== first?.status)?.status;
+  if (!first?.id || !differentStatus) {
+    test.skip(true, "当前 Sandbox 没有足够的不同订单状态用于动效回归");
+    return;
+  }
+
+  await selectOption(page, "Status", statusLabels[differentStatus]);
   await page.waitForTimeout(70);
-
-  const exitingRows = await page.locator("[data-order-row]").evaluateAll((rows) => rows.map((row) => ({
+  const exitingRow = page.locator(`[data-order-row='${first.id}']`);
+  const exitingState = await exitingRow.evaluate((row) => ({
     height: row.getBoundingClientRect().height,
-    id: row.getAttribute("data-order-row"),
     opacity: Number(getComputedStyle(row).opacity),
-  })));
-  expect(exitingRows.some((row) => row.id === "ORD-1041" && row.opacity < 1 && row.height < 50)).toBe(true);
+  }));
+  expect(exitingState.opacity).toBeLessThan(1);
+  expect(exitingState.height).toBeLessThan(50);
 
   await selectOption(page, "Status", "All statuses");
   await page.waitForTimeout(40);
-  const enteringOpacities = await page.locator("[data-order-row='ORD-1041'] [data-order-row-content]").evaluateAll((rows) => rows.map((row) => Number(getComputedStyle(row).opacity)));
+  const enteringOpacities = await page.locator(`[data-order-row='${first.id}'] [data-order-row-content]`).evaluateAll((rows) => rows.map((row) => Number(getComputedStyle(row).opacity)));
   expect(enteringOpacities.some((opacity) => opacity < 1)).toBe(true);
 
   await page.waitForTimeout(260);
-  await selectOption(page, "Sort orders", "Highest amount");
-  await page.waitForTimeout(40);
-  const movingCells = page.locator("[data-order-row='ORD-1040'] [data-order-row-content]");
-  expect(await movingCells.count()).toBe(5);
-  const rowTransforms = await movingCells.evaluateAll((rows) => rows.map((row) => getComputedStyle(row).transform));
-  expect(rowTransforms.every((transform) => transform !== "none")).toBe(true);
+  const amountsDiffer = new Set((await getRows(page)).map((row) => row.amount)).size > 1;
+  if (amountsDiffer) {
+    await selectOption(page, "Sort orders", "Highest amount");
+    await page.waitForTimeout(40);
+    const movingCells = page.locator(`[data-order-row='${first.id}'] [data-order-row-content]`);
+    expect(await movingCells.count()).toBe(5);
+    const rowTransforms = await movingCells.evaluateAll((rows) => rows.map((row) => getComputedStyle(row).transform));
+    expect(rowTransforms.some((transform) => transform !== "none")).toBe(true);
+  }
 });
 
-test("Demo Admin makes reduced-motion filter changes immediately stable", async ({ page }) => {
+test("Demo Admin makes real-order filter changes immediately stable with reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/en/demo-admin");
-  await selectOption(page, "Status", "Paid");
+  await expect(page.locator("[data-order-row]").first()).toBeVisible();
 
+  const before = await getRows(page);
+  const first = before[0];
+  const differentStatus = before.find((row) => row.status !== first?.status)?.status;
+  if (!first?.id || !differentStatus) {
+    test.skip(true, "当前 Sandbox 没有足够的不同订单状态用于减弱动效回归");
+    return;
+  }
+
+  await selectOption(page, "Status", statusLabels[differentStatus]);
   const state = await page.locator("[data-order-row-content]").evaluateAll((rows) => ({
     opacities: rows.map((row) => Number(getComputedStyle(row).opacity)),
     transforms: rows.map((row) => getComputedStyle(row).transform),

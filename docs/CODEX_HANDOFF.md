@@ -1,4 +1,4 @@
-# Modulane Phase 2C 交接
+# Modulane Phase 2D 交接
 
 ## 当前稳定状态
 
@@ -9,8 +9,17 @@
 - 发送成功后立即以最多 3 次的有限重试持久化 message id 与 sent_at；持久化持续失败时保持订单 `paid` 并让 Webhook 返回错误，由 Stripe 重试，不在本地无限循环。
 - 本轮迁移为 `20260812080029_add_confirmation_email_delivery.sql`，`lib/supabase/database.ts` 已从远程 `public` schema 重新生成；未 reset 数据库。
 - 开发环境允许 `Modulane <onboarding@resend.dev>`；生产环境禁止 fallback，必须配置 verified-domain sender。
-- 本轮未执行真实 Resend smoke；没有 verified custom domain，也没有向任意随机或其他客户邮箱发送邮件。
-- 下一阶段入口：配置生产 verified sender 后，按需使用 Resend 账号邮箱执行一次受控 smoke；数字产品 fulfillment 仍不在本轮范围内。
+- Phase 2C 已完成一次受控真实 Sandbox smoke：Stripe Checkout 成功，`checkout.session.completed` Webhook 返回 `200`，Supabase 订单更新为 `paid`，Resend `POST /emails` 返回 `200`，并已收到真实订单确认邮件。
+- 本次 smoke 未使用 Stripe Live、未创建生产域名配置，也未向随机或其他客户邮箱发送邮件；数字产品 fulfillment 仍不在本轮范围内。
+
+## Phase 2D 真实订单状态与 Demo Admin
+
+- 客户订单状态路由为 `/[locale]/orders/[reference]`，使用公开订单号 `public_reference`，不暴露 Supabase UUID。
+- 英文与中文均展示订单号、状态、商品、数量、金额、总计和创建时间；七种状态统一映射为自然语言：`pending`、`checkout_created`、`paid`、`delivery_pending`、`delivered`、`failed`、`cancelled`。
+- 客户 DTO 只返回公开订单信息与商品快照，不返回客户邮箱、内部 UUID、Stripe Session ID、Resend message ID 或任何 Secret；没有公开读取全部订单的接口。
+- `/[locale]/demo-admin` 已改为服务端读取真实 Sandbox `orders` / `order_items`，前端只接收脱敏后的只读 DTO；保留原有筛选、排序、Inspector、动效和移动端布局，并提供加载、空数据、错误与不可用状态。
+- Demo Admin 当前仍是作品集公开演示页，本轮没有加入完整登录系统。生产环境必须在路由层增加明确的管理员身份认证与访问控制，并在未满足条件时 fail closed；不得把当前开发环境的只读读取策略直接用于生产。
+- 成功页只提供指向订单状态页的查看链接，不修改订单状态；订单状态仍由已验签的 Stripe Webhook 推进。
 
 ## Phase 2B-2 Stripe Webhook Payment Confirmation
 
@@ -42,10 +51,10 @@
 
 ## 当前状态
 
-- 分支：以 `git branch --show-current` 为准；Phase 2C 工作分支为 `phase-2c-resend-order-email`。
-- Phase 2C 里程碑：Resend 交易型订单确认邮件、数据库长期防重、Webhook 重试安全和中英文内容。
+- 分支：以 `git branch --show-current` 为准；Phase 2D 工作分支为 `phase-2d-real-orders`。
+- Phase 2D 里程碑：真实订单状态页、真实 Sandbox Demo Admin、服务端查询边界、客户数据脱敏和中英文状态映射。
 - 最新提交：以本文件所在提交及 `git log -1 --oneline` 为准。
-- 边界：不包含下载链接、数字商品 fulfillment、附件、营销邮件、Newsletter、部署、Admin auth 或 Stripe Live mode。
+- 边界：不包含下载链接、数字商品 fulfillment、附件、营销邮件、Newsletter、部署、完整 Admin auth 或 Stripe Live mode。
 
 ## P1 最终验收修复
 
@@ -77,7 +86,8 @@
 - 双语入口：`/[locale]`，支持 `en` 与 `zh`，切换语言时保留当前语义路径。
 - 商店路由：`/[locale]/products`、分类目录、`/[locale]/products/[slug]`、All Access Bundle。
 - 体验路由：`/[locale]/preview-lab`、`/[locale]/spatial-showcase`、`/[locale]/license`、`/[locale]/demo-admin`。
-- 管理占位路由：`/admin/login`、`/admin/orders`，不包含真实后台能力。
+- 订单状态路由：`/[locale]/orders/[reference]`；公开参数为 `public_reference`。
+- 管理占位路由：`/admin/login`、`/admin/orders`；作品集 Demo Admin 仍未完成生产级管理员认证。
 
 ## 商品与购物车
 
@@ -127,7 +137,7 @@
 ## Phase 2 边界与已知限制
 
 - 当前价格、授权和下载仍有作品集演示限制；Stripe Sandbox、Supabase Orders、Webhook 付款确认和 Resend 交易型确认邮件已接入。
-- Demo Admin 明确为只读作品集数据，不连接真实客户或管理操作。
+- Demo Admin 在开发环境读取真实 Sandbox 订单，但明确为只读作品集数据，不提供真实客户或管理操作；生产部署前必须增加管理员认证、授权和 fail-closed 访问边界。
 - Resend provider 的幂等记录只保留 24 小时；应用数据库发送成功字段负责长期防重。发送成功而数据库持续不可用时，服务以相同幂等键重试并交由 Stripe 重试，无法在不增加 outbox/队列的前提下保证跨 provider 窗口的未知状态自动判定。
 - 生产环境必须配置 verified sender；本轮不要求购买域名、不启用 Stripe Live、不部署。
 - 生产构建需要联网下载 `next/font` 配置的 Google 字体；离线环境会在字体获取阶段失败。

@@ -6,7 +6,7 @@ vi.mock("next/navigation", () => ({ notFound: vi.fn() }));
 vi.mock("../../../../components/SiteShell", () => ({ SiteShell: ({ children }: { children: React.ReactNode }) => children }));
 vi.mock("../../../../features/checkout/CheckoutStatus", () => ({ CheckoutStatus: () => null }));
 vi.mock("../../../../lib/orders/server-repository", () => ({
-  createOrderRepository: () => ({ findByStripeCheckoutSessionId: vi.fn(async () => ({ status: "paid" })) }),
+  createOrderRepository: () => ({ findByStripeCheckoutSessionId: vi.fn(async () => ({ public_reference: "ord_public_1234567890", status: "paid" })) }),
 }));
 vi.mock("../../../../lib/email/confirmation-service", () => mocks);
 

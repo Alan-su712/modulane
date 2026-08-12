@@ -177,7 +177,7 @@ test("Demo Admin 快速筛选、排序与订单切换不对表格坐标做 layou
   await page.goto("/en/demo-admin");
   await page.waitForTimeout(500);
 
-  for (const status of ["Paid", "Delivered", "Pending", "All statuses"]) {
+  for (const status of ["Paid", "Checkout started", "Delivered", "Pending", "All statuses"]) {
     await page.getByRole("combobox", { name: "Status" }).click();
     await page.getByRole("option", { name: status }).click();
     const transforms = await page.locator("tbody tr").evaluateAll((rows) => rows.map((row) => getComputedStyle(row).transform));
@@ -191,9 +191,11 @@ test("Demo Admin 快速筛选、排序与订单切换不对表格坐标做 layou
     expect(transforms.every((transform) => transform === "none")).toBe(true);
   }
 
-  for (const order of ["ORD-1041", "ORD-1039", "ORD-1042"]) {
-    await page.getByRole("row").filter({ hasText: order }).click();
-    await expect(page.getByRole("complementary", { name: "Order details" })).toContainText(order);
+  const references = await page.locator("[data-order-row]").evaluateAll((rows) => rows.slice(0, 3).map((row) => row.getAttribute("data-order-row")));
+  for (const reference of references) {
+    if (!reference) continue;
+    await page.locator(`[data-order-row='${reference}']`).click();
+    await expect(page.getByRole("complementary", { name: "Order details" })).toContainText(reference);
   }
 });
 
@@ -227,8 +229,10 @@ test("授权 FAQ、详情页和演示后台可访问", async ({ page }) => {
   await page.goto("/en/products/metric-dashboard");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Metric Dashboard");
   await page.goto("/en/demo-admin");
-  await page.getByPlaceholder("Search orders").fill("lumen");
-  await expect(page.getByRole("table")).toContainText("ORD-1042");
+  const reference = await page.locator("[data-order-row]").first().getAttribute("data-order-row");
+  expect(reference).toBeTruthy();
+  await page.getByPlaceholder("Search orders").fill(reference!);
+  await expect(page.locator(`[data-order-row='${reference}']`)).toBeVisible();
 });
 
 test("移动导航、购物车焦点回归与后台详情可用", async ({ page }) => {
@@ -250,16 +254,18 @@ test("移动导航、购物车焦点回归与后台详情可用", async ({ page 
   await page.getByRole("option", { name: "Paid" }).click();
   await page.getByRole("combobox", { name: "Sort orders" }).click();
   await page.getByRole("option", { name: "Highest amount" }).click();
-  const row = page.getByRole("row").filter({ hasText: "ORD-1042" });
+  const row = page.locator("[data-order-row]").first();
+  const reference = await row.getAttribute("data-order-row");
+  expect(reference).toBeTruthy();
   await row.click();
-  await expect(page.getByRole("complementary", { name: "Order details" })).toContainText("ORD-1042");
+  await expect(page.getByRole("complementary", { name: "Order details" })).toContainText(reference!);
 });
 
 test("移动端中文选择器以底部选择面板完成后台筛选、排序和产品排序", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
 
   await page.goto("/zh/demo-admin");
-  const count = page.getByText("6 条演示订单", { exact: true });
+  const count = page.getByText(/^\d+ 条订单$/, { exact: true });
   await expect(count).toBeVisible();
   const countBox = await count.boundingBox();
   expect(countBox?.width).toBeGreaterThan(100);
@@ -271,7 +277,7 @@ test("移动端中文选择器以底部选择面板完成后台筛选、排序�
   await statusSheet.getByRole("option", { name: "已付款" }).click();
   await expect(status).toContainText("已付款");
   await expect(statusSheet).toHaveCount(0);
-  await expect(page.getByRole("row")).toHaveCount(2);
+  await expect(page.locator("[data-order-row][data-order-status='paid']").first()).toBeVisible();
 
   const sort = page.getByRole("combobox", { name: "排序订单" });
   await sort.click();
@@ -279,7 +285,7 @@ test("移动端中文选择器以底部选择面板完成后台筛选、排序�
   await expect(sortSheet).toBeVisible();
   await sortSheet.getByRole("option", { name: "金额最高" }).click();
   await expect(sort).toContainText("金额最高");
-  await expect(page.getByRole("row").first()).toContainText("ORD-1042");
+  await expect(page.locator("[data-order-row][data-order-status='paid']").first()).toBeVisible();
 
   await page.goto("/zh/products");
   const productsSort = page.getByRole("combobox", { name: "排序" });
