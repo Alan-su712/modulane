@@ -17,6 +17,7 @@ export type CheckoutDependencies = {
   createOrder: (draft: OrderDraft) => Promise<CreatedOrder>;
   createPublicReference: () => string;
   createStripeSession: (input: HostedCheckoutSessionInput) => Promise<{ id: string; url: string }>;
+  attachCheckoutSession: (orderId: string, sessionId: string) => Promise<unknown>;
   updateOrderStatus: (orderId: string, currentStatus: OrderStatus, nextStatus: OrderStatus) => Promise<unknown>;
 };
 
@@ -77,6 +78,7 @@ export async function startCheckout(request: CheckoutRequest, origin: string, de
       cancelUrl,
     });
 
+    await dependencies.attachCheckoutSession(order.id, session.id);
     await dependencies.updateOrderStatus(order.id, "pending", "checkout_created");
     return { orderId: order.id, publicReference: draft.publicReference, url: session.url };
   } catch {

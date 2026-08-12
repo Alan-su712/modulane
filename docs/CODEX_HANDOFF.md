@@ -1,5 +1,13 @@
 # Modulane Phase 1D 交接
 
+## Phase 2B-2 Stripe Webhook Payment Confirmation
+
+- Webhook 路由为 `POST /api/stripe/webhook`；使用未解析的原始请求体、`Stripe-Signature` 和服务器端 `STRIPE_WEBHOOK_SECRET` 通过 Stripe SDK 验证。成功跳转页仍只显示确认提示，绝不写入 `paid`。
+- 仅处理 `checkout.session.completed`、`checkout.session.async_payment_succeeded` 与 `checkout.session.async_payment_failed`；前两者仅在 `payment_status=paid` 时推进订单，失败异步事件仅将仍处于 `checkout_created` 的订单推进为 `failed`。
+- 每个 Checkout Session 在创建后写入 `orders.stripe_checkout_session_id`；该字段可空、具唯一部分索引。Webhook 还必须核对订单 ID、public reference、Session ID、金额、币种与已提供的客户邮箱，随后经由 OrderRepository 的条件状态更新推进状态。重复、并发与已付款/交付事件不会回退或产生额外状态副作用。
+- 本轮正式 migration：`20260812055345_add_stripe_checkout_session_identity.sql`；远程 `public` schema 已生成到 `lib/supabase/database.ts`。
+- 本地人工 Sandbox Webhook smoke：运行 `stripe login`，再运行 `stripe listen --events checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed --forward-to localhost:3000/api/stripe/webhook`；将 CLI 输出的 `whsec_...` 写入未跟踪的 `.env.local` 的 `STRIPE_WEBHOOK_SECRET`，重启开发服务器后再完成一次 Sandbox payment。
+
 ## Phase 2B-1 Stripe Checkout
 
 - Phase 2B 分支：`phase-2b-stripe-checkout`；仅接入 Stripe 托管 Checkout Session，不包含 Webhook、付款确认、发货、部署或 Phase 2B-2。

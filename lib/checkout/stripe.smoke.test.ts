@@ -51,12 +51,13 @@ runSmoke("Stripe Sandbox Checkout smoke", () => {
         sessionId = session.id;
         return session;
       },
+      attachCheckoutSession: (id, session) => repository.attachCheckoutSession(id, session),
       updateOrderStatus: (id, current, next) => repository.updateStatus(id, current, next),
     });
 
     expect(result.url).toContain("https://checkout.stripe.com/");
     const order = await repository.findByPublicReference(publicReference);
-    expect(order).toMatchObject({ id: orderId, status: "checkout_created", total_amount: 24900, currency: "USD" });
+    expect(order).toMatchObject({ id: orderId, status: "checkout_created", stripe_checkout_session_id: sessionId, total_amount: 24900, currency: "USD" });
 
     const { data: items, error } = await createServerSupabaseClient().from("order_items").select().eq("order_id", orderId!);
     expect(error).toBeNull();

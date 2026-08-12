@@ -13,6 +13,7 @@ function createDependencies() {
     createOrder: vi.fn(async (draft) => ({ id: "order_123", ...draft })),
     createPublicReference: () => "ord_checkout_test_001",
     createStripeSession: vi.fn(async () => ({ id: "cs_test_123", url: "https://checkout.stripe.com/c/pay/cs_test_123" })),
+    attachCheckoutSession: vi.fn(async () => undefined),
     updateOrderStatus: vi.fn(async (_id, _current, next) => ({ status: next })),
   };
 }
@@ -37,6 +38,7 @@ describe("服务端 Checkout", () => {
       mode: "payment",
       successUrl: "https://modulane.test/zh/checkout/success?session_id={CHECKOUT_SESSION_ID}",
     }));
+    expect(dependencies.attachCheckoutSession).toHaveBeenCalledWith("order_123", "cs_test_123");
     expect(dependencies.updateOrderStatus).toHaveBeenCalledWith("order_123", "pending", "checkout_created");
     expect(result.url).toBe("https://checkout.stripe.com/c/pay/cs_test_123");
   });

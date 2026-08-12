@@ -62,6 +62,7 @@ export type Database = {
           locale: string;
           public_reference: string;
           status: Database["public"]["Enums"]["order_status"];
+          stripe_checkout_session_id: string | null;
           subtotal_amount: number;
           total_amount: number;
           updated_at: string;
@@ -74,6 +75,7 @@ export type Database = {
           locale: string;
           public_reference: string;
           status?: Database["public"]["Enums"]["order_status"];
+          stripe_checkout_session_id?: string | null;
           subtotal_amount: number;
           total_amount: number;
           updated_at?: string;
@@ -86,6 +88,7 @@ export type Database = {
           locale?: string;
           public_reference?: string;
           status?: Database["public"]["Enums"]["order_status"];
+          stripe_checkout_session_id?: string | null;
           subtotal_amount?: number;
           total_amount?: number;
           updated_at?: string;
@@ -114,6 +117,7 @@ export type Database = {
           locale: string;
           public_reference: string;
           status: Database["public"]["Enums"]["order_status"];
+          stripe_checkout_session_id: string | null;
           subtotal_amount: number;
           total_amount: number;
           updated_at: string;

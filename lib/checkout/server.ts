@@ -15,6 +15,7 @@ export function startServerCheckout(request: Parameters<typeof startCheckout>[0]
     createOrder: (draft) => repository.create(draft),
     createPublicReference,
     createStripeSession: createHostedCheckoutSession,
+    attachCheckoutSession: (orderId, sessionId) => repository.attachCheckoutSession(orderId, sessionId),
     updateOrderStatus: (orderId, currentStatus, nextStatus) => repository.updateStatus(orderId, currentStatus, nextStatus),
   });
 }
