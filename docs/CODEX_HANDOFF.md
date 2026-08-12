@@ -1,5 +1,14 @@
 # Modulane Phase 1D 交接
 
+## Phase 2B-1 Stripe Checkout
+
+- Phase 2B 分支：`phase-2b-stripe-checkout`；仅接入 Stripe 托管 Checkout Session，不包含 Webhook、付款确认、发货、部署或 Phase 2B-2。
+- `STRIPE_SECRET_KEY` 是仅服务端的 Stripe Secret Key；不使用 `NEXT_PUBLIC_` 前缀，不进入浏览器、测试快照、日志或 Git。Supabase 仍仅使用 `SUPABASE_URL` 与 `SUPABASE_SECRET_KEY`。
+- 服务端只接受商品键、数量、语言和订单邮箱，并始终由目录重建货币、金额与公开名称。稳定商品键仍为 `all-access-bundle`，中文公开名称为“计划通”，英文公开名称为 `Modulane Pass`；客户端金额会被忽略。
+- Checkout 使用 `mode: payment` 和目录内联 `price_data`，没有手工 Stripe 产品或价格映射。metadata 仅含 `order_id` 与 `public_order_reference`。
+- 创建流程：先建立 `pending` Supabase 订单，再创建 Stripe Checkout，随后更新为 `checkout_created`。成功返回页只显示确认提示，绝不将订单写为 `paid`；`paid` 只能在下一阶段由受控 Webhook 写入。
+- 服务端实现位于 `lib/stripe/` 与 `lib/checkout/`；真实 Sandbox smoke 测试位于 `lib/checkout/stripe.smoke.test.ts`，会创建未付款会话、验证后过期会话并删除测试订单，需 `STRIPE_CHECKOUT_SMOKE_TEST=1` 和一次允许外部服务连接的环境执行。
+
 ## Phase 2A 订单基础
 
 - Phase 2A 分支：`phase-2a-supabase-orders`；仅建立 Supabase PostgreSQL 订单基础，不含 Stripe、支付、邮件、部署或真实后台认证。

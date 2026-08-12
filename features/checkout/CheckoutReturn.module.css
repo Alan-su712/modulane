@@ -1,0 +1,6 @@
+.page { display: grid; min-height: calc(100vh - 8rem); place-items: center; padding: var(--space-6); }
+.panel { width: min(34rem, 100%); border: 1px solid var(--structure-strong); background: var(--surface-elevated); padding: clamp(1.5rem, 4vw, 3rem); }
+.eyeline { margin: 0 0 var(--space-3); color: var(--signal); font: 0.75rem/1.4 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.title { margin: 0; font-size: clamp(2rem, 6vw, 3.25rem); letter-spacing: -0.05em; }
+.detail { margin: var(--space-4) 0 var(--space-6); color: var(--muted); font-size: 1rem; line-height: 1.7; }
+.link { color: var(--ink); text-underline-offset: 0.2em; }

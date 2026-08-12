@@ -17,7 +17,7 @@ const statusTransitions: Record<OrderStatus, readonly OrderStatus[]> = {
 };
 
 export type OrderItemInput = {
-  productKey: ProductSlug;
+  productKey: string;
   quantity: number;
 };
 
@@ -65,7 +65,7 @@ export function buildOrderDraft(input: {
     return {
       displayName: product.name[input.locale],
       lineTotalAmount: unitAmount * quantity,
-      productKey,
+      productKey: product.slug,
       quantity,
       unitAmount,
     };
