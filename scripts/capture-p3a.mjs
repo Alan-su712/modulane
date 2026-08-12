@@ -82,7 +82,7 @@ async function visit(page, route, theme = null) {
   }
 }
 
-async function capture(name, { route, viewport, locale, theme = null, prepare = null }) {
+async function capture(name, { route, viewport, locale, theme = null, prepare = null, fullPage = false }) {
   const context = await browser.newContext({ deviceScaleFactor: 1, viewport });
   const page = await context.newPage();
   const errors = [];
@@ -104,7 +104,7 @@ async function capture(name, { route, viewport, locale, theme = null, prepare = 
     commit: await currentCommit(),
     capturedAt: new Date().toISOString(),
   };
-  await page.screenshot({ path: path.join(outputDir, name), fullPage: false });
+  await page.screenshot({ path: path.join(outputDir, name), fullPage });
   await context.close();
 }
 
@@ -160,6 +160,49 @@ if (mode === "baseline") {
     await page.getByRole("button", { name: "打开菜单" }).click();
     await page.getByRole("dialog", { name: "移动导航" }).waitFor();
   } });
+} else if (mode === "reset") {
+  // P3A VISUAL RESET — instruction §29 screenshot matrix
+  const desktop = { width: 1440, height: 900 };
+  const mobile = { width: 390, height: 844 };
+
+  // Home viewport states
+  await capture("reset-home-en-light.png", { route: "/en", viewport: desktop, locale: "en", theme: "light" });
+  await capture("reset-home-en-dark.png", { route: "/en", viewport: desktop, locale: "en", theme: "dark" });
+  await capture("reset-home-zh-light.png", { route: "/zh", viewport: desktop, locale: "zh", theme: "light" });
+  await capture("reset-home-zh-dark.png", { route: "/zh", viewport: desktop, locale: "zh", theme: "dark" });
+  await capture("reset-home-en-mobile.png", { route: "/en", viewport: mobile, locale: "en", theme: "light" });
+  await capture("reset-home-en-mobile-dark.png", { route: "/en", viewport: mobile, locale: "en", theme: "dark" });
+  await capture("reset-home-zh-mobile.png", { route: "/zh", viewport: mobile, locale: "zh", theme: "light" });
+  // Mega Menu
+  await capture("reset-menu-en-light.png", { route: "/en", viewport: desktop, locale: "en", theme: "light", prepare: async (page) => {
+    await page.getByRole("button", { name: "Products" }).click();
+    await page.getByRole("menu", { exact: true, name: "Products" }).waitFor();
+  } });
+  await capture("reset-menu-en-dark.png", { route: "/en", viewport: desktop, locale: "en", theme: "dark", prepare: async (page) => {
+    await page.getByRole("button", { name: "Products" }).click();
+    await page.getByRole("menu", { exact: true, name: "Products" }).waitFor();
+  } });
+  await capture("reset-menu-zh-light.png", { route: "/zh", viewport: desktop, locale: "zh", theme: "light", prepare: async (page) => {
+    await page.getByRole("button", { name: "产品" }).click();
+    await page.getByRole("menu", { exact: true, name: "产品" }).waitFor();
+  } });
+  // Mobile Navigation
+  await capture("reset-sheet-en-light.png", { route: "/en", viewport: mobile, locale: "en", theme: "light", prepare: async (page) => {
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await page.getByRole("dialog", { name: "Mobile navigation" }).waitFor();
+  } });
+  await capture("reset-sheet-en-dark.png", { route: "/en", viewport: mobile, locale: "en", theme: "dark", prepare: async (page) => {
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await page.getByRole("dialog", { name: "Mobile navigation" }).waitFor();
+  } });
+  await capture("reset-sheet-zh-light.png", { route: "/zh", viewport: mobile, locale: "zh", theme: "light", prepare: async (page) => {
+    await page.getByRole("button", { name: "打开菜单" }).click();
+    await page.getByRole("dialog", { name: "移动导航" }).waitFor();
+  } });
+  // Full-page narrative
+  await capture("reset-full-en-light.png", { route: "/en", viewport: desktop, locale: "en", theme: "light", fullPage: true });
+  await capture("reset-full-en-dark.png", { route: "/en", viewport: desktop, locale: "en", theme: "dark", fullPage: true });
+  await capture("reset-full-zh-light.png", { route: "/zh", viewport: desktop, locale: "zh", theme: "light", fullPage: true });
 } else {
   throw new Error(`未知模式：${mode}`);
 }
