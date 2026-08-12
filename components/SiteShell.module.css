@@ -1,5 +1,7 @@
-.header { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid var(--structure); background: color-mix(in srgb, var(--surface-elevated) 94%, transparent); backdrop-filter: blur(10px); }
-.navbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; width: min(100% - 3rem, 92rem); min-height: 4.35rem; margin: 0 auto; }
+.header, .headerScrolled { position: sticky; top: 0; z-index: 50; transition: var(--theme-transition); }
+.header { border-bottom: 1px solid transparent; background: color-mix(in srgb, var(--surface-elevated) 62%, transparent); }
+.headerScrolled { border-bottom: 1px solid var(--structure); background: color-mix(in srgb, var(--surface-elevated) 88%, transparent); backdrop-filter: blur(10px); }
+.navbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 2rem; width: var(--container-width); min-height: var(--header-height); margin: 0 auto; }
 .brand { color: var(--ink); font-family: var(--font-en-display), "Segoe UI", sans-serif; font-size: 1.08rem; font-weight: 700; letter-spacing: -0.055em; line-height: normal; text-decoration: none; }
 .desktopNav { display: flex; align-items: center; gap: 1.45rem; }
 .desktopNav a, .productMenu > button, .tools > a, .tools > button { border: 0; background: transparent; color: var(--ink); font-family: var(--font-body); font-size: 0.75rem; text-decoration: none; cursor: pointer; transition: color var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease); }
@@ -22,13 +24,13 @@
 .tools > button:hover b { transform: scale(1.12); }
 .menuButton { display: none !important; }
 .mobileNav { display: none; overflow: hidden; }
-.footer { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2rem; width: min(100% - 3rem, 92rem); margin: 5rem auto 0; padding: 2.5rem 0; border-top: 1px solid var(--structure-strong); }
+.footer { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2rem; width: var(--container-width); margin: 5rem auto 0; padding: 2.5rem 0; border-top: 1px solid var(--structure-strong); }
 .footer strong { font-size: 1.1rem; }.footer p { margin: 0 0 0.8rem; color: var(--ink-muted); font-size: 0.78rem; }.footer a { display: block; margin: 0.5rem 0; color: var(--ink); font-size: 0.78rem; text-decoration: none; }
 
 @media (max-width: 760px) {
-  .navbar { grid-template-columns: 1fr auto; width: min(100% - 1.5rem, 92rem); min-height: 3.9rem; }
+  .navbar { grid-template-columns: 1fr auto; gap: 0.75rem; width: min(100% - 1.5rem, 92rem); min-height: var(--header-height); }
   .desktopNav { display: none; }.tools span { display: none; }.menuButton { display: inline-flex !important; }
-  .mobileNav { position: sticky; top: 3.9rem; z-index: 45; display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem; padding: var(--inset-compact); border-bottom: 1px solid var(--structure); background: var(--surface-elevated); box-shadow: 0 1.2rem 2.5rem rgb(27 33 30 / 8%); }
+  .mobileNav { position: sticky; top: var(--header-height); z-index: 45; display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem; padding: var(--inset-compact); border-bottom: 1px solid var(--structure); background: var(--surface-elevated); box-shadow: 0 1.2rem 2.5rem rgb(27 33 30 / 8%); }
   .mobileNav a { padding: 0.78rem var(--inset-compact); color: var(--ink); font-size: 0.86rem; text-decoration: none; }.mobileRecommended { display: grid; gap: 0.2rem; background: var(--signal-soft); color: var(--signal-hover) !important; }.mobileRecommended small { color: var(--ink-muted); font: 0.6rem var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; }.mobileGroup { display: grid; grid-column: 1 / -1; gap: 0.2rem; padding-top: 0.45rem; border-top: 1px solid var(--structure); }.mobileGroup > span { padding: 0.35rem var(--inset-compact); color: var(--ink-muted); font: 0.62rem var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; }.mobileGroup a { border: 1px solid transparent; }
   .footer { grid-template-columns: 1fr 1fr; width: min(100% - 1.5rem, 92rem); gap: 1.5rem; margin-top: 3rem; }.footer > div:first-child { grid-column: 1 / -1; }
 }

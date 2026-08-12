@@ -36,6 +36,40 @@ button, input { font: inherit; }
 button, a, input { outline-offset: 3px; }
 button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--signal); }
 ::selection { background: var(--signal-soft); color: var(--ink); }
+/* ---- Theme controls ---- */
+.themeShortcut {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: var(--theme-transition), background-color var(--motion-fast) var(--motion-ease);
+}
+.themeShortcut:hover { background: var(--surface-2); }
+.themeSettings { display: grid; gap: 0.25rem; }
+.themeSettings button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 2.35rem;
+  padding: 0.6rem var(--inset-compact);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  text-align: left;
+  cursor: pointer;
+}
+.themeSettings button:hover { background: var(--surface-2); }
+.themeSettings button.active { background: var(--signal-soft); color: var(--signal-hover); }
 @keyframes page-enter { from { opacity: 0; transform: translateY(0.35rem); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) {
   :root { --motion-fast: 0ms; --motion-base: 0ms; --motion-slow: 0ms; --theme-transition-duration: 0ms; }

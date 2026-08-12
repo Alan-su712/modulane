@@ -13,13 +13,14 @@ import type { ProductSlug } from "../lib/catalog/types";
 import type { Locale } from "../lib/i18n/locales";
 import { localePath, switchLocalePath } from "../lib/i18n/routes";
 import { getMotionPreset } from "../lib/motion/presets";
+import { ThemeShortcut } from "./theme/ThemeToggle";
 import styles from "./SiteShell.module.css";
 
 type Props = { children: React.ReactNode; locale: Locale; pathname?: string };
 
 const copy = {
-  en: { home: "Home", products: "Products", plan: "Modulane Pass", recommended: "Recommended", all: "All products", templates: "Website templates", kits: "UI kits", bundle: "Modulane Pass", preview: "Preview Lab", license: "License", admin: "Demo Admin", menu: "Open menu", close: "Close menu", cart: "Cart", openCart: "Open cart", footer: "Digital building blocks for modern product teams." },
-  zh: { home: "首页", products: "产品", plan: "计划通", recommended: "推荐", all: "全部产品", templates: "网站模板", kits: "UI 套件", bundle: "计划通", preview: "预览实验室", license: "授权说明", admin: "演示后台", menu: "打开菜单", close: "关闭菜单", cart: "购物车", openCart: "打开购物车", footer: "为现代产品团队打造的数字构建模块。" },
+  en: { products: "Products", bundle: "Bundle", plan: "Modulane Pass", recommended: "Recommended", all: "All products", templates: "Website templates", kits: "UI kits", preview: "Preview Lab", license: "License", admin: "Demo Admin", menu: "Open menu", close: "Close menu", cart: "Cart", openCart: "Open cart", footer: "Digital building blocks for modern product teams." },
+  zh: { products: "产品", bundle: "计划通", plan: "计划通", recommended: "推荐", all: "全部产品", templates: "网站模板", kits: "UI 套件", preview: "预览实验室", license: "授权说明", admin: "演示后台", menu: "打开菜单", close: "关闭菜单", cart: "购物车", openCart: "打开购物车", footer: "为现代产品团队打造的数字构建模块。" },
 } as const;
 
 export function SiteShell({ children, locale, pathname = "" }: Props) {
@@ -31,6 +32,7 @@ function ShellContent({ children, locale, pathname }: Props) {
   const [productsOpen, setProductsOpen] = useState(false);
   const [activeGroup, setActiveGroup] = useState(0);
   const [cartOpen, setCartOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const productButtonRef = useRef<HTMLButtonElement>(null);
   const groupRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -49,6 +51,13 @@ function ShellContent({ children, locale, pathname }: Props) {
     { label: text.templates, items: [["/products/saas-launch-kit", productLabel("saas-launch-kit")], ["/products/ai-startup-kit", productLabel("ai-startup-kit")], ["/products/developer-tool-kit", productLabel("developer-tool-kit")], ["/products/fintech-launch", productLabel("fintech-launch")]] },
     { label: text.kits, items: [["/products/metric-dashboard", productLabel("metric-dashboard")], ["/products/admin-workspace", productLabel("admin-workspace")]] },
   ];
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const closeProducts = (restoreFocus = false) => {
     setProductsOpen(false);
@@ -72,10 +81,9 @@ function ShellContent({ children, locale, pathname }: Props) {
   const menuTransition = getMotionPreset("menu", reduceMotion);
 
   return <>
-    <header className={styles.header}><div className={styles.navbar}>
+    <header className={scrolled ? styles.headerScrolled : styles.header}><div className={styles.navbar}>
       <Link className={styles.brand} href={localePath(locale)}>Modulane</Link>
       <nav aria-label={locale === "en" ? "Primary navigation" : "主导航"} className={styles.desktopNav}>
-        <Link href={localePath(locale)}>{text.home}</Link>
         <div className={styles.productMenu} ref={menuRef}>
           <button aria-expanded={productsOpen} aria-haspopup="menu" onClick={() => setProductsOpen((value) => !value)} onKeyDown={(event) => { if (event.key === "ArrowDown") { event.preventDefault(); setProductsOpen(true); requestAnimationFrame(() => focusGroup(0)); } }} ref={productButtonRef} type="button">{text.products}<motion.span animate={{ rotate: productsOpen ? 180 : 0 }} aria-hidden="true" transition={menuTransition}><ChevronDown size={13} /></motion.span></button>
           <AnimatePresence>
@@ -91,11 +99,13 @@ function ShellContent({ children, locale, pathname }: Props) {
             </motion.div>}
           </AnimatePresence>
         </div>
-        <Link href={localePath(locale, "/preview-lab")}>{text.preview}</Link><Link href={localePath(locale, "/license")}>{text.license}</Link><Link href={localePath(locale, "/demo-admin")}>{text.admin}</Link>
+        <Link href={localePath(locale, "/products/all-access")}>{text.bundle}</Link>
+        <Link href={localePath(locale, "/license")}>{text.license}</Link>
+        <Link href={localePath(locale, "/preview-lab")}>{text.preview}</Link>
       </nav>
-      <div className={styles.tools}><Link href={switchLocalePath(localePath(locale, pathname), otherLocale)}>{locale === "en" ? "中文" : "EN"}</Link><button aria-label={text.openCart} onClick={() => setCartOpen(true)} ref={cartRef} type="button"><ShoppingBag aria-hidden="true" size={16} /><span>{text.cart}</span><AnimatePresence initial={false} mode="popLayout"><motion.b animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.65 }} initial={{ opacity: 0, scale: 0.65 }} key={items.length} transition={getMotionPreset("control", reduceMotion)}>{items.length}</motion.b></AnimatePresence></button><button aria-label={menuOpen ? text.close : text.menu} className={styles.menuButton} onClick={() => setMenuOpen((value) => !value)} type="button">{menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}</button></div>
+      <div className={styles.tools}><Link href={switchLocalePath(localePath(locale, pathname), otherLocale)}>{locale === "en" ? "中文" : "EN"}</Link><ThemeShortcut locale={locale} /><button aria-label={text.openCart} onClick={() => setCartOpen(true)} ref={cartRef} type="button"><ShoppingBag aria-hidden="true" size={16} /><span>{text.cart}</span><AnimatePresence initial={false} mode="popLayout"><motion.b animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.65 }} initial={{ opacity: 0, scale: 0.65 }} key={items.length} transition={getMotionPreset("control", reduceMotion)}>{items.length}</motion.b></AnimatePresence></button><button aria-label={menuOpen ? text.close : text.menu} className={styles.menuButton} onClick={() => setMenuOpen((value) => !value)} type="button">{menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}</button></div>
     </div></header>
-    <AnimatePresence>{menuOpen && <motion.nav animate={{ opacity: 1, height: "auto" }} aria-label={locale === "en" ? "Mobile navigation" : "移动导航"} className={styles.mobileNav} exit={{ opacity: 0, height: 0 }} initial={reduceMotion ? false : { opacity: 0, height: 0 }} transition={menuTransition}><Link href={localePath(locale)} onClick={() => setMenuOpen(false)}>{text.home}</Link>{directProducts.map((item) => <Link className={item.note ? styles.mobileRecommended : undefined} href={localePath(locale, item.href)} key={item.href} onClick={() => setMenuOpen(false)}>{item.label}{item.note && <small>{item.note}</small>}</Link>)}{productGroups.map((group) => <div className={styles.mobileGroup} key={group.label}><span>{group.label}</span>{group.items.map(([href, label]) => <Link href={localePath(locale, href)} key={href} onClick={() => setMenuOpen(false)}>{label}</Link>)}</div>)}{[["/preview-lab", text.preview], ["/license", text.license], ["/demo-admin", text.admin]].map(([href, label]) => <Link href={localePath(locale, href)} key={href} onClick={() => setMenuOpen(false)}>{label}</Link>)}</motion.nav>}</AnimatePresence>
+    <AnimatePresence>{menuOpen && <motion.nav animate={{ opacity: 1, height: "auto" }} aria-label={locale === "en" ? "Mobile navigation" : "移动导航"} className={styles.mobileNav} exit={{ opacity: 0, height: 0 }} initial={reduceMotion ? false : { opacity: 0, height: 0 }} transition={menuTransition}>{directProducts.map((item) => <Link className={item.note ? styles.mobileRecommended : undefined} href={localePath(locale, item.href)} key={item.href} onClick={() => setMenuOpen(false)}>{item.label}{item.note && <small>{item.note}</small>}</Link>)}{productGroups.map((group) => <div className={styles.mobileGroup} key={group.label}><span>{group.label}</span>{group.items.map(([href, label]) => <Link href={localePath(locale, href)} key={href} onClick={() => setMenuOpen(false)}>{label}</Link>)}</div>)}{[["/preview-lab", text.preview], ["/license", text.license], ["/demo-admin", text.admin]].map(([href, label]) => <Link href={localePath(locale, href)} key={href} onClick={() => setMenuOpen(false)}>{label}</Link>)}</motion.nav>}</AnimatePresence>
     {children}
     <footer className={styles.footer}><div><strong>Modulane</strong><p>{text.footer}</p></div><div><p>{text.products}</p><Link href={localePath(locale, "/products")}>{text.all}</Link><Link href={localePath(locale, "/products/templates")}>{text.templates}</Link><Link href={localePath(locale, "/products/ui-kits")}>{text.kits}</Link></div><div><p>{locale === "en" ? "Explore" : "探索"}</p><Link href={localePath(locale, "/preview-lab")}>{text.preview}</Link><Link href={localePath(locale, "/license")}>{text.license}</Link><Link href={localePath(locale, "/demo-admin")}>{text.admin}</Link></div></footer>
     <CartDrawer locale={locale} onClose={() => setCartOpen(false)} open={cartOpen} returnFocusRef={cartRef} />
