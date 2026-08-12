@@ -1,0 +1,22 @@
+.page { width: var(--container-width); margin: 0 auto; padding: 3rem 0 6rem; }
+.header { max-width: 50rem; padding: 1rem 0 3rem; border-bottom: 1px solid var(--structure-strong); }
+.back { display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 3rem; color: var(--ink-muted); font-size: 0.82rem; text-decoration: none; }
+.back:hover { color: var(--signal-hover); }
+.eyebrow { margin: 0; color: var(--signal-hover); font: 0.68rem/1.4 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.header h1 { max-width: 9ch; margin: 0.65rem 0 0; font-size: clamp(3rem, 6vw, 5.5rem); line-height: 0.96; letter-spacing: -0.07em; }
+.intro { max-width: 42rem; margin: 1rem 0 0; color: var(--ink-muted); line-height: 1.65; }
+.layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(20rem, 0.85fr); gap: clamp(2rem, 6vw, 6rem); padding-top: 3rem; }
+.summary { min-width: 0; }
+.sectionHeader { display: flex; align-items: end; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--structure); }
+.sectionHeader h2 { margin: 0.45rem 0 0; font-size: clamp(1.5rem, 3vw, 2.25rem); letter-spacing: -0.05em; }
+.sectionHeader > span { color: var(--ink-muted); font: 0.72rem var(--font-mono); }
+.item { display: flex; align-items: start; justify-content: space-between; gap: 1.5rem; padding: 1.4rem 0; border-bottom: 1px solid var(--structure); }
+.item p { margin: 0 0 0.35rem; color: var(--ink-muted); font: 0.66rem var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; }
+.item h3 { margin: 0; font-size: 1.1rem; letter-spacing: -0.03em; }.item span { display: block; margin-top: 0.45rem; color: var(--ink-muted); font-size: 0.78rem; }.item strong, .total strong { font: 1rem var(--font-mono); white-space: nowrap; }
+.total { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-top: 1.25rem; font-family: var(--font-mono); }.total strong { font-size: 1.5rem; }
+.checkoutPanel { align-self: start; padding: var(--inset-comfortable); border: 1px solid var(--structure); background: var(--surface-elevated); box-shadow: var(--shadow-elevated); }
+.secureNote { display: flex; gap: 0.75rem; padding-bottom: 1.4rem; border-bottom: 1px solid var(--structure); }.secureNote svg { flex: none; color: var(--signal); }.secureNote strong { font-size: 0.9rem; }.secureNote p { margin: 0.5rem 0 0; color: var(--ink-muted); font-size: 0.8rem; line-height: 1.5; }
+.checkoutPanel form { display: grid; gap: 0.55rem; padding-top: 1.4rem; }.checkoutPanel label { font-size: 0.78rem; font-weight: 600; }.checkoutPanel input { width: 100%; min-height: 2.9rem; padding: 0.7rem 0.8rem; border: 1px solid var(--structure-strong); background: var(--canvas); color: var(--ink); font-size: 0.9rem; }.checkoutPanel input:focus { border-color: var(--signal); }
+.checkoutPanel button { display: inline-flex; align-items: center; justify-content: space-between; gap: 0.6rem; min-height: 3rem; margin-top: 0.7rem; padding: 0.8rem 1rem; border: 1px solid var(--signal); background: var(--signal); color: var(--canvas); cursor: pointer; font-weight: 600; }.checkoutPanel button:hover { background: var(--signal-hover); }.checkoutPanel button:disabled { cursor: wait; opacity: 0.7; }
+.noPayment, .error { margin: 1.2rem 0 0; color: var(--ink-muted); font-size: 0.75rem; line-height: 1.55; }.error { color: var(--danger); }.empty { width: min(36rem, 100%); margin: 10vh auto; padding: clamp(1.5rem, 5vw, 3rem); border: 1px solid var(--structure); background: var(--surface-elevated); }.empty h1 { margin: 0.6rem 0; font-size: clamp(2.2rem, 6vw, 4rem); letter-spacing: -0.06em; }.empty p:not(.eyebrow) { color: var(--ink-muted); line-height: 1.6; }.secondaryAction { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 1rem; color: var(--signal-hover); font-weight: 600; text-decoration: none; }
+@media (max-width: 800px) { .page { width: min(100% - 1.5rem, 92rem); padding: 2rem 0 4rem; }.header { padding-bottom: 2rem; }.back { margin-bottom: 2rem; }.layout { grid-template-columns: 1fr; gap: 2rem; padding-top: 2rem; }.checkoutPanel { order: -1; } }

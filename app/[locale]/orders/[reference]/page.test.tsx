@@ -24,7 +24,7 @@ describe("客户订单状态路由", () => {
       created_at: "2026-08-12T00:00:00.000Z",
       currency: "USD",
       id: "uuid_private_123",
-      items: [{ display_name: "Modulane Pass", line_total_amount: 24900, quantity: 1 }],
+      items: [{ display_name: "Modulane All-Access Bundle", line_total_amount: 24900, quantity: 1 }],
       public_reference: "ord_public_1234567890",
       status: "paid",
       total_amount: 24900,

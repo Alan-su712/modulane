@@ -8,7 +8,7 @@ const record = {
   currency: "USD",
   customer_email: "buyer@example.test",
   id: "uuid_private_123",
-  items: [{ display_name: "Modulane Pass", line_total_amount: 24900, quantity: 1 }],
+    items: [{ display_name: "Modulane All-Access Bundle", line_total_amount: 24900, quantity: 1 }],
   public_reference: "ord_public_1234567890",
   status: "paid" as const,
   stripe_checkout_session_id: "cs_private_123",
@@ -22,7 +22,7 @@ describe("订单 DTO 边界", () => {
     expect(dto).toEqual({
       createdAt: "2026-08-12T00:00:00.000Z",
       currency: "USD",
-      items: [{ amount: 24900, displayName: "Modulane Pass", quantity: 1 }],
+      items: [{ amount: 24900, displayName: "Modulane All-Access Bundle", quantity: 1 }],
       publicReference: "ord_public_1234567890",
       status: "paid",
       totalAmount: 24900,

@@ -10,7 +10,7 @@ const order: AdminOrder = {
   createdAt: "2026-08-12T00:00:00.000Z",
   currency: "USD",
   customer: "b***@example.test",
-  items: [{ amount: 24900, displayName: "Modulane Pass", quantity: 1 }],
+  items: [{ amount: 24900, displayName: "Modulane All-Access Bundle", quantity: 1 }],
   publicReference: "ord_paid_1234567890",
   status: "paid",
   totalAmount: 24900,
@@ -21,7 +21,7 @@ describe("Demo Admin 数据状态", () => {
     render(<DemoAdmin locale="en" orders={[order]} state="ready" />);
 
     expect(screen.getByRole("row", { name: /ord_paid_1234567890/ })).toBeInTheDocument();
-    expect(screen.getAllByText("Modulane Pass", { exact: true })).toHaveLength(2);
+    expect(screen.getAllByText("Modulane All-Access Bundle", { exact: true })).toHaveLength(2);
     expect(screen.getAllByText("b***@example.test", { exact: true })).toHaveLength(2);
     expect(screen.queryByText("ORD-1042")).not.toBeInTheDocument();
   });

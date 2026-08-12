@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import styles from "../../../../components/StatePage.module.css";
+
 export default function OrderStatusNotFound() {
-  return <main style={{ display: "grid", minHeight: "100vh", placeContent: "center", gap: "0.75rem", padding: "2rem" }}><p>404</p><h1>Order not found / 未找到订单</h1><Link href="/en">Back to Modulane / 返回 Modulane</Link></main>;
+  return <main className={styles.page}><section className={styles.panel}><p className={styles.eyebrow}>Order reference / 订单编号</p><h1 className={styles.title}>Order not found</h1><p className={styles.detail}>未找到与此公开编号对应的订单。</p><Link className={styles.link} href="/en">Back to Modulane / 返回 Modulane</Link></section></main>;
 }

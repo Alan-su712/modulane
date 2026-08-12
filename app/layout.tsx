@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { CartProvider } from "../features/cart/CartProvider";
 import { ThemeProvider } from "../components/theme/ThemeProvider";
 import "./globals.css";
 
@@ -18,7 +19,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html data-scroll-behavior="smooth" lang="en" suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider><CartProvider>{children}</CartProvider></ThemeProvider>
       </body>
     </html>
   );

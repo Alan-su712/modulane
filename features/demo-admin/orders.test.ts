@@ -7,7 +7,7 @@ const orders: AdminOrder[] = [
     createdAt: "2026-08-12T00:00:00.000Z",
     currency: "USD",
     customer: "b***@example.test",
-    items: [{ amount: 24900, displayName: "Modulane Pass", quantity: 1 }],
+    items: [{ amount: 24900, displayName: "Modulane All-Access Bundle", quantity: 1 }],
     publicReference: "ord_paid_1234567890",
     status: "paid",
     totalAmount: 24900,

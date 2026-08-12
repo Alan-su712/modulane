@@ -53,7 +53,7 @@ describe("订单确认邮件内容", () => {
   it("生成自然的英文确认内容", () => {
     const message = buildOrderConfirmationEmail({
       ...baseOrder,
-      items: [{ ...baseOrder.items[0], display_name: "Modulane Pass" }],
+      items: [{ ...baseOrder.items[0], display_name: "Modulane All-Access Bundle" }],
       locale: "en",
       public_reference: "ord_phase2c_002",
     });

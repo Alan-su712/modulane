@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useReducer, useRef } fro
 
 import { products } from "../../lib/catalog/products";
 import type { ProductSlug } from "../../lib/catalog/types";
-import { cartReducer, initialCartState } from "./cart-reducer";
+import { cartReducer, initialCartState, type CartAction } from "./cart-reducer";
 import { parseStoredCart, serialiseCart } from "./cart-storage";
 
 type CartContextValue = {
@@ -25,6 +25,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [state, dispatch] = useReducer(cartReducer, initialCartState);
   const ready = useRef(false);
 
+  const dispatchCartAction = (action: CartAction) => {
+    if (action.type === "add") {
+      const storedItems = parseStoredCart(window.localStorage.getItem("modulane-cart"));
+      const next = cartReducer({ ...initialCartState, items: storedItems }, action);
+      window.localStorage.setItem("modulane-cart", serialiseCart(next.items));
+    }
+    dispatch(action);
+  };
+
   useEffect(() => {
     dispatch({ type: "hydrate", items: parseStoredCart(window.localStorage.getItem("modulane-cart")) });
     ready.current = true;
@@ -39,8 +48,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     total: state.items.reduce((sum, slug) => sum + (products.find((product) => product.slug === slug)?.price ?? 0), 0),
     notice: state.notice,
     feedback: state.feedback,
-    add: (slug) => dispatch({ type: "add", slug }),
-    remove: (slug) => dispatch({ type: "remove", slug }),
+    add: (slug) => dispatchCartAction({ type: "add", slug }),
+    remove: (slug) => dispatchCartAction({ type: "remove", slug }),
     clearNotice: () => dispatch({ type: "clear-notice" }),
     clearFeedback: () => dispatch({ type: "clear-feedback" }),
     undo: () => dispatch({ type: "undo" }),

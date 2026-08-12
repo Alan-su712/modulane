@@ -12,7 +12,7 @@ const baseOrder: OrderConfirmationSnapshot = {
   id: "order-internal-uuid",
   items: [{
     created_at: "2026-08-12T00:00:00.000Z",
-    display_name: "Modulane Pass",
+    display_name: "Modulane All-Access Bundle",
     id: "item-internal-uuid",
     line_total_amount: 20700,
     order_id: "order-internal-uuid",

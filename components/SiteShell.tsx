@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { CartDrawer } from "../features/cart/CartDrawer";
 import { CartToast } from "../features/cart/CartToast";
-import { CartProvider, useCart } from "../features/cart/CartProvider";
+import { useCart } from "../features/cart/CartProvider";
 import { ProductPreviewFragment } from "../features/live-preview/ProductPreviewFragment";
 import { getProduct } from "../lib/catalog/products";
 import type { ProductSlug } from "../lib/catalog/types";
@@ -34,7 +34,7 @@ const menuIndex = [
 ] as const;
 
 export function SiteShell({ children, locale, pathname = "" }: Props) {
-  return <CartProvider><ShellContent locale={locale} pathname={pathname}>{children}</ShellContent></CartProvider>;
+  return <ShellContent locale={locale} pathname={pathname}>{children}</ShellContent>;
 }
 
 function ShellContent({ children, locale, pathname }: Props) {

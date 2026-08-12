@@ -12,7 +12,7 @@ export const products: Product[] = [
       en: "A clear starting point for product-led SaaS launches.",
       zh: "为产品驱动型 SaaS 发布提供清晰的起点。",
     },
-    included: { en: ["Landing pages", "Pricing blocks", "Product sections"], zh: ["落地页", "定价区块", "产品区块"] },
+    included: { en: ["Landing pages", "Pricing blocks", "Product sections"], zh: ["落地页面", "定价区块", "产品区块"] },
     technologies: ["Next.js", "React", "CSS"],
   },
   {
@@ -20,7 +20,7 @@ export const products: Product[] = [
     kind: "single",
     price: 79,
     currency: "USD",
-    category: { en: "Analytics UI kit", zh: "数据分析 UI Kit" },
+    category: { en: "Analytics UI kit", zh: "数据分析 UI 套件" },
     name: { en: "Metric Dashboard", zh: "指标仪表盘" },
     summary: {
       en: "A focused workspace for product metrics and operational signals.",
@@ -38,7 +38,7 @@ export const products: Product[] = [
     name: { en: "AI Startup Kit", zh: "AI 创业套件" },
     summary: {
       en: "A composed product site for teams bringing AI workflows to market.",
-      zh: "面向将 AI 工作流推向市场的团队的产品网站。",
+      zh: "面向将 AI 工作流推向市场的团队打造的产品网站。",
     },
     included: { en: ["Product pages", "Use-case layouts", "Pricing pages"], zh: ["产品页面", "使用场景布局", "定价页面"] },
     technologies: ["Next.js", "React", "CSS"],
@@ -52,7 +52,7 @@ export const products: Product[] = [
     name: { en: "Developer Tool Kit", zh: "开发者工具套件" },
     summary: {
       en: "A practical site system for tools made by and for developers.",
-      zh: "为开发者工具而设计的实用网站系统。",
+      zh: "为开发者打造、服务开发者的实用网站系统。",
     },
     included: { en: ["Documentation layouts", "API sections", "Changelog pages"], zh: ["文档布局", "API 区块", "更新日志页面"] },
     technologies: ["Next.js", "MDX-ready", "CSS"],
@@ -66,7 +66,7 @@ export const products: Product[] = [
     name: { en: "Fintech Launch", zh: "金融科技发布模板" },
     summary: {
       en: "A measured product presence for financial technology teams.",
-      zh: "为金融科技团队提供克制且可信的产品展示。",
+      zh: "为金融科技团队提供克制、可信的产品展示。",
     },
     included: { en: ["Trust pages", "Product flows", "Pricing layouts"], zh: ["信任页面", "产品流程", "定价布局"] },
     technologies: ["Next.js", "React", "CSS"],
@@ -76,11 +76,11 @@ export const products: Product[] = [
     kind: "single",
     price: 79,
     currency: "USD",
-    category: { en: "Admin UI kit", zh: "后台管理 UI Kit" },
+    category: { en: "Admin UI kit", zh: "后台管理 UI 套件" },
     name: { en: "Admin Workspace", zh: "后台工作台" },
     summary: {
       en: "A dense but readable system for operational administration.",
-      zh: "为运营管理打造的高密度且易读的系统。",
+      zh: "为运营管理打造的高密度、易读系统。",
     },
     included: { en: ["Navigation rails", "Tables", "Detail panels"], zh: ["导航栏", "表格", "详情面板"] },
     technologies: ["React", "Data tables", "CSS"],
@@ -91,12 +91,12 @@ export const products: Product[] = [
     price: 249,
     currency: "USD",
     category: { en: "Complete collection", zh: "完整组合" },
-    name: { en: "Modulane Pass", zh: "计划通" },
+    name: { en: "Modulane All-Access Bundle", zh: "计划通" },
     summary: {
       en: "Every Modulane product in one commercial license collection.",
-      zh: "一次获得全部 Modulane 产品的商业授权组合。",
+      zh: "一次获得全部 Modulane 产品、商业授权与后续更新。",
     },
-    included: { en: ["All six products", "Commercial license", "Future updates"], zh: ["全部六个产品", "商业许可证", "后续更新"] },
+    included: { en: ["All six products", "Commercial license", "Future updates"], zh: ["全部六个产品", "商业授权", "后续更新"] },
     technologies: ["All products"],
   },
 ];

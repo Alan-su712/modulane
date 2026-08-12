@@ -19,7 +19,7 @@ describe("订单仓储映射", () => {
       p_currency: "USD",
       p_customer_email: "customer@example.test",
       p_items: [{
-        display_name: "Modulane Pass",
+        display_name: "Modulane All-Access Bundle",
         line_total_amount: 24900,
         product_key: "all-access-bundle",
         quantity: 1,
@@ -52,7 +52,7 @@ describe("订单确认邮件持久化", () => {
   };
   const item = {
     created_at: "2026-08-12T00:00:00.000Z",
-    display_name: "Modulane Pass",
+    display_name: "Modulane All-Access Bundle",
     id: "item_123",
     line_total_amount: 24900,
     order_id: "order_123",
@@ -120,7 +120,7 @@ describe("订单读取边界", () => {
     total_amount: 24900,
   };
   const customerItem = {
-    display_name: "Modulane Pass",
+    display_name: "Modulane All-Access Bundle",
     line_total_amount: 24900,
     quantity: 1,
   };

@@ -41,7 +41,7 @@ describe("Admin 订单数据接口", () => {
       currency: "USD",
       customer_email: "buyer@example.test",
       id: "uuid_private_123",
-      items: [{ display_name: "Modulane Pass", line_total_amount: 24900, quantity: 1 }],
+      items: [{ display_name: "Modulane All-Access Bundle", line_total_amount: 24900, quantity: 1 }],
       public_reference: "ord_public_1234567890",
       status: "paid",
       total_amount: 24900,
@@ -50,7 +50,7 @@ describe("Admin 订单数据接口", () => {
     const response = await GET();
     expect(response.status).toBe(200);
     const body = await response.json();
-    expect(body).toEqual([{ publicReference: "ord_public_1234567890", customer: "b***@example.test", status: "paid", currency: "USD", totalAmount: 24900, createdAt: "2026-08-12T00:00:00.000Z", items: [{ displayName: "Modulane Pass", quantity: 1, amount: 24900 }] }]);
+    expect(body).toEqual([{ publicReference: "ord_public_1234567890", customer: "b***@example.test", status: "paid", currency: "USD", totalAmount: 24900, createdAt: "2026-08-12T00:00:00.000Z", items: [{ displayName: "Modulane All-Access Bundle", quantity: 1, amount: 24900 }] }]);
     expect(JSON.stringify(body)).not.toContain("uuid_private_123");
   });
 
