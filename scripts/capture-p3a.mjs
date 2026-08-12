@@ -148,17 +148,17 @@ if (mode === "baseline") {
   // 07 Mobile Menu — EN Light
   await capture("cp-a-07-mobile-menu-en-light.png", { route: "/en", viewport: mobile, locale: "en", theme: "light", prepare: async (page) => {
     await page.getByRole("button", { name: "Open menu" }).click();
-    await page.getByRole("navigation", { name: "Mobile navigation" }).waitFor();
+    await page.getByRole("dialog", { name: "Mobile navigation" }).waitFor();
   } });
   // 08 Mobile Menu — EN Dark
   await capture("cp-a-08-mobile-menu-en-dark.png", { route: "/en", viewport: mobile, locale: "en", theme: "dark", prepare: async (page) => {
     await page.getByRole("button", { name: "Open menu" }).click();
-    await page.getByRole("navigation", { name: "Mobile navigation" }).waitFor();
+    await page.getByRole("dialog", { name: "Mobile navigation" }).waitFor();
   } });
   // 09 Mobile Menu — ZH Light
   await capture("cp-a-09-mobile-menu-zh-light.png", { route: "/zh", viewport: mobile, locale: "zh", theme: "light", prepare: async (page) => {
     await page.getByRole("button", { name: "打开菜单" }).click();
-    await page.getByRole("navigation", { name: "移动导航" }).waitFor();
+    await page.getByRole("dialog", { name: "移动导航" }).waitFor();
   } });
 } else {
   throw new Error(`未知模式：${mode}`);
