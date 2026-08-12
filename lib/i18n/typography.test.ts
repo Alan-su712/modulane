@@ -3,11 +3,12 @@ import { describe, expect, it } from "vitest";
 import { getLocaleTypography } from "./typography";
 
 describe("语言排版映射", () => {
-  it("中文路由使用独立的编辑型标题字体和清晰的界面字体", () => {
+  it("中文路由默认使用现代无衬线，Serif 仅作为显式 editorial 角色", () => {
     expect(getLocaleTypography("zh")).toEqual({
       className: "locale-zh",
-      displayVariable: "--font-zh-display",
+      displayVariable: "--font-zh-body",
       bodyVariable: "--font-zh-body",
+      editorialVariable: "--font-zh-display",
       letterSpacing: "0.01em",
     });
   });
@@ -17,6 +18,7 @@ describe("语言排版映射", () => {
       className: "locale-en",
       displayVariable: "--font-en-display",
       bodyVariable: "--font-en-body",
+      editorialVariable: "--font-en-display",
       letterSpacing: "normal",
     });
   });

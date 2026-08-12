@@ -11,12 +11,26 @@ body {
   text-rendering: optimizeLegibility;
   transition: var(--theme-transition);
 }
-.locale-en { --font-display: var(--font-en-display), "Segoe UI", sans-serif; --font-body: var(--font-en-body), "Segoe UI", sans-serif; --font-sans: var(--font-body); }
-.locale-zh { --font-display: var(--font-zh-display), "PingFang SC", "Microsoft YaHei", sans-serif; --font-body: var(--font-zh-body), "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; --font-sans: var(--font-body); }
+.locale-en {
+  --font-display: var(--font-en-display), "Segoe UI", sans-serif;
+  --font-body: var(--font-en-body), "Segoe UI", sans-serif;
+  --font-sans: var(--font-body);
+  --font-editorial: var(--font-en-display), "Segoe UI", sans-serif;
+}
+.locale-zh {
+  /* 中文默认现代无衬线；Serif 只通过显式 .font-editorial 使用 */
+  --font-display: var(--font-zh-body), "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --font-body: var(--font-zh-body), "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --font-sans: var(--font-body);
+  --font-editorial: var(--font-zh-display), "Songti SC", "Noto Serif SC", serif;
+}
 .locale-en, .locale-zh { min-height: 100vh; font-family: var(--font-body); transition: var(--theme-transition); }
-:is(h1, h2, h3) { font-family: var(--font-display); font-optical-sizing: auto; }
+/* Display 只用于 Hero / 品牌 statement；Section、Title、导航、按钮、元数据一律无衬线 */
+h1 { font-family: var(--font-display); font-optical-sizing: auto; }
+h2, h3 { font-family: var(--font-sans); font-optical-sizing: auto; }
+.font-editorial { font-family: var(--font-editorial); }
 .locale-zh :is(p, li, button, input, textarea) { letter-spacing: 0.01em; }
-.locale-zh :is(h1, h2, h3) { font-weight: 600; line-height: 1.08; letter-spacing: -0.045em; text-wrap: balance; }
+.locale-zh :is(h1, h2, h3) { font-weight: 600; line-height: 1.14; letter-spacing: -0.02em; text-wrap: balance; }
 main { animation: page-enter var(--motion-slow) var(--motion-ease) both; }
 button, input { font: inherit; }
 button, a, input { outline-offset: 3px; }
