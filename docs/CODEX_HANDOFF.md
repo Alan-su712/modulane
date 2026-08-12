@@ -4,11 +4,12 @@
 
 - Phase 2A 分支：`phase-2a-supabase-orders`；仅建立 Supabase PostgreSQL 订单基础，不含 Stripe、支付、邮件、部署或真实后台认证。
 - 内部商品键固定为 `all-access-bundle`；中文公开名称为“计划通”，英文公开名称为 `Modulane Pass`。`order_items.product_key`、目录映射以及未来 Stripe metadata / price mapping 均继续使用该稳定键，绝不改为 `all-access`。
+- 真实 Supabase 项目 `ouopfiisrlxoawbbuhak` 已链接；已通过 CLI 部署 `20260812010000_create_orders.sql` 与 `20260812030546_secure_order_timestamp_function.sql`，后者固定更新时间函数的 `search_path`，安全顾问无警告。
 - 正式迁移位于 `supabase/migrations/`：`orders`、`order_items`、状态枚举、金额与快照约束、索引、更新时间触发器，以及原子创建订单函数。
 - Supabase 客户端仅在 `lib/supabase/server.ts` 创建并由 `server-only` 保护；订单仓储通过 `lib/orders/server-repository.ts` 提供，浏览器端没有写订单、更新状态或读取全部订单的能力。
 - 本阶段不创建浏览器端 Supabase 客户端，也不需要 publishable key。`SUPABASE_URL` 与新式 `SUPABASE_SECRET_KEY`（`sb_secret_...`）均仅限服务端；未配置时仓储创建会抛出明确错误，不使用演示值。
 - 两张订单表均已启用 RLS，当前不设 anon / authenticated policy；仅 service role 可执行原子创建函数。后续 Phase 2B 的 Stripe 入口应从服务端订单仓储与受控 webhook 路由接入。
-- 真实连接顺序：创建 Supabase project，执行 `supabase login`、`supabase link` 与 `supabase db push` 部署正式 migration，再配置本地 server-only secret，运行 `supabase gen types typescript --linked > lib/supabase/database.ts`，最后验证真实仓储连接。不要通过 SQL Editor 手工执行 migration。
+- `lib/supabase/database.ts` 由真实远程 `public` schema 生成，是唯一数据库类型源；真实仓储 smoke 已验证创建、查询、合法/非法状态流转、计划通快照与自动清理测试数据。下一阶段入口为 Phase 2B Stripe，仍不得从浏览器访问订单仓储。
 
 ## 当前状态
 

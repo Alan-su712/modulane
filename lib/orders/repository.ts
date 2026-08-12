@@ -6,13 +6,15 @@ import type { Database } from "../supabase/database";
 import { assertOrderStatusTransition, type OrderDraft, type OrderStatus } from "./domain";
 import { mapDraftToCreateOrderArgs } from "./repository-mapping";
 
+type OrderRow = Database["public"]["Tables"]["orders"]["Row"];
+
 export class OrderRepository {
   constructor(private readonly client: SupabaseClient<Database>) {}
 
   async create(draft: OrderDraft) {
-    const { data, error } = await this.client.rpc("create_order_with_items", mapDraftToCreateOrderArgs(draft)).single();
+    const { data, error } = await this.client.rpc("create_order_with_items", mapDraftToCreateOrderArgs(draft));
     if (error || !data) throw new Error(`创建订单失败：${error?.message ?? "数据库没有返回订单。"}`);
-    return data;
+    return data as OrderRow;
   }
 
   async findByPublicReference(publicReference: string) {
