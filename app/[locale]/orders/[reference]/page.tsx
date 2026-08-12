@@ -32,5 +32,5 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ lo
   const record = await createOrderRepository().findCustomerOrderByPublicReference(reference);
   if (!record) notFound();
 
-  return <SiteShell locale={locale} pathname={`/orders/${reference}`}><OrderStatus locale={locale} order={toCustomerOrderDto(record)} /></SiteShell>;
+  return <SiteShell locale={locale} pathname={`/orders/${reference}`}><OrderStatus locale={locale} order={toCustomerOrderDto(record, locale)} /></SiteShell>;
 }

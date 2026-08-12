@@ -35,7 +35,7 @@ export class OrderRepository {
 
     const { data: items, error: itemsError } = await this.client
       .from("order_items")
-      .select("display_name, quantity, line_total_amount")
+      .select("product_key, display_name, quantity, line_total_amount")
       .eq("order_id", order.id)
       .order("created_at", { ascending: true });
     if (itemsError) throw new Error(`查询客户订单商品失败：${itemsError.message}`);
@@ -54,7 +54,7 @@ export class OrderRepository {
     const orderIds = orders.map((order) => order.id);
     const { data: items, error: itemsError } = await this.client
       .from("order_items")
-      .select("order_id, display_name, quantity, line_total_amount")
+      .select("order_id, product_key, display_name, quantity, line_total_amount")
       .in("order_id", orderIds)
       .order("created_at", { ascending: true });
     if (itemsError) throw new Error(`查询后台订单商品失败：${itemsError.message}`);
@@ -62,7 +62,7 @@ export class OrderRepository {
     const itemsByOrderId = new Map<string, OrderItemRecord[]>();
     for (const item of items ?? []) {
       const orderItems = itemsByOrderId.get(item.order_id) ?? [];
-      orderItems.push({ display_name: item.display_name, line_total_amount: item.line_total_amount, quantity: item.quantity });
+      orderItems.push({ display_name: item.display_name, line_total_amount: item.line_total_amount, product_key: item.product_key, quantity: item.quantity });
       itemsByOrderId.set(item.order_id, orderItems);
     }
 

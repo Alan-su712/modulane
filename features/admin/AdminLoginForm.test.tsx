@@ -45,4 +45,15 @@ describe("Admin 登录表单", () => {
     await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/zh/demo-admin"));
     expect(mocks.refresh).toHaveBeenCalledOnce();
   });
+
+  it("支持切换密码可见性而不改变登录字段", () => {
+    render(<AdminLoginForm locale="en" />);
+
+    const password = screen.getByLabelText("Password");
+    expect(password).toHaveAttribute("type", "password");
+    fireEvent.click(screen.getByRole("button", { name: "Show password" }));
+    expect(password).toHaveAttribute("type", "text");
+    fireEvent.click(screen.getByRole("button", { name: "Hide password" }));
+    expect(password).toHaveAttribute("type", "password");
+  });
 });

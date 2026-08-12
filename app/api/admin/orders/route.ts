@@ -12,7 +12,7 @@ export async function GET() {
 
   try {
     const records = await createOrderRepository().findAllForAdmin();
-    return NextResponse.json(records.map(toAdminOrderDto));
+    return NextResponse.json(records.map((record) => toAdminOrderDto(record)));
   } catch {
     return NextResponse.json({ error: "orders_unavailable" }, { status: 503 });
   }

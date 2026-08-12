@@ -6,6 +6,7 @@ export type CartFeedback =
   | { kind: "added"; slug: ProductSlug }
   | { kind: "bundle-replaced"; previousItems: ProductSlug[] }
   | { kind: "included-in-all-access"; slug: ProductSlug }
+  | { kind: "already-in-cart"; slug: ProductSlug }
   | null;
 
 export type CartState = {
@@ -49,6 +50,10 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
     return { items: state.items.filter((item) => item !== action.slug), notice: null, feedback: null, undoItems: null };
   }
 
+  if (action.slug === bundleSlug && state.items.includes(bundleSlug)) {
+    return { ...state, notice: null, feedback: { kind: "already-in-cart", slug: bundleSlug }, undoItems: null };
+  }
+
   if (action.slug === bundleSlug) {
     const previousItems = state.items.filter((item) => item !== bundleSlug);
     return {
@@ -64,7 +69,7 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
   }
 
   if (state.items.includes(action.slug)) {
-    return { ...state, notice: null, feedback: null, undoItems: null };
+    return { ...state, notice: null, feedback: { kind: "already-in-cart", slug: action.slug }, undoItems: null };
   }
 
   return { items: [...state.items, action.slug], notice: null, feedback: { kind: "added", slug: action.slug }, undoItems: state.items };

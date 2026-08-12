@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), refresh: vi.fn() }) }));
@@ -35,5 +35,13 @@ describe("Demo Admin 数据状态", () => {
 
     rerender(<DemoAdmin locale="en" orders={[]} state="unavailable" />);
     expect(screen.getByText("Admin access is not configured")).toBeInTheDocument();
+  });
+
+  it("关闭 Inspector 后不自动重新打开首条订单", () => {
+    render(<DemoAdmin locale="en" orders={[order]} state="ready" />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Clear selected order" }));
+
+    expect(screen.getByRole("complementary", { name: "Order details" })).not.toHaveTextContent("Modulane All-Access Bundle");
   });
 });

@@ -11,7 +11,7 @@
 .progress li span { display: grid; width: 1.55rem; height: 1.55rem; place-items: center; border: 1px solid var(--structure-strong); border-radius: 50%; font: 0.7rem var(--font-mono); }
 .progress li strong { font-size: 0.82rem; font-weight: 600; }
 .progress .progressDone, .progress .progressCurrent { color: var(--ink); }.progress .progressDone span, .progress .progressCurrent span { border-color: var(--signal); background: var(--signal-soft); color: var(--signal-hover); }.progress .progressCurrent strong { color: var(--signal-hover); }.progressException li { color: var(--danger); }.progressException li span { border-color: var(--danger); }
-.summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; margin: 0; padding: 2rem 0; border-bottom: 1px solid var(--structure); }
+.summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin: 0; padding: 2rem 0; border-bottom: 1px solid var(--structure); }
 .summary div { display: grid; gap: 0.4rem; min-width: 0; }.summary dt { color: var(--ink-muted); font: 0.68rem var(--font-mono); }.summary dd { margin: 0; color: var(--ink); font-size: 0.88rem; overflow-wrap: anywhere; }
 .status { font-weight: 650; }.pending, .checkout_created, .delivery_pending { color: var(--warning); }.paid, .delivered { color: var(--signal-hover); }.failed, .cancelled { color: var(--danger); }
 .items { padding-top: 2.25rem; }.sectionHeading { display: grid; gap: 0.4rem; margin-bottom: 1.25rem; }.sectionHeading h2 { margin: 0; font-size: clamp(1.45rem, 3vw, 2.2rem); letter-spacing: -0.05em; }

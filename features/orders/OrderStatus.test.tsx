@@ -17,7 +17,8 @@ describe("客户订单状态页面", () => {
     render(<OrderStatus locale="en" order={order} />);
 
     expect(screen.getByRole("heading", { level: 1, name: "Your order is in progress" })).toBeInTheDocument();
-    expect(screen.getAllByText("ord_public_1234567890")).toHaveLength(2);
+    expect(screen.getAllByText("ord_public_1234567890")).toHaveLength(1);
+    expect(screen.queryByText("Order number")).not.toBeInTheDocument();
     expect(screen.getByText("Paid")).toBeInTheDocument();
     expect(screen.getByText("Modulane All-Access Bundle")).toBeInTheDocument();
     expect(screen.getByText("Aug 12, 2026")).toBeInTheDocument();

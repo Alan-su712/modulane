@@ -46,4 +46,23 @@ describe("订单 DTO 边界", () => {
     expect(dto).not.toHaveProperty("stripe_checkout_session_id");
     expect(dto).not.toHaveProperty("confirmation_email_id");
   });
+
+  it("按稳定商品键把历史中文快照映射为当前语言公开名称", () => {
+    const legacyRecord = {
+      ...record,
+      items: [{ product_key: "all-access-bundle", display_name: "计划通", line_total_amount: 24900, quantity: 1 }],
+    };
+
+    expect(toCustomerOrderDto(legacyRecord, "en").items[0]?.displayName).toBe("Modulane All-Access Bundle");
+    expect(toCustomerOrderDto(legacyRecord, "zh").items[0]?.displayName).toBe("计划通");
+  });
+
+  it("没有稳定键但命中已知快照别名时仍按当前语言映射", () => {
+    const legacyRecord = {
+      ...record,
+      items: [{ display_name: "SaaS 发布套件", line_total_amount: 5900, quantity: 1 }],
+    };
+
+    expect(toCustomerOrderDto(legacyRecord, "en").items[0]?.displayName).toBe("SaaS Launch Kit");
+  });
 });

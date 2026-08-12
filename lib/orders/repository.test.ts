@@ -120,6 +120,7 @@ describe("订单读取边界", () => {
     total_amount: 24900,
   };
   const customerItem = {
+    product_key: "all-access-bundle",
     display_name: "Modulane All-Access Bundle",
     line_total_amount: 24900,
     quantity: 1,
@@ -139,7 +140,7 @@ describe("订单读取边界", () => {
       return orderQuery;
     });
     const itemSelect = vi.fn((fields: string) => {
-      expect(fields).toBe("display_name, quantity, line_total_amount");
+      expect(fields).toBe("product_key, display_name, quantity, line_total_amount");
       return itemQuery;
     });
     const client = {
@@ -176,7 +177,7 @@ describe("订单读取边界", () => {
       return orderQuery;
     });
     const itemSelect = vi.fn((fields: string) => {
-      expect(fields).toBe("order_id, display_name, quantity, line_total_amount");
+      expect(fields).toBe("order_id, product_key, display_name, quantity, line_total_amount");
       return itemQuery;
     });
     const client = {

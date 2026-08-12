@@ -212,6 +212,6 @@ function ShellContent({ children, locale, pathname }: Props) {
     {children}
     <footer className={styles.footer}><div><strong>Modulane</strong><p>{text.footer}</p></div><div><p>{text.products}</p><Link href={localePath(locale, "/products")}>{text.all}</Link><Link href={localePath(locale, "/products/templates")}>{text.templates}</Link><Link href={localePath(locale, "/products/ui-kits")}>{text.kits}</Link></div><div><p>{locale === "en" ? "Explore" : "探索"}</p><Link href={localePath(locale, "/preview-lab")}>{text.preview}</Link><Link href={localePath(locale, "/license")}>{text.license}</Link><Link href={localePath(locale, "/demo-admin")}>{text.admin}</Link></div></footer>
     <CartDrawer locale={locale} onClose={() => setCartOpen(false)} open={cartOpen} returnFocusRef={cartRef} />
-    <AnimatePresence mode="popLayout">{feedback && <CartToast feedback={feedback} key={`${feedback.kind}-${"slug" in feedback ? feedback.slug : items.join("-")}-${items.length}`} locale={locale} onClose={clearFeedback} onOpenCart={() => { clearFeedback(); setCartOpen(true); }} onUndo={undo} />}</AnimatePresence>
+    <AnimatePresence mode="popLayout">{feedback && <CartToast feedback={feedback} key="cart-toast" locale={locale} onClose={clearFeedback} onOpenCart={() => { clearFeedback(); setCartOpen(true); }} onUndo={undo} />}</AnimatePresence>
   </>;
 }

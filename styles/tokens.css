@@ -18,20 +18,20 @@
 
   /* ---- Dark theme ---- */
   /* Dark 以 graphite / charcoal 为主；cold mint 只作 accent、edge、低透明 tint */
-  --theme-dark-canvas: #1d211f;
-  --theme-dark-surface-1: #252a27;
-  --theme-dark-surface-2: #2d322f;
-  --theme-dark-surface-elevated: #363b37;
-  --theme-dark-ink: #f1f2ed;
-  --theme-dark-ink-muted: #aab2aa;
-  --theme-dark-structure: #414842;
-  --theme-dark-structure-strong: #59625b;
-  --theme-dark-signal: #a2c2b0;
-  --theme-dark-signal-hover: #bad6c5;
-  --theme-dark-signal-soft: rgb(162 194 176 / 12%);
-  --theme-dark-data-cyan: #6bb3b8;
-  --theme-dark-warning: #c49b62;
-  --theme-dark-danger: #d4706a;
+  --theme-dark-canvas: #202326;
+  --theme-dark-surface-1: #292d31;
+  --theme-dark-surface-2: #33383d;
+  --theme-dark-surface-elevated: #3d4348;
+  --theme-dark-ink: #f4f1eb;
+  --theme-dark-ink-muted: #b7bdc3;
+  --theme-dark-structure: #4a5259;
+  --theme-dark-structure-strong: #626c75;
+  --theme-dark-signal: #a6c4b3;
+  --theme-dark-signal-hover: #c0d9ca;
+  --theme-dark-signal-soft: rgb(166 196 179 / 13%);
+  --theme-dark-data-cyan: #82b9bd;
+  --theme-dark-warning: #d0a86d;
+  --theme-dark-danger: #df817b;
   --theme-dark-shadow-elevated: 0 1.25rem 3.5rem rgb(0 0 0 / 32%);
 }
 
@@ -126,9 +126,9 @@
 }
 
 [data-theme="dark"] {
-  --preview-surface-1: #2d322f;
-  --preview-surface-2: #292e2b;
-  --preview-code: #262b28;
-  --preview-tile-1: #2d322f;
-  --preview-tile-2: #343a36;
+  --preview-surface-1: #33383d;
+  --preview-surface-2: #2d3236;
+  --preview-code: #292e32;
+  --preview-tile-1: #394047;
+  --preview-tile-2: #252a2e;
 }

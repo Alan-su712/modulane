@@ -9,7 +9,7 @@ export function SpatialEntry({ locale, compact = false }: { locale: Locale; comp
   const zh = locale === "zh";
   return <section className={`${styles.entry} ${compact ? styles.compact : ""}`}>
     <Boxes aria-hidden="true" size={compact ? 22 : 30} />
-    <div><p>{zh ? "空间展示" : "Spatial Showcase"}</p><h2>{zh ? "在空间中比较产品界面。" : "Compare product interfaces in space."}</h2></div>
-    <Link href={localePath(locale, "/spatial-showcase")}>{zh ? "进入空间展示" : "Enter Spatial Showcase"}<ArrowRight aria-hidden="true" size={15} /></Link>
+    <div><p>{zh ? "空间体验" : "Spatial Experience"}</p><h2>{zh ? "在可聚焦的空间系统中浏览产品界面。" : "Move between focused product interfaces."}</h2></div>
+    <Link href={localePath(locale, "/spatial-showcase")}>{zh ? "进入空间体验" : "Explore spatial experience"}<ArrowRight aria-hidden="true" size={15} /></Link>
   </section>;
 }

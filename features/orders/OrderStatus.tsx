@@ -45,7 +45,6 @@ export function OrderStatus({ locale, order }: { locale: Locale; order: Customer
       </ol>
 
       <dl className={styles.summary}>
-        <div><dt>{isZh ? "订单编号" : "Order number"}</dt><dd>{order.publicReference}</dd></div>
         <div><dt>{isZh ? "当前状态" : "Current status"}</dt><dd><span className={`${styles.status} ${styles[order.status]}`}>{getOrderStatusLabel(order.status, locale)}</span></dd></div>
         <div><dt>{isZh ? "创建时间" : "Created"}</dt><dd>{formatOrderDate(order.createdAt, locale)}</dd></div>
         <div><dt>{isZh ? "合计" : "Total"}</dt><dd>{formatOrderAmount(order.totalAmount, order.currency, locale)}</dd></div>

@@ -1,6 +1,11 @@
 .page { display: grid; min-height: calc(100vh - 8rem); place-items: center; padding: var(--space-6); }
-.panel { width: min(34rem, 100%); border: 1px solid var(--structure-strong); background: var(--surface-elevated); padding: clamp(1.5rem, 4vw, 3rem); }
+.panel { width: min(34rem, 100%); border: 1px solid var(--structure-strong); border-radius: 1.5rem; background: var(--surface-elevated); padding: clamp(1.5rem, 4vw, 3rem); box-shadow: var(--shadow-elevated); }
+.statusMark { display: grid; width: 2rem; height: 2rem; place-items: center; margin-bottom: var(--space-4); border: 1px solid var(--signal); border-radius: 50%; background: var(--signal-soft); color: var(--signal-hover); font-weight: 700; }
 .eyeline { margin: 0 0 var(--space-3); color: var(--signal); font: 0.75rem/1.4 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; }
 .title { margin: 0; font-size: clamp(2rem, 6vw, 3.25rem); letter-spacing: -0.05em; }
 .detail { margin: var(--space-4) 0 var(--space-6); color: var(--muted); font-size: 1rem; line-height: 1.7; }
-.link { display: block; color: var(--ink); text-underline-offset: 0.2em; }.link + .link { margin-top: 0.7rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; }
+.actions a { display: inline-flex; min-height: 2.7rem; align-items: center; justify-content: center; border: 1px solid var(--structure-strong); border-radius: var(--radius-control); padding: 0.7rem 1rem; font-size: 0.8rem; font-weight: 650; text-decoration: none; }
+.primaryLink { background: var(--ink); color: var(--surface-elevated); }.primaryLink:hover { background: var(--signal-hover); }
+.secondaryLink { background: transparent; color: var(--ink); }.secondaryLink:hover { border-color: var(--signal); background: var(--signal-soft); }
+@media (max-width: 480px) { .page { padding: 1rem; }.panel { padding: 1.25rem; }.actions, .actions a { width: 100%; } }

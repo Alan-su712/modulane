@@ -1,6 +1,9 @@
+import { getProduct, products } from "../catalog/products";
+import type { Locale } from "../i18n/locales";
 import type { OrderStatus } from "./domain";
 
 export type OrderItemRecord = {
+  product_key?: string | null;
   display_name: string;
   line_total_amount: number;
   quantity: number;
@@ -39,19 +42,34 @@ export type AdminOrderDto = CustomerOrderDto & {
   customer: string;
 };
 
-function mapItems(items: OrderItemRecord[]): OrderItemDto[] {
+const productNameAliases = new Map(
+  products.flatMap((product) => Object.values(product.name).map((name) => [name.trim().toLocaleLowerCase(), product.slug] as const)),
+);
+
+function resolveProductSlug(productKey: string | null | undefined, displayName: string) {
+  const stableProduct = productKey ? getProduct(productKey) : undefined;
+  if (stableProduct) return stableProduct.slug;
+  return productNameAliases.get(displayName.trim().toLocaleLowerCase());
+}
+
+export function getLocalizedProductDisplayName({ productKey, displayName }: { productKey?: string | null; displayName: string }, locale: Locale) {
+  const slug = resolveProductSlug(productKey, displayName);
+  return slug ? getProduct(slug)?.name[locale] ?? displayName : displayName;
+}
+
+function mapItems(items: OrderItemRecord[], locale: Locale): OrderItemDto[] {
   return items.map((item) => ({
     amount: item.line_total_amount,
-    displayName: item.display_name,
+    displayName: getLocalizedProductDisplayName({ displayName: item.display_name, productKey: item.product_key }, locale),
     quantity: item.quantity,
   }));
 }
 
-export function toCustomerOrderDto(record: CustomerOrderRecord): CustomerOrderDto {
+export function toCustomerOrderDto(record: CustomerOrderRecord, locale: Locale = "en"): CustomerOrderDto {
   return {
     createdAt: record.created_at,
     currency: record.currency,
-    items: mapItems(record.items),
+    items: mapItems(record.items, locale),
     publicReference: record.public_reference,
     status: record.status,
     totalAmount: record.total_amount,
@@ -65,9 +83,9 @@ function maskEmail(email: string) {
   return `${email.slice(0, 1)}***${email.slice(atIndex)}`;
 }
 
-export function toAdminOrderDto(record: AdminOrderRecord): AdminOrderDto {
+export function toAdminOrderDto(record: AdminOrderRecord, locale: Locale = "en"): AdminOrderDto {
   return {
-    ...toCustomerOrderDto(record),
+    ...toCustomerOrderDto(record, locale),
     customer: maskEmail(record.customer_email),
   };
 }

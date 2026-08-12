@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 
@@ -14,15 +15,25 @@ type Props = { feedback: Exclude<CartFeedback, null>; locale: Locale; onClose: (
 export function CartToast({ feedback, locale, onClose, onOpenCart, onUndo }: Props) {
   const [paused, setPaused] = useState(false);
   const reduceMotion = useReducedMotion();
-  const product = feedback.kind === "bundle-replaced" ? undefined : products.find((item) => item.slug === feedback.slug);
+  const product = "slug" in feedback ? products.find((item) => item.slug === feedback.slug) : undefined;
   const bundle = products.find((item) => item.slug === "all-access-bundle");
   const zh = locale === "zh";
   const canUndo = feedback.kind === "added" || feedback.kind === "bundle-replaced";
-  const message = feedback.kind === "bundle-replaced"
-    ? (zh ? `已用计划通替换当前选择 · $${bundle?.price ?? 249}` : `Your selection was replaced with Modulane All-Access Bundle · $${bundle?.price ?? 249}`)
+  const productName = product?.name[locale] ?? (zh ? "\u4ea7\u54c1" : "Product");
+  const eyebrow = feedback.kind === "added"
+    ? (zh ? "\u5df2\u52a0\u5165\u8d2d\u7269\u8f66" : "Added to cart")
+    : feedback.kind === "already-in-cart"
+      ? (zh ? "\u8d2d\u7269\u8f66\u4e2d\u5df2\u6709" : "Already in your cart")
+      : feedback.kind === "included-in-all-access"
+        ? (zh ? "\u5df2\u5305\u542b\u5728\u8ba1\u5212\u901a\u4e2d" : "Included in All-Access Bundle")
+        : (zh ? "\u8d2d\u7269\u8f66\u72b6\u6001\u5df2\u66f4\u65b0" : "Cart selection updated");
+  const supportingCopy = feedback.kind === "bundle-replaced"
+    ? (zh ? `\u5df2\u9009\u4e2d\u4ea7\u54c1\u5df2\u88ab\u8ba1\u5212\u901a\u66ff\u6362 · $${bundle?.price ?? 249}` : `Your selected products were replaced with the Modulane All-Access Bundle · $${bundle?.price ?? 249}`)
     : feedback.kind === "included-in-all-access"
-      ? (zh ? `${product?.name[locale] ?? "该产品"} 已包含在计划通中` : `${product?.name[locale] ?? "This product"} is already included in Modulane All-Access Bundle`)
-      : (zh ? `${product?.name[locale] ?? "产品"} 已加入购物车 · $${product?.price ?? ""}` : `${product?.name[locale] ?? "Product"} added to cart · $${product?.price ?? ""}`);
+      ? (zh ? `${productName}\u5df2\u5305\u542b\u5728\u8ba1\u5212\u901a\u4e2d` : `${productName} is already included in the Modulane All-Access Bundle`)
+      : product
+        ? `$${product.price}`
+        : "";
 
   useEffect(() => {
     if (paused) return;
@@ -30,7 +41,9 @@ export function CartToast({ feedback, locale, onClose, onOpenCart, onUndo }: Pro
     return () => window.clearTimeout(timeout);
   }, [onClose, paused, feedback]);
 
-  return <motion.div animate={{ opacity: 1, scale: 1, y: 0 }} aria-live="polite" className={styles.toast} exit={{ opacity: 0, scale: 0.985, y: 10 }} initial={reduceMotion ? false : { opacity: 0, scale: 0.98, y: 16 }} onBlur={() => setPaused(false)} onFocus={() => setPaused(true)} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} role="status" transition={getMotionPreset("panel", reduceMotion)}>
-    <p>{message}</p><div><button onClick={onOpenCart} type="button">{zh ? "查看购物车" : "View cart"}</button>{canUndo && <button className={styles.undo} onClick={onUndo} type="button">{zh ? "撤销" : "Undo"}</button>}<button aria-label={zh ? "关闭提示" : "Dismiss notification"} className={styles.dismiss} onClick={onClose} type="button">{zh ? "关闭" : "Dismiss"}</button></div>
+  return <motion.div animate={{ opacity: 1, y: 0 }} aria-live="polite" className={styles.toast} data-testid="cart-toast" exit={{ opacity: 0, y: 8 }} initial={reduceMotion ? false : { opacity: 0, y: 12 }} onBlur={() => setPaused(false)} onFocus={() => setPaused(true)} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} role="status" transition={getMotionPreset("panel", reduceMotion)}>
+    <button aria-label={zh ? "\u5173\u95ed\u63d0\u793a" : "Close notification"} className={styles.close} onClick={onClose} type="button"><X aria-hidden="true" size={17} /></button>
+    <div className={styles.copy}><p className={styles.eyebrow}>{eyebrow}</p><strong>{feedback.kind === "bundle-replaced" ? (zh ? "\u8ba1\u5212\u901a\u66f4\u65b0\u8d2d\u7269\u8f66" : "Modulane All-Access Bundle") : productName}</strong><span>{supportingCopy}</span></div>
+    <div className={styles.actions}><button className={styles.primary} onClick={onOpenCart} type="button">{zh ? "\u67e5\u770b\u8d2d\u7269\u8f66" : "View cart"}</button>{canUndo && <button className={styles.secondary} onClick={onUndo} type="button">{zh ? "\u64a4\u9500" : "Undo"}</button>}</div>
   </motion.div>;
 }

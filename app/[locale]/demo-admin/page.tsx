@@ -27,7 +27,7 @@ export default async function DemoAdminPage({ params }: { params: Promise<{ loca
 
   try {
     const records = await createOrderRepository().findAllForAdmin();
-    orders = records.map(toAdminOrderDto);
+    orders = records.map((record) => toAdminOrderDto(record, locale));
     state = orders.length ? "ready" : "empty";
   } catch {
     state = "error";

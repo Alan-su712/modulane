@@ -19,6 +19,24 @@ describe("购物车规则", () => {
     expect(next.notice).toBe("included-in-all-access");
   });
 
+  it("重复加入已有单品时保留去重规则但发出新的重复反馈", () => {
+    const added = cartReducer(initialCartState, { type: "add", slug: "metric-dashboard" });
+    const repeated = cartReducer(added, { type: "add", slug: "metric-dashboard" });
+
+    expect(repeated.items).toEqual(["metric-dashboard"]);
+    expect(repeated.feedback).toEqual({ kind: "already-in-cart", slug: "metric-dashboard" });
+    expect(repeated.undoItems).toBeNull();
+  });
+
+  it("重复加入计划通时不改变购物车并发出重复反馈", () => {
+    const added = cartReducer(initialCartState, { type: "add", slug: "all-access-bundle" });
+    const repeated = cartReducer(added, { type: "add", slug: "all-access-bundle" });
+
+    expect(repeated.items).toEqual(["all-access-bundle"]);
+    expect(repeated.feedback).toEqual({ kind: "already-in-cart", slug: "all-access-bundle" });
+    expect(repeated.undoItems).toBeNull();
+  });
+
   it("删除商品后重新计算购物车内容", () => {
     const state = cartReducer(initialCartState, { type: "add", slug: "saas-launch-kit" });
 

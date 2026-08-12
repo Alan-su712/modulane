@@ -44,6 +44,7 @@ describe("Checkout 成功页状态", () => {
     render(<CheckoutStatus initialStatus="paid" locale="en" publicReference="ord_public_1234567890" />);
 
     expect(screen.getByRole("link", { name: "View order" })).toHaveAttribute("href", "/en/orders/ord_public_1234567890");
+    expect(screen.getByRole("link", { name: "Browse products" })).toHaveAttribute("href", "/en/products");
   });
 
   it("轮询拿到公开订单编号后提供 Order Status 链接", async () => {

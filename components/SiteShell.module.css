@@ -18,8 +18,10 @@
   width: min(44rem, calc(100vw - 2rem));
   transform: translateX(-50%);
   border: 1px solid var(--structure);
+  border-radius: 1.5rem;
   background: var(--surface-elevated);
   box-shadow: var(--shadow-elevated);
+  overflow: hidden;
 }
 /* ---- Editorial Product Index: Featured (旗舰 Bundle) ---- */
 .featured {
@@ -38,7 +40,7 @@
 .featuredMeta { display: flex; align-items: baseline; gap: 0.6rem; margin-top: 0.1rem; }
 .featuredMeta strong { font: 1.35rem var(--font-mono); letter-spacing: -0.04em; }
 .featuredMeta span { color: var(--ink-muted); font-size: 0.72rem; }
-.featuredPreview { margin-top: 0.4rem; }
+.featuredPreview { margin-top: 0.4rem; overflow: hidden; border-radius: var(--radius-card); }
 .featuredPreview :global([data-preview-fragment]) { min-height: 7.5rem; }
 .featuredLink { display: inline-flex; align-items: center; gap: 0.3rem; margin-top: auto; padding-top: 0.5rem; align-self: flex-start; color: var(--signal-hover); font-size: 0.76rem; font-weight: 600; text-decoration: none; }
 .featuredLink:hover { text-decoration: underline; text-underline-offset: 3px; }

@@ -1,14 +1,9 @@
-.main { display: grid; min-height: 66vh; place-items: center; padding: 4rem 1.5rem; background: var(--canvas); }
-.panel { width: min(100%, 30rem); padding: 2rem; border: 1px solid var(--line-strong); background: var(--surface-elevated); }
+.main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(28rem, 32.5rem); align-items: center; gap: clamp(2rem, 7vw, 7rem); width: min(100% - 3rem, 72rem); min-height: 68vh; margin: 0 auto; padding: 4rem 0; }
+.context { max-width: 32rem; }.context h1 { max-width: 12ch; margin: 0.75rem 0 1rem; font-size: clamp(2.5rem, 6vw, 5rem); letter-spacing: -0.075em; line-height: 0.98; }.contextIntro { max-width: 42ch; margin: 0; color: var(--ink-muted); line-height: 1.65; }
 .eyebrow { margin: 0 0 var(--space-3); color: var(--signal); font: 0.7rem/1.4 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; }
-.panel h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.6rem); letter-spacing: -0.07em; }
-.intro { margin: 1rem 0 2rem; color: var(--muted); font-size: 0.88rem; line-height: 1.6; }
-.form { display: grid; gap: 1rem; }
-.field { display: grid; gap: 0.4rem; }
-.field span { color: var(--muted); font: 0.68rem var(--font-mono); }
-.field input { width: 100%; border: 1px solid var(--line); background: var(--canvas); padding: 0.78rem 0.8rem; color: var(--ink); font: inherit; }
-.submit { min-height: 2.8rem; border: 1px solid var(--signal); background: var(--signal); padding: 0.75rem 1rem; color: var(--canvas); font: inherit; cursor: pointer; }
-.submit:hover { background: var(--signal-hover); }
-.submit:disabled { cursor: wait; opacity: 0.65; }
-.error { margin: 0; color: var(--error); font-size: 0.8rem; line-height: 1.5; }
-@media (max-width: 600px) { .main { min-height: 72vh; padding: 3rem 0.75rem; }.panel { padding: 1.25rem; } }
+.facts { display: grid; gap: 0.65rem; margin: 2rem 0 0; padding: 1rem 0 0; border-top: 1px solid var(--structure); list-style: none; }.facts li { color: var(--ink-muted); font-size: 0.78rem; }.facts li::before { display: inline-block; width: 0.45rem; height: 0.45rem; margin-right: 0.6rem; border-radius: 50%; background: var(--signal); content: ""; }
+.panel { width: 100%; padding: clamp(1.5rem, 4vw, 2.5rem); border: 1px solid var(--structure-strong); border-radius: 1.5rem; background: var(--surface-elevated); box-shadow: var(--shadow-elevated); }.panel h2 { margin: 0; font-size: clamp(2rem, 5vw, 3.6rem); letter-spacing: -0.07em; line-height: 1; }.intro { margin: 1rem 0 2rem; color: var(--ink-muted); font-size: 0.88rem; line-height: 1.6; }
+.form { display: grid; gap: 1rem; }.field { display: grid; gap: 0.4rem; }.field label { color: var(--ink-muted); font: 0.68rem var(--font-mono); }.field input { width: 100%; min-height: 2.9rem; border: 1px solid var(--structure); border-radius: var(--radius-control); background: var(--canvas); padding: 0.78rem 0.8rem; color: var(--ink); font: inherit; }.field input:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }.field input:-webkit-autofill { -webkit-text-fill-color: var(--ink); box-shadow: 0 0 0 1000px var(--canvas) inset; }
+.passwordField { position: relative; }.passwordField input { padding-right: 3.1rem; }.passwordToggle { position: absolute; top: 0.2rem; right: 0.2rem; display: grid; width: 2.5rem; height: 2.5rem; place-items: center; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--ink-muted); cursor: pointer; }.passwordToggle:hover, .passwordToggle:focus-visible { background: var(--surface-2); color: var(--ink); }
+.submit { min-height: 2.9rem; border: 1px solid var(--signal); border-radius: var(--radius-control); background: var(--signal); padding: 0.75rem 1rem; color: #fff; font: inherit; font-weight: 650; cursor: pointer; }.submit:hover { background: var(--signal-hover); }.submit:disabled { cursor: wait; opacity: 0.65; }.error { margin: 0; color: var(--error); font-size: 0.8rem; line-height: 1.5; }
+@media (max-width: 760px) { .main { grid-template-columns: 1fr; gap: 2.5rem; width: min(100% - 1.5rem, 34rem); min-height: 0; padding: 3rem 0 4rem; }.context h1 { max-width: 15ch; font-size: clamp(2.5rem, 12vw, 4rem); }.facts { margin-top: 1.5rem; }.panel { padding: 1.25rem; } }

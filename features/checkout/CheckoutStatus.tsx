@@ -48,5 +48,14 @@ export function CheckoutStatus({ initialStatus, locale, publicReference: initial
     return () => window.clearInterval(interval);
   }, [sessionId, status]);
 
-  return <><p className={styles.eyeline}>{isZh ? "付款确认" : "Payment confirmation"}</p><h1 className={styles.title}>{message.title}</h1><p className={styles.detail}>{message.detail}</p>{publicReference && <Link className={styles.link} href={localePath(locale, `/orders/${encodeURIComponent(publicReference)}`)}>{isZh ? "查看订单" : "View order"}</Link>}<Link className={styles.link} href={`/${locale}/products`}>{isZh ? "返回产品目录" : "Back to catalog"}</Link></>;
+  return <>
+    <span aria-hidden="true" className={styles.statusMark}>✓</span>
+    <p className={styles.eyeline}>{isZh ? "付款确认" : "Payment confirmation"}</p>
+    <h1 className={styles.title}>{message.title}</h1>
+    <p className={styles.detail}>{message.detail}</p>
+    <div className={styles.actions}>
+      {publicReference && <Link className={styles.primaryLink} href={localePath(locale, `/orders/${encodeURIComponent(publicReference)}`)}>{isZh ? "查看订单" : "View order"}</Link>}
+      <Link className={publicReference ? styles.secondaryLink : styles.primaryLink} href={localePath(locale, "/products")}>{isZh ? "浏览产品" : "Browse products"}</Link>
+    </div>
+  </>;
 }
