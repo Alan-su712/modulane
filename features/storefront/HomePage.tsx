@@ -48,7 +48,11 @@ export function HomePage({ locale }: { locale: Locale }) {
         <h2>{zh ? "不是下载即用的模板商店，而是一套可组合的产品系统。" : "Not a template shop. A composable product system."}</h2>
       </div>
       <div className={styles.systemsList}>
-        {[["01", "Structured", zh ? "每个界面基于真实数据与状态组织。" : "Every interface is organized around real data and states."], ["02", "Adaptable", zh ? "组件按产品团队的实际需求演进。" : "Components evolve the way product teams actually work."], ["03", "Commercial", zh ? "一份授权覆盖一个项目的所有产品。" : "One license covers every product in a single project."]].map(([num, en, zhText]) => <div className={styles.systemRow} key={num}><span>{num}</span><h3>{zh ? zhText.split("。")[0] : en}</h3><p>{zhText}</p></div>)}
+        {[
+          { num: "01", en: "Structured", zh: "结构化", enBody: "Every interface is organized around real data and states.", zhBody: "每个界面基于真实数据与状态组织。" },
+          { num: "02", en: "Adaptable", zh: "可适配", enBody: "Components evolve the way product teams actually work.", zhBody: "组件按产品团队的实际需求演进。" },
+          { num: "03", en: "Commercial", zh: "可商用", enBody: "One license covers every product in a single project.", zhBody: "一份授权覆盖一个项目的所有产品。" },
+        ].map((row) => <div className={styles.systemRow} key={row.num}><span>{row.num}</span><h3>{zh ? row.zh : row.en}</h3><p>{zh ? row.zhBody : row.enBody}</p></div>)}
       </div>
     </section>
 
