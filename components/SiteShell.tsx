@@ -115,6 +115,7 @@ function ShellContent({ children, locale, pathname }: Props) {
 
   const closeProducts = (restoreFocus = false) => {
     setProductsOpen(false);
+    setHoveredProduct(null);
     if (restoreFocus) productButtonRef.current?.focus();
   };
 

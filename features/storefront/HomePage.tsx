@@ -25,9 +25,9 @@ export function HomePage({ locale }: { locale: Locale }) {
           <Link className={styles.secondary} href={localePath(locale, "/preview-lab")}>{zh ? "预览实验室" : "Preview Lab"}</Link>
         </div>
         <div className={styles.proof}>
-          <span><strong>6</strong>{zh ? "个精选产品" : "curated products"}</span>
-          <span><strong>1</strong>{zh ? "份商业授权" : "commercial license"}</span>
-          <span><strong>EN</strong>{zh ? "中英双语" : "/ 中文 bilingual"}</span>
+          <span><strong>{zh ? "6 个产品" : "6 products"}</strong>{zh ? "一个系统" : "one system"}</span>
+          <span><strong>{zh ? "商业授权" : "Commercial"}</strong>{zh ? "单个项目" : "license · one project"}</span>
+          <span><strong>{zh ? "可直接运行" : "Working"}</strong>{zh ? "界面片段" : "UI fragments"}</span>
         </div>
       </div>
       <div className={styles.heroVisual}><HeroSpatialPreview locale={locale} /></div>

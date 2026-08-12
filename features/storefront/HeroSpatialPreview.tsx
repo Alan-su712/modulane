@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { Locale } from "../../lib/i18n/locales";
 import { ProductPreviewFragment } from "../live-preview/ProductPreviewFragment";
@@ -12,6 +12,15 @@ import styles from "./HeroSpatialPreview.module.css";
 export function HeroSpatialPreview({ locale }: { locale: Locale }) {
   const reduceMotion = useReducedMotion();
   const frameRef = useRef<HTMLDivElement>(null);
+  const [compact, setCompact] = useState(false);
+
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 900px)");
+    const update = () => setCompact(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
 
   const rx = useMotionValue(0);
   const ry = useMotionValue(0);
@@ -23,7 +32,7 @@ export function HeroSpatialPreview({ locale }: { locale: Locale }) {
   const backY = useTransform(rotateX, (v) => v * 22);
 
   function bindPointerMove(event: React.PointerEvent<HTMLDivElement>) {
-    if (reduceMotion || !frameRef.current) return;
+    if (reduceMotion || compact || !frameRef.current) return;
     const rect = frameRef.current.getBoundingClientRect();
     const px = (event.clientX - rect.left) / rect.width - 0.5;
     const py = (event.clientY - rect.top) / rect.height - 0.5;
@@ -41,10 +50,10 @@ export function HeroSpatialPreview({ locale }: { locale: Locale }) {
     <div className={styles.stage} onPointerMove={bindPointerMove} onPointerLeave={resetPointer} ref={frameRef}>
       <div className={styles.ambient} aria-hidden="true" />
       <motion.div className={styles.frame} style={{ perspective: 1200, rotateX, rotateY }}>
-        <motion.div className={styles.planeFront} style={{ x: frontX, y: frontY }}>
+        <motion.div className={styles.planeFront} style={compact ? undefined : { x: frontX, y: frontY }}>
           <ProductPreviewFragment locale={locale} slug="metric-dashboard" />
         </motion.div>
-        <motion.div className={styles.planeSecondary} style={{ x: backX, y: backY }}>
+        <motion.div className={styles.planeSecondary} style={compact ? undefined : { x: backX, y: backY }}>
           <ProductPreviewFragment compact locale={locale} slug="ai-startup-kit" />
         </motion.div>
         <div className={styles.planeRail} aria-hidden="true">
@@ -52,7 +61,7 @@ export function HeroSpatialPreview({ locale }: { locale: Locale }) {
           <span>{locale === "zh" ? "12 项开放" : "12 open"}</span>
           <span>{locale === "zh" ? "就绪" : "Ready"}</span>
         </div>
-        <motion.div className={styles.planeControl} style={{ x: frontX, y: frontY }}>
+        <motion.div className={styles.planeControl} style={compact ? undefined : { x: frontX, y: frontY }}>
           <ProductPreviewFragment compact locale={locale} slug="admin-workspace" />
         </motion.div>
       </motion.div>
