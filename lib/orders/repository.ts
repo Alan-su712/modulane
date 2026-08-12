@@ -29,6 +29,12 @@ export class OrderRepository {
     return data;
   }
 
+  async findByStripeCheckoutSessionId(sessionId: string) {
+    const { data, error } = await this.client.from("orders").select().eq("stripe_checkout_session_id", sessionId).maybeSingle();
+    if (error) throw new Error(`查询 Stripe Checkout 订单失败：${error.message}`);
+    return data;
+  }
+
   async attachCheckoutSession(orderId: string, sessionId: string) {
     const { data, error } = await this.client
       .from("orders")

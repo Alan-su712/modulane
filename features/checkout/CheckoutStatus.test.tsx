@@ -1,0 +1,42 @@
+import { act, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { CheckoutStatus } from "./CheckoutStatus";
+
+describe("Checkout 成功页状态", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it("首次读取到 paid 时立即显示中文付款成功且不轮询", () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<CheckoutStatus initialStatus="paid" locale="zh" sessionId="cs_test_paid" />);
+
+    expect(screen.getByRole("heading", { name: "付款成功" })).toBeInTheDocument();
+    expect(screen.getByText("订单已确认。")).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("待确认订单在只读轮询返回 paid 后显示成功并停止轮询", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ status: "paid" }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<CheckoutStatus initialStatus="checkout_created" locale="zh" sessionId="cs_test_pending" />);
+    expect(screen.getByRole("heading", { name: "正在确认订单" })).toBeInTheDocument();
+
+    await act(async () => { await vi.advanceTimersByTimeAsync(1500); });
+    expect(screen.getByRole("heading", { name: "付款成功" })).toBeInTheDocument();
+    await act(async () => { await vi.advanceTimersByTimeAsync(15000); });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("找不到 Session 时显示明确错误", () => {
+    render(<CheckoutStatus initialStatus="not_found" locale="zh" sessionId="cs_test_missing" />);
+
+    expect(screen.getByRole("heading", { name: "无法找到订单" })).toBeInTheDocument();
+  });
+});
