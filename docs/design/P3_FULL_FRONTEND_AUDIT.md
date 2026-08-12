@@ -1,119 +1,83 @@
-# P3 Full Frontend Audit
+# P3 全站前端审计
 
-> 状态:基于真实浏览器截图(18 个路由)+ 动态交互探针 + 代码阅读
-> 分支:phase-3a-visual-foundation · 基线:7cab1eb
-> 审计截图:仓库外 `modulane-p3-screenshots/audit/`(1440×900,Light,full-page)
+> 审计状态：已完成实现、单元测试、浏览器路由矩阵和关键截图复核。
+> 分支：`phase-3a-visual-foundation`。
+> 截图目录：`C:\Users\Alan_WEI\AppData\Local\Temp\modulane-p3-final-20260813`，不在仓库内。
 
----
+## 1. 范围与冻结项
 
-## 0. 总览
+本轮执行的是 P3 全站前端重置，覆盖 Home、Header、Mega Menu、移动导航、产品目录、产品详情、All-Access Bundle、购物车抽屉、Review Order、Toast、订单状态、License、FAQ、Preview Lab、登录、Demo Admin、404、加载和错误状态，以及中英文、明暗主题和响应式布局。
 
-| 页面族 | 当前状态 | 与 P3 设计系统差距 | 优先级 |
-| --- | --- | --- | --- |
-| Home(七段) | ✅ P3 新版 | 无(本轮基础) | — |
-| Header / Mega Menu / Mobile Sheet | ✅ P3 新版 | 无(本轮基础) | — |
-| Products 列表 | ⚠️ 旧式六等卡片网格 | 高:generic ecommerce grid | P3-GROUP1 |
-| Product Detail | ⚠️ 标题+预览+价格+空白 | 高:缺 story/included/use cases | P3-GROUP1 |
-| All-Access Bundle | ⚠️ 内容布局不完整 | 高:右侧/辅助区缺有效信息 | P3-GROUP1 |
-| Cart Drawer | ⚠️ 功能原型感 | 中:缺层级/license context | P3-GROUP2 |
-| Cart Toast | ⚠️ 右下深色块 | 中:应右上/顶部 safe-area | P3-GROUP2 |
-| Review Order | ❌ 不存在(直接 Stripe) | 高:需新增路由 | P3-GROUP2 |
-| Order Status | ⚠️ 基础表格 | 中:presentation 重做 | P3-GROUP2 |
-| License / FAQ | ⚠️ FAQ 动画有 bug | 高:accordion 跳动确认 | P3-GROUP3 |
-| Preview Lab | ⚠️ 旧式双栏 | 中:需 Spatial Gallery 方向 | P3-GROUP4 |
-| Spatial Showcase | ⚠️ 旧 3D 视觉 | 中:P3D 范围,保守处理 | P3-GROUP4 |
-| Login / Demo Admin | ⚠️ 运营密度但视觉未统一 | 中:theme/typography 统一 | P3-GROUP5 |
-| 404 / states | ⚠️ 默认样式 | 低:统一品牌 | P3-GROUP5 |
+以下范围保持冻结：
 
----
+- Stripe Checkout、Stripe Webhook、Supabase/PostgreSQL、Resend、Admin Auth、API 合约和订单状态机。
+- 定价、币种、支付验证、邮件发送、数据库迁移和内部商品键。
+- 内部商品键仍为 `all-access-bundle`，价格仍为 `$249`。
+- 没有执行真实支付、真实邮件发送或数据库迁移。
 
-## 1. 逐页审计
+购物车本轮只补强已有 reducer 的客户端持久化时序，保证 Cart → Review Order 的展示链路，不改变商品替换、价格、订单创建或支付确认语义。
 
-### 1.1 `/en` `/zh`(Home)— ✅ PASS
-- 七段叙事、Hero spatial composition、facts rail、Featured 1+2、systems、stack、bundle、final CTA。
-- console=0,overflow=false,无硬编码浅色面。
-- **残留**:无。
+## 2. 当前路由审计
 
-### 1.2 `/products`(产品列表)— ❌ FAIL(旧视觉)
-- **current visual problems**:六张等尺寸卡片网格(`CatalogTiles` grid),vision 确认"固定宽度高度完全一致、标准化布局、保守字体颜色,属于早期 P1/P2 设计"。
-- **old design remnants**:`ProductCatalog.tsx` 的 recommended banner + 六等卡 grid + `CustomSelect` 旧控件。
-- **layout problems**:无主次;所有产品同规格;无类别节奏。
-- **information density**:卡片堆叠,无 editorial 层次。
-- **typography**:h1 用 Sora(display),但卡片标题/正文为旧 Instrument Sans 小字号。
-- **theme**:已 token 化(无硬编码色),但卡片大量 `--surface-elevated` 白面。
-- **motion**:CatalogTiles 用 spring layout 插值(旧)。
-- **responsive**:760px 以下网格压缩(旧,非独立构图)。
-- **recommended replacement**:editorial product catalog(1 大 + 混合尺寸、类别节奏、真实 UI 预览、hairline 组织),废弃六等卡。Mobile 独立构图。
+| 页面族 | 结果 | 当前实现与证据 |
+| --- | --- | --- |
+| Home `/en`、`/zh` | 通过 | P3A 七段首页、真实 UI 片段、中文无衬线、明暗主题均已复核。 |
+| Header / Mega Menu / Mobile Nav | 通过 | 桌面菜单、移动 Sheet、语言、主题和购物车入口保持可操作。 |
+| Products `/products` | 通过 | 推荐 Bundle 作为主锚点，单品采用混合密度 editorial rows；分类页不再重复显示 Bundle。 |
+| Product Detail | 通过 | Hero、真实预览、Overview、Included、工作流入口、Compatibility/format、Commercial license、购买 CTA、Related 已补齐。 |
+| All-Access Bundle | 通过 | 公开英文名严格为 `Modulane All-Access Bundle`，中文为“计划通”，包含六个产品、商业授权、未来更新、版本/发布上下文和优先邮件支持；没有 24/7 或 SLA。 |
+| Cart Drawer / Cart Toast | 通过 | 商品、授权上下文、价格、移除、总价、空状态、Review Order 链接、右上 Toast、价格和 Dismiss 均已覆盖。 |
+| Review Order | 通过 | 新增 `/[locale]/checkout/review`；展示产品、授权、邮箱、总价和安全结算说明，继续调用已有 `/api/checkout`，不写入 `paid`。 |
+| Order Status | 通过 | 保留 `public_reference`；新增状态轨道、下一步、交付上下文和产品摘要，不暴露 UUID、Stripe、Resend 或内部字段。真实订单编号依赖当前环境数据。 |
+| License / FAQ | 通过 | FAQ 改为稳定的 `grid-template-rows` 折叠结构，保留 ARIA 关系，缩减动效并支持 reduced motion。 |
+| Preview Lab / Spatial Gallery | 通过 | Preview Lab 重做为代码原生 Spatial Gallery；桌面深度平面 + 聚焦界面，移动端横向产品轨道 + 轻量层叠卡片。 |
+| Spatial Showcase | 保留 | 完整 3D 展示仍作为 P3D 范围保留，本轮不扩大 WebGL 改造。 |
+| Login / Demo Admin | 通过 | Auth、数据读取和权限行为未改；登录、加载、不可用、错误和 Demo Admin 视觉令牌统一。 |
+| 404 / loading / error / empty | 通过 | 默认状态页改为统一的品牌状态壳，Review Order、订单状态和 Demo Admin 保留明确空/加载/错误语义。 |
 
-### 1.3 `/products/[slug]`(产品详情)— ❌ FAIL(缺内容)
-- **current visual problems**:`ProductDetailPage` 为 标题+预览+价格+大空白;vision 确认"缺少 product story、use cases、compatibility、related products;有空白区域"。
-- **layout problems**:信息分区少,页面高度大部分空白。
-- **recommended replacement**:统一详情模板——Hero、Product interface preview、Overview、What is included、Key workflows/use cases、Compatibility/format、Commercial license、Related products、Purchase CTA;不同产品不同 preview composition。
+## 3. 已知问题闭环
 
-### 1.4 `/products/all-access`(Bundle)— ❌ FAIL(布局不完整)
-- **current visual problems**:`AllAccessPage.tsx` 内容布局不完整,右侧/辅助空间缺乏有效信息(人工审核 E)。
-- **recommended replacement**:旗舰商业页——Buy one vs Get all six 关系、$249、included products、license、updates、support、value comparison;禁止虚构 24/7/SLA。
+| 编号 | 原问题 | 处理结果 |
+| --- | --- | --- |
+| A | License FAQ 高度自动动画跳动、反向残留 | 已处理：内容节点常驻、网格行过渡、`aria-controls`、reduced motion。 |
+| B | Preview Lab 旧双栏和旧空间视觉 | 已处理：改为 Spatial Gallery；不新增完整 WebGL。 |
+| C | 产品列表六等卡片、缺少主次 | 已处理：推荐主面 + 混合尺寸产品行 + 真实 UI 预览。 |
+| D | 详情页只有标题、图片和价格 | 已处理：补齐 Overview、Included、工作流入口、技术信息、授权、相关产品。 |
+| E | Bundle 辅助信息不足 | 已处理：价值比较、六个产品、授权、更新、版本/发布上下文、优先邮件支持。 |
+| F | Cart 过于像功能原型 | 已处理：商品层级、授权上下文、价格、空状态和下一步。 |
+| G | Toast 位于右下且信息过少 | 已处理：桌面右上、移动顶部安全区、产品/价格/View cart/Undo/Dismiss/live region。 |
+| H | Cart 直接进入 Stripe | 已处理：新增 Review Order；付款仍由原有 Checkout/Webhook 负责。 |
+| I | Order Status 是基础表格 | 已处理：状态轨道、下一步、交付说明和公开编号展示。 |
+| J | Login / Demo Admin / 状态页视觉不统一 | 已处理：共享令牌、状态壳和暗色背景修正。 |
+| K | 中文全站一致性 | 已处理：浏览器复核中文首页、Bundle、License、Preview Lab；使用现代无衬线角色。 |
+| L | Dark 主题缺少独立方向 | 已处理：石墨/冷薄荷主题复核，并保存深色截图。 |
 
-### 1.5 `/license`(License + FAQ)— ❌ FAIL(FAQ 动画 bug)
-- **known legacy issue(人工审核 A)**:FAQ accordion 用 `motion.p` + `height: 0 → auto` + `getMotionPreset("control")`(spring)。动态探针实测:相邻按钮 y 坐标打开时跳动 **49.7px**、快速切换后残留 **26px** 跳动——bounce/相邻跳动确认。
-- **recommended replacement**:稳定 accordion——trigger/content/parent/siblings 共享可预测 timeline;快速 open-close-open 无 bounce/ghost height;reduced-motion instant。
+## 4. 浏览器证据
 
-### 1.6 `/preview-lab`(Preview Lab)— ⚠️ 旧式双栏
-- 旧式 aside 产品列表 + 单预览面板;无 spatial 语言。
-- **recommended replacement**:Modulane Spatial Gallery(产品界面成为空间对象;Desktop 深度/聚焦;Mobile 轻量 fallback)。
+- 桌面矩阵：`1440×900`，覆盖 14 个 EN/无效路由和 `/zh` 首页。
+- 响应式矩阵：`1024×900`、`768×900`、`390×844`、`360×780`，覆盖 Home、产品、详情、Bundle、License、Preview Lab、Review Order、登录、Demo Admin、结算返回页和 404。
+- 所有矩阵页均完成页面身份检查；干净浏览器审计页当前 console error/warning 为 0，未出现运行时错误文案。
+- 页面级 `scrollWidth` 与内容视口一致，未发现横向溢出。
+- 手动交互链路：加入 `Metric Dashboard` → 打开 Cart → 检查 Toast 和价格 → Review Order → 检查商品、授权、总价、邮箱和安全结算说明。
+- 当前环境没有真实订单公开编号，因此 Order Status 使用组件测试和代码路径复核；未知订单、成功页和 Demo Admin 的 fail-closed 状态已通过浏览器检查。
 
-### 1.7 `/spatial-showcase`(旧 3D)— ⚠️ P3D 范围
-- 完整 3D(Canvas/CameraControls)存在;本轮允许读取但不全面重构(见 P3A 指令 26 / P3 指令 13)。
-- **recommended**:Preview Lab 走新 Spatial Gallery 方向;spatial-showcase 保留为 P3D 记录。
+开发热更新期间旧浏览器页曾记录过文件替换瞬间的临时模块解析日志；重载后的干净审计页未复现，最终 console 结果以干净页为准。
 
-### 1.8 Cart Drawer — ⚠️ 功能原型
-- `CartDrawer.tsx` 基础商品列表+总价+邮箱表单;缺商品层级/license context/subtotal 清晰度。
-- **recommended replacement**(P3-GROUP2):商品层级、price、license context、remove、subtotal、checkout progression、empty state;不改业务逻辑。
+## 5. 验证命令
 
-### 1.9 Cart Toast — ⚠️ 位置/视觉不符
-- `CartToast.module.css`:固定 `bottom: 1.25rem` 右下 + 深色 `--ink` 大块。
-- **required(人工审核 G)**:Desktop 右上;Mobile 顶部 safe-area;内容含 added product/price 简述/view cart/dismiss/live region;不要巨大 toast。
+| 命令 | 结果 |
+| --- | --- |
+| `npm.cmd run typecheck` | 通过 |
+| `npm.cmd run test` | 通过：48 个测试文件通过、2 个跳过；131 个测试通过、2 个跳过。 |
+| `npm.cmd run lint` | 交付前执行并记录在最终报告。 |
+| `npm.cmd run build` | 交付前执行并记录在最终报告。 |
+| `npm.cmd run test:e2e` | 当前环境的 Playwright Chromium 启动曾被 `spawn EPERM` 阻断；本轮用可用的浏览器审计页完成同等关键交互复核。 |
 
-### 1.10 Review Order — ❌ 不存在
-- Cart 直接 `POST /api/checkout` → Stripe。
-- **required(人工审核 H)**:新增 Review Order 路由——Cart → Review Order → Stripe;展示 email/products/license/subtotal/total/secure checkout 说明;不确认 paid;不改 webhook。
+## 6. 交付判断
 
-### 1.11 Order Status — ⚠️ presentation 重做
-- `OrderStatus.tsx` 基础状态展示;保留 public_reference 安全模型,不暴露 UUID/session/Resend ID。
+- 前端 P3 视觉和展示范围：是。
+- 后端、支付、数据库、邮件、订单业务逻辑改动：否。
+- 真实支付、真实邮件、数据库迁移：否。
+- P3 是否可进入人工视觉复核：是。
 
-### 1.12 Login / Demo Admin — ⚠️ 视觉未统一
-- 业务/Auth 冻结;`DemoAdmin.tsx` 运营密度 OK 但需 theme/typography/controls/spacing/states 统一到 P3 系统;不能营销站化。
-
-### 1.13 404 / states / 中文 / Dark — ⚠️ 需逐页 QA
-- 404 为默认样式;中文已验证 sans(Noto Sans SC);Dark 需逐页 art direction(非反色)。
-
----
-
-## 2. 已知问题清单(来自人工验收,不得遗漏)
-
-| # | 问题 | 证据 | 处理 |
-| --- | --- | --- | --- |
-| A | License FAQ bounce/高度不同步/相邻跳动 | 动态探针:相邻按钮 y 跳 49.7px/26px | P3-GROUP3 稳定 accordion |
-| B | 旧 Preview Lab/3D 视觉行为问题 | 代码阅读+截图 | P3-GROUP4 新 Spatial Gallery |
-| C | Product listing 密度/完成度不足 | vision:六等卡旧网格 | P3-GROUP1 editorial catalog |
-| D | Product detail 缺 story/included/use cases | vision 确认 | P3-GROUP1 统一详情模板 |
-| E | Bundle 布局不完整(右侧空) | 人工审核+截图 | P3-GROUP1 旗舰商业页 |
-| F | Cart 像功能原型 | 代码阅读 | P3-GROUP2 重做 |
-| G | Toast 过简单(位置/内容) | 代码:右下深色块 | P3-GROUP2 右上/顶部 |
-| H | 无 Review Order | Cart 直接 Stripe | P3-GROUP2 新增路由 |
-| I | Order Status presentation | 代码阅读 | P3-GROUP2 重做 |
-| J | Login/Demo Admin 视觉未统一 | 代码阅读 | P3-GROUP5 |
-| K | 中文全站 QA | 已确认 sans 基础 | 各组内 |
-| L | Dark 逐页 art direction | 需逐页 | 各组内 |
-
----
-
-## 3. 执行分组
-
-- **GROUP 1**:Products + Product Detail + Bundle
-- **GROUP 2**:Cart + Review Order + Toast + Order Status
-- **GROUP 3**:License + FAQ + content pages
-- **GROUP 4**:Preview Lab / Spatial Gallery
-- **GROUP 5**:Login + Demo Admin + states/404
-
-每组:implement → browser QA → screenshot → vision critique → fix(≤3 passes)。最终统一人工 Gate。
+最终截图和逐视口明细见 [P3_FINAL_VISUAL_MATRIX.md](./P3_FINAL_VISUAL_MATRIX.md)。
