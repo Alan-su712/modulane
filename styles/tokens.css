@@ -116,4 +116,19 @@
     border-color var(--theme-transition-duration) var(--motion-ease),
     color var(--theme-transition-duration) var(--motion-ease),
     box-shadow var(--theme-transition-duration) var(--motion-ease);
+
+  /* ---- Semantic preview surfaces (replace hard-coded light planes) ---- */
+  --preview-surface-1: #fbfaf6;
+  --preview-surface-2: #f4f3ed;
+  --preview-code: #f2f1eb;
+  --preview-tile-1: #eef1e8;
+  --preview-tile-2: #dedfd8;
+}
+
+[data-theme="dark"] {
+  --preview-surface-1: #2d322f;
+  --preview-surface-2: #292e2b;
+  --preview-code: #262b28;
+  --preview-tile-1: #2d322f;
+  --preview-tile-2: #343a36;
 }

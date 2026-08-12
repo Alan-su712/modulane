@@ -75,7 +75,7 @@ test("产品菜单按 Featured 与真实分类组织桌面与移动入口", asyn
   await page.goto("/zh");
   await page.getByRole("button", { name: "产品" }).click();
   const menu = page.getByRole("menu", { exact: true, name: "产品" });
-  await expect(menu.getByRole("menuitem", { name: "推荐" })).toHaveAttribute("href", "/zh/products/all-access");
+  await expect(menu.getByRole("menuitem", { name: "精选" })).toHaveAttribute("href", "/zh/products/all-access");
   await expect(menu.getByRole("menuitem", { name: "查看全部产品" })).toHaveAttribute("href", "/zh/products");
   for (const [slug, label] of [["metric-dashboard", "指标仪表盘"], ["ai-startup-kit", "AI 创业套件"], ["saas-launch-kit", "SaaS 发布套件"], ["developer-tool-kit", "开发者工具套件"], ["admin-workspace", "后台工作台"], ["fintech-launch", "金融科技发布模板"]]) {
     await expect(menu.getByRole("menuitem", { name: label })).toHaveAttribute("href", `/zh/products/${slug}`);
@@ -84,6 +84,8 @@ test("产品菜单按 Featured 与真实分类组织桌面与移动入口", asyn
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "打开菜单" }).click();
   const mobile = page.getByRole("dialog", { name: "移动导航" });
+  await expect(mobile.getByRole("button", { name: /产品/ })).toBeVisible();
+  await mobile.getByRole("button", { name: /产品/ }).click();
   await expect(mobile.getByRole("link", { name: "计划通", exact: true })).toHaveAttribute("href", "/zh/products/all-access");
   await expect(mobile.getByRole("link", { name: "查看全部产品" })).toHaveAttribute("href", "/zh/products");
   await expect(mobile.getByRole("link", { name: "SaaS 发布套件" })).toBeVisible();
@@ -147,7 +149,7 @@ test("首页桌面首屏完整显示 CTA 与主 Hero", async ({ page }) => {
     await page.goto("/en");
     const hero = page.locator("main > section:first-child");
     await expect(hero.getByRole("link", { name: "Browse all products" })).toBeVisible();
-    await expect(hero.getByRole("link", { name: "Explore Preview Lab" })).toBeVisible();
+    await expect(hero.getByRole("link", { name: "Preview Lab" })).toBeVisible();
     const heroBox = await hero.boundingBox();
     expect((heroBox?.y ?? 0) + (heroBox?.height ?? 0)).toBeLessThanOrEqual(height);
   }
@@ -156,7 +158,7 @@ test("首页桌面首屏完整显示 CTA 与主 Hero", async ({ page }) => {
   await page.goto("/en");
   const mobileHero = page.locator("main > section:first-child");
   await expect(mobileHero.getByRole("link", { name: "Browse all products" })).toBeVisible();
-  await expect(mobileHero.getByRole("link", { name: "Explore Preview Lab" })).toBeVisible();
+  await expect(mobileHero.getByRole("link", { name: "Preview Lab" })).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
@@ -166,7 +168,7 @@ test("Modulane Pass 是英文公开名称且菜单 Featured 指向 Bundle", asyn
   await expect(page.getByRole("link", { name: "Explore Modulane Pass" })).toBeVisible();
   await page.getByRole("button", { name: "Products" }).click();
   await expect(page.getByRole("menu", { exact: true, name: "Products" })).toContainText("Modulane All-Access Bundle");
-  await expect(page.getByRole("menuitem", { name: "Recommended" })).toHaveAttribute("href", "/en/products/all-access");
+  await expect(page.getByRole("menuitem", { name: "Featured" })).toHaveAttribute("href", "/en/products/all-access");
 });
 
 test("Demo Admin 快速筛选、排序与订单切换不对表格坐标做 layout 插值", async ({ page }) => {

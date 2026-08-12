@@ -1,23 +1,83 @@
 import Link from "next/link";
-import { ArrowRight, Check, Layers } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 
 import { getProduct } from "../../lib/catalog/products";
 import type { Locale } from "../../lib/i18n/locales";
 import { localePath } from "../../lib/i18n/routes";
-import { ProductPreviewFragment } from "../live-preview/ProductPreviewFragment";
-import { CatalogTiles } from "../catalog/CatalogTiles";
+import { FeaturedProducts } from "./FeaturedProducts";
+import { HeroSpatialPreview } from "./HeroSpatialPreview";
+import { SpatialProductStack } from "./SpatialProductStack";
 import styles from "./HomePage.module.css";
-
-const featured = ["saas-launch-kit", "metric-dashboard", "ai-startup-kit", "admin-workspace"] as const;
 
 export function HomePage({ locale }: { locale: Locale }) {
   const zh = locale === "zh";
-  const products = featured.flatMap((slug) => { const product = getProduct(slug); return product ? [product] : []; });
+  const bundle = getProduct("all-access-bundle");
+
   return <main>
-    <section className={styles.hero}><div className={styles.heroCopy}><h1>{zh ? <>为现代产品团队打造的<br />可直接投入开发的模板与 UI 套件。</> : <>Production-ready templates and UI kits for modern product teams.</>}</h1><p>{zh ? "用于构建、发布和迭代现代 SaaS 产品的高质量网站模板与界面系统。" : "Purpose-built building blocks for teams designing, shipping, and evolving modern SaaS products."}</p><div><Link className={styles.primary} href={localePath(locale, "/products")}>{zh ? "浏览全部产品" : "Browse all products"}<ArrowRight aria-hidden="true" size={16} /></Link><Link className={styles.secondary} href={localePath(locale, "/preview-lab")}>{zh ? "探索预览实验室" : "Explore Preview Lab"}</Link></div></div><div className={styles.workspace}><div className={styles.workspaceRail}><strong>M</strong><span>{zh ? "概览" : "Overview"}</span><span>{zh ? "报告" : "Reports"}</span><span>{zh ? "队列" : "Queue"}</span></div><div className={styles.workspaceMain}><ProductPreviewFragment locale={locale} slug="metric-dashboard" /><div className={styles.floating}><ProductPreviewFragment compact locale={locale} slug="admin-workspace" /></div></div></div></section>
-    <section className={styles.section}><header><div><p>{zh ? "精选产品" : "Featured products"}</p><h2>{zh ? "从一套完整的基础开始。" : "Start from a complete system."}</h2></div><Link href={localePath(locale, "/products")}>{zh ? "查看全部产品" : "View all products"}<ArrowRight aria-hidden="true" size={15} /></Link></header><CatalogTiles locale={locale} products={products} /></section>
-    <section className={styles.lab}><div><p>{zh ? "预览实验室" : "Preview Lab"}</p><h2>{zh ? "不是静态截图，而是可实际体验的界面片段。" : "Not static screenshots. A working environment for every product."}</h2><Link href={localePath(locale, "/preview-lab")}>{zh ? "进入预览实验室" : "Enter Preview Lab"}<ArrowRight aria-hidden="true" size={16} /></Link></div><ProductPreviewFragment locale={locale} slug="ai-startup-kit" /></section>
-    <section className={styles.bundle}><Layers aria-hidden="true" size={38} /><div><p>{zh ? "完整组合" : "Complete collection"}</p><h2>{zh ? "计划通" : "Modulane Pass"}</h2><span>{zh ? "六个产品、商业授权与后续更新。" : "All six Modulane products with commercial licenses."}</span></div><strong>$249</strong><div className={styles.bundleActions}><span><Check aria-hidden="true" size={14} />{zh ? "全部 6 个产品" : "All 6 products"}</span><Link href={localePath(locale, "/products/all-access")}>{zh ? "查看计划通" : "Explore Modulane Pass"}<ArrowRight aria-hidden="true" size={15} /></Link></div></section>
-    <section className={styles.philosophy}>{[["Production-ready", "可直接投入生产"], ["Component-based", "组件化构建"], ["Commercial License", "商业授权"], ["Lifetime access", "长期访问"]].map(([en, cn], index) => <div key={en}><span>0{index + 1}</span><h3>{zh ? cn : en}</h3><p>{zh ? "为真实产品工作流准备的清晰、可扩展的构建模块。" : "Clear building blocks made for real product workflows."}</p></div>)}</section>
+    {/* 1 · Hero */}
+    <section className={styles.hero}>
+      <div className={styles.heroCopy}>
+        <p className={styles.eyebrow}>{zh ? "为现代产品团队打造的构建系统" : "A building system for modern product teams"}</p>
+        <h1>{zh ? <>可直接投入开发的<br />界面与系统。</> : <>Production-grade interfaces,<br />built as one system.</>}</h1>
+        <p className={styles.heroBody}>{zh ? "从可运行的界面片段到完整产品基础，Modulane 为真实工作流而设计。" : "From working interface fragments to a complete product foundation, built for real workflows."}</p>
+        <div className={styles.heroActions}>
+          <Link className={styles.primary} href={localePath(locale, "/products")}>{zh ? "浏览全部产品" : "Browse all products"}<ArrowRight aria-hidden="true" size={16} /></Link>
+          <Link className={styles.secondary} href={localePath(locale, "/preview-lab")}>{zh ? "预览实验室" : "Preview Lab"}</Link>
+        </div>
+        <div className={styles.proof}>
+          <span><strong>6</strong>{zh ? "个精选产品" : "curated products"}</span>
+          <span><strong>1</strong>{zh ? "份商业授权" : "commercial license"}</span>
+          <span><strong>EN</strong>{zh ? "中英双语" : "/ 中文 bilingual"}</span>
+        </div>
+      </div>
+      <div className={styles.heroVisual}><HeroSpatialPreview locale={locale} /></div>
+    </section>
+
+    {/* 2 · Capability Strip */}
+    <section className={styles.strip} aria-label={zh ? "产品事实" : "Product facts"}>
+      {[["6", zh ? "精选产品" : "curated products"], ["1", zh ? "商业授权" : "commercial license"], ["EN", zh ? "中英双语" : "/ 中文 bilingual"], ["✓", zh ? "为真实工作流打造" : "built for real workflows"]].map(([num, label]) => <div className={styles.fact} key={label}><strong>{num}</strong><span>{label}</span></div>)}
+    </section>
+
+    {/* 3 · Featured Products */}
+    <FeaturedProducts locale={locale} />
+
+    {/* 4 · Built as systems */}
+    <section className={styles.systems}>
+      <div className={styles.systemsStatement}>
+        <p className={styles.sectionEyebrow}>{zh ? "系统而非模板" : "Systems, not templates"}</p>
+        <h2>{zh ? "不是下载即用的模板商店，而是一套可组合的产品系统。" : "Not a template shop. A composable product system."}</h2>
+      </div>
+      <div className={styles.systemsList}>
+        {[["01", "Structured", zh ? "每个界面基于真实数据与状态组织。" : "Every interface is organized around real data and states."], ["02", "Adaptable", zh ? "组件按产品团队的实际需求演进。" : "Components evolve the way product teams actually work."], ["03", "Commercial", zh ? "一份授权覆盖一个项目的所有产品。" : "One license covers every product in a single project."]].map(([num, en, zhText]) => <div className={styles.systemRow} key={num}><span>{num}</span><h3>{zh ? zhText.split("。")[0] : en}</h3><p>{zhText}</p></div>)}
+      </div>
+    </section>
+
+    {/* 5 · Interactive Product Moment */}
+    <SpatialProductStack locale={locale} />
+
+    {/* 6 · All-Access Bundle */}
+    <section className={styles.bundle}>
+      <div className={styles.bundleCopy}>
+        <p className={styles.sectionEyebrow}>{zh ? "完整系统" : "The complete system"}</p>
+        <h2>{zh ? "计划通" : "Modulane All-Access Bundle"}</h2>
+        <p className={styles.bundleBody}>{zh ? "全部六个产品、一份商业授权、后续更新与优先支持。" : "All six products, one commercial license, future updates and priority support."}</p>
+        <div className={styles.bundleFacts}>
+          {bundle?.included[locale].map((item) => <span key={item}><Check aria-hidden="true" size={13} />{item}</span>)}
+        </div>
+      </div>
+      <div className={styles.bundlePrice}>
+        <strong>${bundle?.price ?? 249}</strong>
+        <Link href={localePath(locale, "/products/all-access")}>{zh ? "查看计划通" : "Explore the bundle"}<ArrowRight aria-hidden="true" size={15} /></Link>
+      </div>
+    </section>
+
+    {/* 7 · Final Editorial CTA */}
+    <section className={styles.finalCta}>
+      <h2>{zh ? <>从一件产品开始。<br />或直接带走整个系统。</> : <>Start with one product.<br />Or take the whole system.</>}</h2>
+      <div className={styles.finalActions}>
+        <Link href={localePath(locale, "/products")}>{zh ? "浏览全部产品" : "Explore products"}<ArrowRight aria-hidden="true" size={15} /></Link>
+        <Link href={localePath(locale, "/products/all-access")}>{zh ? "查看计划通" : "View All-Access Bundle"}<ArrowRight aria-hidden="true" size={15} /></Link>
+      </div>
+    </section>
   </main>;
 }
