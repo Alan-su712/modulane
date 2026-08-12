@@ -5,6 +5,7 @@ import { Search, SlidersHorizontal, X } from "lucide-react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { CustomSelect, type CustomSelectOption } from "../../components/ui/CustomSelect";
+import { AdminSignOutButton } from "../admin/AdminSignOutButton";
 import type { Locale } from "../../lib/i18n/locales";
 import { getOrderStatusLabel, formatOrderAmount, formatOrderDate } from "../../lib/orders/presentation";
 import { orderStatuses, type OrderStatus } from "../../lib/orders/domain";
@@ -88,7 +89,7 @@ export function DemoAdmin({ locale, orders, state }: { locale: Locale; orders: A
   return <main className={styles.shell}>
     <aside className={styles.rail}><strong>Modulane</strong><span>{locale === "en" ? "Read-only sandbox" : "Sandbox 只读"}</span><nav aria-label="后台导航"><b>{locale === "en" ? "Orders" : "订单"}</b><span>{locale === "en" ? "Products" : "产品"}</span><span>{locale === "en" ? "Delivery" : "交付"}</span></nav><p>{locale === "en" ? "Real Sandbox data; customer actions are unavailable." : "真实 Sandbox 数据；客户订单操作不可用。"}</p></aside>
     <section className={styles.workspace}>
-      <header className={styles.topbar}><div><p>{locale === "en" ? "Orders" : "订单"}</p><h1>{locale === "en" ? "Read-only sandbox" : "Sandbox 只读"}</h1></div><span>{locale === "en" ? "Sandbox dataset" : "Sandbox 数据"}</span></header>
+      <header className={styles.topbar}><div><p>{locale === "en" ? "Orders" : "订单"}</p><h1>{locale === "en" ? "Read-only sandbox" : "Sandbox 只读"}</h1></div><div className={styles.topbarActions}><span>{locale === "en" ? "Sandbox dataset" : "Sandbox 数据"}</span><AdminSignOutButton locale={locale} /></div></header>
       <div className={styles.filters}><label><Search aria-hidden="true" size={16} /><span className="srOnly">{locale === "en" ? "Search" : "搜索"}</span><input onChange={(event) => transitionList(() => setQuery(event.target.value))} placeholder={locale === "en" ? "Search orders" : "搜索订单"} value={query} /></label><div className={styles.selectWithIcon}><SlidersHorizontal aria-hidden="true" size={16} /><CustomSelect label={locale === "en" ? "Status" : "状态"} onChange={(value) => transitionList(() => setStatus(value))} options={statusOptions} value={status} /></div><CustomSelect label={locale === "en" ? "Sort orders" : "排序订单"} onChange={(value) => transitionList(() => setSort(value))} options={sortOptions} value={sort} /></div>
       <p className={styles.orderCount}>{locale === "en" ? `${visibleOrders.length} orders` : `${visibleOrders.length} 条订单`}</p>
       <div className={styles.content}>

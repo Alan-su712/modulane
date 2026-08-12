@@ -1,4 +1,4 @@
-# Modulane Phase 2D 交接
+# Modulane Phase 2E 交接
 
 ## 当前稳定状态
 
@@ -18,8 +18,20 @@
 - 英文与中文均展示订单号、状态、商品、数量、金额、总计和创建时间；七种状态统一映射为自然语言：`pending`、`checkout_created`、`paid`、`delivery_pending`、`delivered`、`failed`、`cancelled`。
 - 客户 DTO 只返回公开订单信息与商品快照，不返回客户邮箱、内部 UUID、Stripe Session ID、Resend message ID 或任何 Secret；没有公开读取全部订单的接口。
 - `/[locale]/demo-admin` 已改为服务端读取真实 Sandbox `orders` / `order_items`，前端只接收脱敏后的只读 DTO；保留原有筛选、排序、Inspector、动效和移动端布局，并提供加载、空数据、错误与不可用状态。
-- Demo Admin 当前仍是作品集公开演示页，本轮没有加入完整登录系统。生产环境必须在路由层增加明确的管理员身份认证与访问控制，并在未满足条件时 fail closed；不得把当前开发环境的只读读取策略直接用于生产。
+- Demo Admin 在 Phase 2E 已接入 Supabase Auth SSR 管理员保护；只有服务端验证通过且用户 UUID 等于 `ADMIN_USER_ID` 时，才会读取真实 Sandbox 订单。
 - 成功页只提供指向订单状态页的查看链接，不修改订单状态；订单状态仍由已验签的 Stripe Webhook 推进。
+
+## Phase 2E Production-safe Admin Authentication
+
+- Auth 使用 `@supabase/ssr@0.12.4` 与 `@supabase/supabase-js`，通过 `createBrowserClient`、服务端 `createServerClient` 和 Next.js 16 `proxy.ts` 维护 cookie-based session。
+- 服务端和 Proxy 使用 `supabase.auth.getClaims()` 验证 cookie 中的 JWT；不使用未经验证的 `getSession()` 用户对象做授权，不使用旧式 Auth Helpers、自签 token、明文 Admin cookie 或 `localStorage admin=true`。
+- 浏览器公开环境变量为 `NEXT_PUBLIC_SUPABASE_URL` 与 `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`；`SUPABASE_SECRET_KEY` 继续只供现有服务端订单仓储使用，绝不进入 Auth 浏览器客户端。
+- 管理员授权只接受服务端 `ADMIN_USER_ID` 对应的 Supabase Auth 用户 UUID；认证用户不自动等于管理员。缺少或非法 `ADMIN_USER_ID`、缺少 publishable key、无效/过期/篡改 session 均 fail closed。
+- 登录路由为 `/[locale]/admin/login`，支持 `/en/admin/login` 与 `/zh/admin/login`；成功后进入对应语言的 `/[locale]/demo-admin`。旧 `/admin/login` 兼容重定向到英文登录页。
+- Demo Admin 页面先完成服务端 Admin 授权，再调用 `OrderRepository`；`GET /api/admin/orders` 同样服务端保护：未认证返回 `401`，非管理员返回 `403`，配置缺失或读取失败返回 `503`。接口只返回脱敏 Admin DTO。
+- Demo Admin 保留原有筛选、排序、row motion、Inspector 和移动端行为，仅增加当前顶栏的退出操作；客户 `/[locale]/orders/[reference]` 继续公开可访问，不受 Admin Auth 影响。
+- 本轮未完成真实 Auth user 配置和真实登录 smoke：当前本地环境尚未提供 `NEXT_PUBLIC_SUPABASE_URL`、`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` 与 `ADMIN_USER_ID`。没有伪造用户 UUID，也没有修改真实 Auth 用户。
+- 最少人工配置步骤：获取 Supabase publishable key；写入 `.env.local` 的两个 `NEXT_PUBLIC_` 变量；在 Supabase Auth 创建或确认一个管理员用户；获取该用户 UUID；写入服务端 `ADMIN_USER_ID`；重启开发服务器；执行一次真实登录、退出和非管理员拒绝 smoke。
 
 ## Phase 2B-2 Stripe Webhook Payment Confirmation
 
@@ -51,10 +63,10 @@
 
 ## 当前状态
 
-- 分支：以 `git branch --show-current` 为准；Phase 2D 工作分支为 `phase-2d-real-orders`。
-- Phase 2D 里程碑：真实订单状态页、真实 Sandbox Demo Admin、服务端查询边界、客户数据脱敏和中英文状态映射。
+- 分支：以 `git branch --show-current` 为准；Phase 2E 工作分支为 `phase-2e-admin-auth`。
+- Phase 2E 里程碑：Supabase SSR session、Admin UUID 授权、登录/退出、Demo Admin 页面和订单接口的服务端保护。
 - 最新提交：以本文件所在提交及 `git log -1 --oneline` 为准。
-- 边界：不包含下载链接、数字商品 fulfillment、附件、营销邮件、Newsletter、部署、完整 Admin auth 或 Stripe Live mode。
+- 边界：不包含下载链接、数字商品 fulfillment、附件、营销邮件、Newsletter、部署、普通客户账号系统或 Stripe Live mode。
 
 ## P1 最终验收修复
 
@@ -87,7 +99,7 @@
 - 商店路由：`/[locale]/products`、分类目录、`/[locale]/products/[slug]`、All Access Bundle。
 - 体验路由：`/[locale]/preview-lab`、`/[locale]/spatial-showcase`、`/[locale]/license`、`/[locale]/demo-admin`。
 - 订单状态路由：`/[locale]/orders/[reference]`；公开参数为 `public_reference`。
-- 管理占位路由：`/admin/login`、`/admin/orders`；作品集 Demo Admin 仍未完成生产级管理员认证。
+- Admin 路由：`/[locale]/admin/login`、`/[locale]/demo-admin`、`/api/admin/orders`；旧 `/admin/login` 与 `/admin/orders` 保留重定向兼容。
 
 ## 商品与购物车
 
@@ -137,7 +149,7 @@
 ## Phase 2 边界与已知限制
 
 - 当前价格、授权和下载仍有作品集演示限制；Stripe Sandbox、Supabase Orders、Webhook 付款确认和 Resend 交易型确认邮件已接入。
-- Demo Admin 在开发环境读取真实 Sandbox 订单，但明确为只读作品集数据，不提供真实客户或管理操作；生产部署前必须增加管理员认证、授权和 fail-closed 访问边界。
+- Demo Admin 是只读作品集数据，不提供真实客户或管理操作；当前页面与订单接口均要求服务端 Admin Auth，生产环境缺少 `ADMIN_USER_ID` 时 fail closed。
 - Resend provider 的幂等记录只保留 24 小时；应用数据库发送成功字段负责长期防重。发送成功而数据库持续不可用时，服务以相同幂等键重试并交由 Stripe 重试，无法在不增加 outbox/队列的前提下保证跨 provider 窗口的未知状态自动判定。
 - 生产环境必须配置 verified sender；本轮不要求购买域名、不启用 Stripe Live、不部署。
 - 生产构建需要联网下载 `next/font` 配置的 Google 字体；离线环境会在字体获取阶段失败。

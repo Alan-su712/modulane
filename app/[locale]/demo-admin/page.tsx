@@ -5,7 +5,7 @@ import { DemoAdmin } from "../../../features/demo-admin/DemoAdmin";
 import type { DemoAdminState } from "../../../features/demo-admin/DemoAdmin";
 import { SiteShell } from "../../../components/SiteShell";
 import { getLocale } from "../../../lib/i18n/locales";
-import { canReadDemoAdminOrders } from "../../../lib/orders/admin-access";
+import { requireAdmin } from "../../../lib/admin/server-access";
 import { toAdminOrderDto, type AdminOrderDto } from "../../../lib/orders/dto";
 import { createOrderRepository } from "../../../lib/orders/server-repository";
 import { pageMetadata } from "../../../lib/seo/page-metadata";
@@ -20,7 +20,7 @@ export default async function DemoAdminPage({ params }: { params: Promise<{ loca
   const locale = getLocale(localeParam);
   if (!locale) notFound();
 
-  if (!canReadDemoAdminOrders()) return <SiteShell locale={locale} pathname="/demo-admin"><DemoAdmin locale={locale} orders={[]} state="unavailable" /></SiteShell>;
+  await requireAdmin(locale);
 
   let orders: AdminOrderDto[] = [];
   let state: DemoAdminState = "error";

@@ -1,0 +1,5 @@
+.wrap { display: grid; justify-items: end; gap: 0.35rem; }
+.wrap button { border: 1px solid var(--line-strong); background: transparent; padding: 0.55rem 0.7rem; color: var(--ink); font: 0.72rem var(--font-sans); cursor: pointer; }
+.wrap button:hover { border-color: var(--signal); color: var(--signal); }
+.wrap button:disabled { cursor: wait; opacity: 0.6; }
+.wrap span { color: var(--error); font-size: 0.68rem; }
