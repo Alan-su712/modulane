@@ -1,4 +1,16 @@
-# Modulane Phase 1D 交接
+# Modulane Phase 2C 交接
+
+## 当前稳定状态
+
+- Phase 2C 已接入 Resend Node SDK `resend`，服务端客户端位于 `lib/email/resend.ts`，只读取 `RESEND_API_KEY` 与 `RESEND_FROM_EMAIL`。
+- 确认邮件只由已验签、已核对并确认付款的 Stripe Webhook 触发；成功页不发送，未付款、失败或取消订单不发送。
+- 邮件使用 `orders` 与 `order_items` 快照，提供中英文 HTML 和纯文本版本；不包含 Stripe Session ID、Supabase UUID、内部商品键、支付详情或 Secret。
+- Resend 使用稳定键 `order-confirmation/{order_id}`，仅作为 24 小时短期防重；`orders.confirmation_email_sent_at` 是长期防重真值，`confirmation_email_id` 保存 Resend message id。
+- 发送成功后立即以最多 3 次的有限重试持久化 message id 与 sent_at；持久化持续失败时保持订单 `paid` 并让 Webhook 返回错误，由 Stripe 重试，不在本地无限循环。
+- 本轮迁移为 `20260812080029_add_confirmation_email_delivery.sql`，`lib/supabase/database.ts` 已从远程 `public` schema 重新生成；未 reset 数据库。
+- 开发环境允许 `Modulane <onboarding@resend.dev>`；生产环境禁止 fallback，必须配置 verified-domain sender。
+- 本轮未执行真实 Resend smoke；没有 verified custom domain，也没有向任意随机或其他客户邮箱发送邮件。
+- 下一阶段入口：配置生产 verified sender 后，按需使用 Resend 账号邮箱执行一次受控 smoke；数字产品 fulfillment 仍不在本轮范围内。
 
 ## Phase 2B-2 Stripe Webhook Payment Confirmation
 
@@ -30,11 +42,10 @@
 
 ## 当前状态
 
-- 分支：`phase-1d-final-experience`
-- 基线：`phase-1c-motion-3d-typography` 的 `d50e94d`
-- Phase 1D 里程碑：设计规划、品牌字体与颜色、品牌化控件、统一动效、空间展廊、移动端与可访问性回归。
+- 分支：以 `git branch --show-current` 为准；Phase 2C 工作分支为 `phase-2c-resend-order-email`。
+- Phase 2C 里程碑：Resend 交易型订单确认邮件、数据库长期防重、Webhook 重试安全和中英文内容。
 - 最新提交：以本文件所在提交及 `git log -1 --oneline` 为准。
-- 边界：未接入支付、数据库、邮件服务；未 Push、未部署、未进入 Phase 2。
+- 边界：不包含下载链接、数字商品 fulfillment、附件、营销邮件、Newsletter、部署、Admin auth 或 Stripe Live mode。
 
 ## P1 最终验收修复
 
@@ -115,7 +126,8 @@
 
 ## Phase 2 边界与已知限制
 
-- 当前价格、授权、订单与下载均为前端演示数据。
+- 当前价格、授权和下载仍有作品集演示限制；Stripe Sandbox、Supabase Orders、Webhook 付款确认和 Resend 交易型确认邮件已接入。
 - Demo Admin 明确为只读作品集数据，不连接真实客户或管理操作。
-- 不应在本分支继续接入 Stripe、Supabase、Resend 或任何真实结算、鉴权、邮件能力。
+- Resend provider 的幂等记录只保留 24 小时；应用数据库发送成功字段负责长期防重。发送成功而数据库持续不可用时，服务以相同幂等键重试并交由 Stripe 重试，无法在不增加 outbox/队列的前提下保证跨 provider 窗口的未知状态自动判定。
+- 生产环境必须配置 verified sender；本轮不要求购买域名、不启用 Stripe Live、不部署。
 - 生产构建需要联网下载 `next/font` 配置的 Google 字体；离线环境会在字体获取阶段失败。

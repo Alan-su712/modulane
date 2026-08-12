@@ -1,6 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
 
 import { buildOrderDraft } from "./domain";
+import { OrderRepository } from "./repository";
 import { mapDraftToCreateOrderArgs } from "./repository-mapping";
 
 describe("订单仓储映射", () => {
@@ -28,5 +31,81 @@ describe("订单仓储映射", () => {
       p_subtotal_amount: 24900,
       p_total_amount: 24900,
     });
+  });
+});
+
+describe("订单确认邮件持久化", () => {
+  const order = {
+    confirmation_email_id: null,
+    confirmation_email_sent_at: null,
+    created_at: "2026-08-12T00:00:00.000Z",
+    currency: "USD",
+    customer_email: "buyer@example.test",
+    id: "order_123",
+    locale: "en",
+    public_reference: "ord_test_005",
+    status: "paid" as const,
+    stripe_checkout_session_id: "cs_test_123",
+    subtotal_amount: 24900,
+    total_amount: 24900,
+    updated_at: "2026-08-12T00:00:00.000Z",
+  };
+  const item = {
+    created_at: "2026-08-12T00:00:00.000Z",
+    display_name: "Modulane Pass",
+    id: "item_123",
+    line_total_amount: 24900,
+    order_id: "order_123",
+    product_key: "all-access-bundle",
+    quantity: 1,
+    unit_amount: 24900,
+  };
+
+  function createClient() {
+    const orderQuery = {
+      eq: vi.fn().mockReturnThis(),
+      maybeSingle: vi.fn(async () => ({ data: order, error: null })),
+    };
+    const itemQuery = {
+      eq: vi.fn().mockReturnThis(),
+      order: vi.fn(async () => ({ data: [item], error: null })),
+    };
+    const updateQuery = {
+      eq: vi.fn().mockReturnThis(),
+      is: vi.fn().mockReturnThis(),
+      select: vi.fn().mockReturnThis(),
+      maybeSingle: vi.fn(async () => ({ data: { ...order, confirmation_email_id: "msg_123", confirmation_email_sent_at: "2026-08-12T01:00:00.000Z" }, error: null })),
+    };
+    const orderSelect = vi.fn(() => orderQuery);
+    const itemSelect = vi.fn(() => itemQuery);
+    const update = vi.fn(() => updateQuery);
+    return {
+      client: {
+        from: vi.fn((table: string) => table === "orders" ? { select: orderSelect, update } : { select: itemSelect }),
+        },
+      itemQuery,
+      update,
+      updateQuery,
+    };
+  }
+
+  it("读取订单和按时间排序的商品快照", async () => {
+    const { client, itemQuery } = createClient();
+    const repository = new OrderRepository(client as never);
+
+    await expect(repository.findConfirmationOrder("order_123")).resolves.toEqual({ ...order, items: [item] });
+    expect(itemQuery.order).toHaveBeenCalledWith("created_at", { ascending: true });
+  });
+
+  it("只在发送标记为空时保存 Resend message id 和时间", async () => {
+    const { client, updateQuery, update } = createClient();
+    const repository = new OrderRepository(client as never);
+
+    await expect(repository.markConfirmationEmailSent("order_123", "msg_123", "2026-08-12T01:00:00.000Z")).resolves.toBe("saved");
+    expect(update).toHaveBeenCalledWith({
+      confirmation_email_id: "msg_123",
+      confirmation_email_sent_at: "2026-08-12T01:00:00.000Z",
+    });
+    expect(updateQuery.is).toHaveBeenCalledWith("confirmation_email_sent_at", null);
   });
 });

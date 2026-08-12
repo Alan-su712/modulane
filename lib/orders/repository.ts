@@ -35,6 +35,32 @@ export class OrderRepository {
     return data;
   }
 
+  async findConfirmationOrder(orderId: string) {
+    const order = await this.findById(orderId);
+    if (!order) return null;
+
+    const { data: items, error } = await this.client.from("order_items").select().eq("order_id", orderId).order("created_at", { ascending: true });
+    if (error) throw new Error(`查询订单商品快照失败：${error.message}`);
+
+    return { ...order, items: items ?? [] };
+  }
+
+  async markConfirmationEmailSent(orderId: string, messageId: string, sentAt: string): Promise<"saved" | "already_saved"> {
+    const { data, error } = await this.client
+      .from("orders")
+      .update({ confirmation_email_id: messageId, confirmation_email_sent_at: sentAt })
+      .eq("id", orderId)
+      .is("confirmation_email_sent_at", null)
+      .select()
+      .maybeSingle();
+    if (error) throw new Error(`保存确认邮件发送结果失败：${error.message}`);
+    if (data) return "saved";
+
+    const latest = await this.findById(orderId);
+    if (latest?.confirmation_email_sent_at) return "already_saved";
+    throw new Error("保存确认邮件发送结果失败：订单不存在或发送结果已被其他请求改变。");
+  }
+
   async attachCheckoutSession(orderId: string, sessionId: string) {
     const { data, error } = await this.client
       .from("orders")

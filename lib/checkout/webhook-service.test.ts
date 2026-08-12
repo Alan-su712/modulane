@@ -51,7 +51,7 @@ describe("已验证 Stripe 付款事件", () => {
   it("只把已付款的完成事件从 checkout_created 推进为 paid", async () => {
     const repository = createRepository();
 
-    await expect(processVerifiedStripeEvent(createEvent(), repository)).resolves.toEqual({ outcome: "updated" });
+    await expect(processVerifiedStripeEvent(createEvent(), repository)).resolves.toEqual({ outcome: "updated", confirmationOrderId: "order_123" });
     expect(repository.transitionFromCheckout).toHaveBeenCalledWith("order_123", "paid");
   });
 
@@ -78,16 +78,16 @@ describe("已验证 Stripe 付款事件", () => {
     const duplicateRepository = createRepository();
     duplicateRepository.transitionFromCheckout.mockResolvedValueOnce("unchanged");
 
-    await expect(processVerifiedStripeEvent(createEvent(), duplicateRepository)).resolves.toEqual({ outcome: "already_processed" });
-    await expect(processVerifiedStripeEvent(createEvent(), createRepository({ ...baseOrder, status: "paid" }))).resolves.toEqual({ outcome: "already_processed" });
-    await expect(processVerifiedStripeEvent(createEvent(), createRepository({ ...baseOrder, status: "delivered" }))).resolves.toEqual({ outcome: "already_processed" });
+    await expect(processVerifiedStripeEvent(createEvent(), duplicateRepository)).resolves.toEqual({ outcome: "already_processed", confirmationOrderId: "order_123" });
+    await expect(processVerifiedStripeEvent(createEvent(), createRepository({ ...baseOrder, status: "paid" }))).resolves.toEqual({ outcome: "already_processed", confirmationOrderId: "order_123" });
+    await expect(processVerifiedStripeEvent(createEvent(), createRepository({ ...baseOrder, status: "delivered" }))).resolves.toEqual({ outcome: "already_processed", confirmationOrderId: "order_123" });
   });
 
   it("安全处理异步支付成功与失败事件", async () => {
     const succeededRepository = createRepository();
     const failedRepository = createRepository();
 
-    await expect(processVerifiedStripeEvent(createEvent("checkout.session.async_payment_succeeded"), succeededRepository)).resolves.toEqual({ outcome: "updated" });
+    await expect(processVerifiedStripeEvent(createEvent("checkout.session.async_payment_succeeded"), succeededRepository)).resolves.toEqual({ confirmationOrderId: "order_123", outcome: "updated" });
     await expect(processVerifiedStripeEvent(createEvent("checkout.session.async_payment_failed", { payment_status: "unpaid" }), failedRepository)).resolves.toEqual({ outcome: "updated" });
     expect(succeededRepository.transitionFromCheckout).toHaveBeenCalledWith("order_123", "paid");
     expect(failedRepository.transitionFromCheckout).toHaveBeenCalledWith("order_123", "failed");

@@ -18,6 +18,7 @@ export type StripeWebhookRepository = {
 };
 
 export type StripeWebhookOutcome = "already_processed" | "ignored" | "not_paid" | "rejected" | "updated";
+export type StripeWebhookResult = { confirmationOrderId?: string; outcome: StripeWebhookOutcome };
 
 const successfulPaymentEvents = new Set([
   "checkout.session.completed",
@@ -41,7 +42,7 @@ function hasMatchingOrderIdentity(session: Stripe.Checkout.Session, order: Strip
     && (!sessionEmail || sessionEmail.trim().toLowerCase() === order.customerEmail.trim().toLowerCase());
 }
 
-export async function processVerifiedStripeEvent(event: Stripe.Event, repository: StripeWebhookRepository): Promise<{ outcome: StripeWebhookOutcome }> {
+export async function processVerifiedStripeEvent(event: Stripe.Event, repository: StripeWebhookRepository): Promise<StripeWebhookResult> {
   const isSuccessfulPayment = successfulPaymentEvents.has(event.type);
   const isFailedAsyncPayment = event.type === "checkout.session.async_payment_failed";
 
@@ -53,7 +54,7 @@ export async function processVerifiedStripeEvent(event: Stripe.Event, repository
 
   const order = await repository.findById(orderId);
   if (!order || !hasMatchingOrderIdentity(session, order)) return { outcome: "rejected" };
-  if (isFinalPaidStatus(order.status)) return { outcome: "already_processed" };
+  if (isFinalPaidStatus(order.status)) return { confirmationOrderId: order.id, outcome: "already_processed" };
   if (order.status !== "checkout_created") return { outcome: "rejected" };
 
   if (isFailedAsyncPayment) {
@@ -64,5 +65,5 @@ export async function processVerifiedStripeEvent(event: Stripe.Event, repository
   if (session.payment_status !== "paid") return { outcome: "not_paid" };
 
   const result = await repository.transitionFromCheckout(order.id, "paid");
-  return { outcome: result === "updated" ? "updated" : "already_processed" };
+  return { confirmationOrderId: order.id, outcome: result === "updated" ? "updated" : "already_processed" };
 }
