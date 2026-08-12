@@ -236,7 +236,8 @@ test("移动导航、购物车焦点回归与后台详情可用", async ({ page 
   await page.goto("/en/products");
   await page.getByRole("button", { name: "Open menu" }).click();
   await expect(page.getByRole("dialog", { name: "Mobile navigation" }).getByRole("link", { name: "Preview Lab" })).toBeVisible();
-  await page.getByRole("button", { name: "Close menu" }).click();
+  await page.getByRole("button", { name: "Close navigation" }).click();
+  await expect(page.getByRole("dialog", { name: "Mobile navigation" })).toHaveCount(0);
   const product = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Metric Dashboard" }) });
   await product.getByRole("button", { name: "Add to cart" }).click();
   const cart = page.getByRole("button", { name: "Open cart" });
