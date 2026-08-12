@@ -1,4 +1,5 @@
 :root {
+  /* ---- Light theme (default) ---- */
   --canvas: #f4f2ec;
   --surface-1: #faf9f5;
   --surface-2: #ebeae3;
@@ -7,14 +8,53 @@
   --ink-muted: #626b64;
   --structure: #d4d4ca;
   --structure-strong: #aeb2a8;
-  --signal: #2e744e;
-  --signal-hover: #235d3e;
-  --signal-soft: #dbe8dd;
+  --signal: #627b6b;
+  --signal-hover: #516858;
+  --signal-soft: #dde6df;
   --data-cyan: #3f7f84;
   --warning: #9a681f;
   --danger: #a14943;
   --shadow-elevated: 0 1.25rem 3.5rem rgb(27 33 30 / 10%);
 
+  /* ---- Dark theme ---- */
+  /* Dark 以 graphite / charcoal 为主；cold mint 只作 accent、edge、低透明 tint */
+  --theme-dark-canvas: #1d211f;
+  --theme-dark-surface-1: #252a27;
+  --theme-dark-surface-2: #2d322f;
+  --theme-dark-surface-elevated: #363b37;
+  --theme-dark-ink: #f1f2ed;
+  --theme-dark-ink-muted: #aab2aa;
+  --theme-dark-structure: #414842;
+  --theme-dark-structure-strong: #59625b;
+  --theme-dark-signal: #a2c2b0;
+  --theme-dark-signal-hover: #bad6c5;
+  --theme-dark-signal-soft: rgb(162 194 176 / 12%);
+  --theme-dark-data-cyan: #6bb3b8;
+  --theme-dark-warning: #c49b62;
+  --theme-dark-danger: #d4706a;
+  --theme-dark-shadow-elevated: 0 1.25rem 3.5rem rgb(0 0 0 / 32%);
+}
+
+[data-theme="dark"] {
+  --canvas: var(--theme-dark-canvas);
+  --surface-1: var(--theme-dark-surface-1);
+  --surface-2: var(--theme-dark-surface-2);
+  --surface-elevated: var(--theme-dark-surface-elevated);
+  --ink: var(--theme-dark-ink);
+  --ink-muted: var(--theme-dark-ink-muted);
+  --structure: var(--theme-dark-structure);
+  --structure-strong: var(--theme-dark-structure-strong);
+  --signal: var(--theme-dark-signal);
+  --signal-hover: var(--theme-dark-signal-hover);
+  --signal-soft: var(--theme-dark-signal-soft);
+  --data-cyan: var(--theme-dark-data-cyan);
+  --warning: var(--theme-dark-warning);
+  --danger: var(--theme-dark-danger);
+  --shadow-elevated: var(--theme-dark-shadow-elevated);
+}
+
+/* ---- Compatibility aliases (existing pages keep resolving) ---- */
+:root {
   --surface: var(--surface-2);
   --muted: var(--ink-muted);
   --line: var(--structure);
@@ -22,6 +62,17 @@
   --success: var(--signal);
   --error: var(--danger);
 
+  /* ---- Radius ---- */
+  --radius-small: 0.5rem;
+  --radius-control: 0.75rem;
+  --radius-card: 1.125rem;
+  --radius-feature: 1.75rem;
+
+  /* ---- Layout ---- */
+  --container-width: min(100% - 3rem, 80rem);
+  --header-height: 4.125rem;
+
+  /* ---- Spacing ---- */
   --space-1: 0.4rem;
   --space-2: 0.7rem;
   --space-3: 1rem;
@@ -40,14 +91,24 @@
   --demo-inset-md: 1.125rem;
   --demo-inset-lg: 1.375rem;
 
+  /* ---- Typography ---- */
   --font-display: var(--font-en-display), "Segoe UI", sans-serif;
   --font-body: var(--font-en-body), "Segoe UI", sans-serif;
   --font-sans: var(--font-body);
   --font-mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
 
+  /* ---- Motion ---- */
   --motion-fast: 120ms;
   --motion-base: 180ms;
   --motion-slow: 280ms;
   --motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease: var(--motion-base) var(--motion-ease);
+
+  /* ---- Theme transition (only color-like properties) ---- */
+  --theme-transition-duration: 200ms;
+  --theme-transition:
+    background-color var(--theme-transition-duration) var(--motion-ease),
+    border-color var(--theme-transition-duration) var(--motion-ease),
+    color var(--theme-transition-duration) var(--motion-ease),
+    box-shadow var(--theme-transition-duration) var(--motion-ease);
 }
