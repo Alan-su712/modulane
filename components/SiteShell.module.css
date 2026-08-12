@@ -1,6 +1,6 @@
 .header { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid var(--structure); background: color-mix(in srgb, var(--surface-elevated) 94%, transparent); backdrop-filter: blur(10px); }
 .navbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; width: min(100% - 3rem, 92rem); min-height: 4.35rem; margin: 0 auto; }
-.brand { color: var(--ink); font-family: var(--font-display); font-size: 1.08rem; font-weight: 700; letter-spacing: -0.055em; text-decoration: none; }
+.brand { color: var(--ink); font-family: var(--font-en-display), "Segoe UI", sans-serif; font-size: 1.08rem; font-weight: 700; letter-spacing: -0.055em; line-height: normal; text-decoration: none; }
 .desktopNav { display: flex; align-items: center; gap: 1.45rem; }
 .desktopNav a, .productMenu > button, .tools > a, .tools > button { border: 0; background: transparent; color: var(--ink); font-family: var(--font-body); font-size: 0.75rem; text-decoration: none; cursor: pointer; transition: color var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease); }
 .desktopNav > a:hover, .productMenu > button:hover, .tools > a:hover, .tools > button:hover { color: var(--signal); transform: translateY(-1px); }
