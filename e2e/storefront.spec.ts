@@ -20,6 +20,22 @@ test("Products 下拉菜单支持打开和 Escape 关闭", async ({ page }) => {
   await expect(trigger).toBeFocused();
 });
 
+test("Mega Menu 关闭后重开时产品摘要恢复默认", async ({ page }) => {
+  await page.goto("/en");
+  const trigger = page.getByRole("button", { name: "Products" });
+  const response = () => page.locator("[class*=indexResponse]");
+  const defaultText = "Every product. One commercial license. Built to work together as a real toolkit.";
+
+  // hover 一个产品后经 toggle 关闭,重开应恢复默认摘要
+  await trigger.click();
+  await expect(response()).toHaveText(defaultText);
+  await page.getByRole("menuitem", { name: /Metric Dashboard/ }).hover();
+  await expect(response()).not.toHaveText(defaultText);
+  await trigger.click();
+  await trigger.click();
+  await expect(response()).toHaveText(defaultText);
+});
+
 test("Products Mega Menu 在开合和分类切换时保持外层几何稳定", async ({ page }) => {
   await page.goto("/en");
   await page.waitForTimeout(500);
