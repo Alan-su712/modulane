@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronDown, ChevronRight, Menu, ShoppingBag, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { CartDrawer } from "../features/cart/CartDrawer";
 import { CartToast } from "../features/cart/CartToast";
@@ -57,6 +57,11 @@ function ShellContent({ children, locale, pathname }: Props) {
   const productLabel = (slug: ProductSlug) => getProduct(slug)?.name[locale] ?? slug;
   const categoryLabel = (key: keyof typeof copy.en) => text[key];
   const hovered = hoveredProduct ? getProduct(hoveredProduct) : undefined;
+  const closeProducts = useCallback((restoreFocus = false) => {
+    setProductsOpen(false);
+    setHoveredProduct(null);
+    if (restoreFocus) productButtonRef.current?.focus();
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -66,19 +71,18 @@ function ShellContent({ children, locale, pathname }: Props) {
   }, []);
 
   useEffect(() => {
-    const close = (event: PointerEvent) => { if (!menuRef.current?.contains(event.target as Node)) setProductsOpen(false); };
+    const close = (event: PointerEvent) => { if (!menuRef.current?.contains(event.target as Node)) closeProducts(); };
     const escape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       if (productsOpen) {
-        setProductsOpen(false);
-        productButtonRef.current?.focus();
+        closeProducts(true);
       }
       setMenuOpen(false);
     };
     window.addEventListener("pointerdown", close);
     window.addEventListener("keydown", escape);
     return () => { window.removeEventListener("pointerdown", close); window.removeEventListener("keydown", escape); };
-  }, [productsOpen]);
+  }, [closeProducts, productsOpen]);
 
   // Mega Menu 打开时聚焦首个菜单项
   useEffect(() => {
@@ -113,12 +117,6 @@ function ShellContent({ children, locale, pathname }: Props) {
     };
   }, [menuOpen]);
 
-  const closeProducts = (restoreFocus = false) => {
-    setProductsOpen(false);
-    setHoveredProduct(null);
-    if (restoreFocus) productButtonRef.current?.focus();
-  };
-
   const menuTransition = getMotionPreset("menu", reduceMotion);
   const panelTransition = getMotionPreset("panel", reduceMotion);
 
@@ -128,7 +126,7 @@ function ShellContent({ children, locale, pathname }: Props) {
       <nav aria-label={locale === "en" ? "Primary navigation" : "主导航"} className={styles.desktopNav}>
         <Link href={localePath(locale)}>{text.home}</Link>
         <div className={styles.productMenu} ref={menuRef}>
-          <button aria-expanded={productsOpen} aria-haspopup="menu" onClick={() => setProductsOpen((value) => !value)} onKeyDown={(event) => { if (event.key === "ArrowDown") { event.preventDefault(); setProductsOpen(true); } }} ref={productButtonRef} type="button">{text.products}<motion.span animate={{ rotate: productsOpen ? 180 : 0 }} aria-hidden="true" transition={menuTransition}><ChevronDown size={13} /></motion.span></button>
+          <button aria-expanded={productsOpen} aria-haspopup="menu" onClick={() => { if (productsOpen) closeProducts(); else setProductsOpen(true); }} onKeyDown={(event) => { if (event.key === "ArrowDown") { event.preventDefault(); setProductsOpen(true); } }} ref={productButtonRef} type="button">{text.products}<motion.span animate={{ rotate: productsOpen ? 180 : 0 }} aria-hidden="true" transition={menuTransition}><ChevronDown size={13} /></motion.span></button>
           <AnimatePresence>
             {productsOpen && <motion.div animate={{ opacity: 1, y: 0 }} aria-label={text.products} className={styles.dropdown} exit={{ opacity: 0, y: -4 }} initial={reduceMotion ? false : { opacity: 0, y: -6 }} ref={dropdownRef} role="menu" onKeyDown={(event) => {
               const items = dropdownRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]');
