@@ -8,7 +8,8 @@ import type { Locale } from "../lib/i18n/locales";
 import { localePath } from "../lib/i18n/routes";
 import type { Product } from "../lib/catalog/types";
 import { useCart } from "../features/cart/CartProvider";
-import { ProductPreviewFragment } from "../features/live-preview/ProductPreviewFragment";
+import { DetailShowcase } from "../features/showcase/DetailShowcase";
+import type { ShowcaseSlug } from "../features/showcase/showcase-identities";
 import styles from "./ProductDetail.module.css";
 import { SiteShell } from "./SiteShell";
 
@@ -33,7 +34,7 @@ function ProductDetailContent({ locale, product, related }: { locale: Locale; pr
         <div className={styles.buyRow}><strong>${product.price}</strong><button onClick={() => add(product.slug)} type="button"><Plus aria-hidden="true" size={16} />{text.addToCart}</button></div>
         {notice && <p className={styles.notice}>{text.included}</p>}
       </div>
-      <div className={styles.preview} data-testid="live-preview-surface" data-product-slug={product.slug}><ProductPreviewFragment locale={locale} slug={product.slug} /></div>
+      <div className={styles.preview} data-testid="live-preview-surface" data-product-slug={product.slug}><DetailShowcase locale={locale} slug={product.slug as ShowcaseSlug} /></div>
     </section>
 
     {/* Overview */}

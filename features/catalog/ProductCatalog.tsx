@@ -7,7 +7,9 @@ import { useState } from "react";
 import { getFeaturedProduct, getSortedProducts, type CatalogCategory, type CatalogSort } from "../../lib/catalog/categories";
 import type { Locale } from "../../lib/i18n/locales";
 import { localePath } from "../../lib/i18n/routes";
+import { CatalogShowcase } from "../showcase/CatalogShowcase";
 import { ProductPreviewFragment } from "../live-preview/ProductPreviewFragment";
+import type { ShowcaseSlug } from "../showcase/showcase-identities";
 import { useCart } from "../cart/CartProvider";
 import styles from "./ProductCatalog.module.css";
 
@@ -57,7 +59,7 @@ export function ProductCatalog({ locale, initialCategory = "all", title, intro }
         const large = product.slug === primarySlug;
         const secondary = secondarySlugs.includes(product.slug as (typeof secondarySlugs)[number]);
         return <article className={`${styles.row} ${large ? styles.large : secondary ? styles.secondary : ""}`} key={product.slug}>
-          <div className={styles.rowPreview}><ProductPreviewFragment locale={locale} slug={product.slug} /></div>
+          <div className={styles.rowPreview}>{product.kind === "single" && <CatalogShowcase locale={locale} slug={product.slug as ShowcaseSlug} />}</div>
           <div className={styles.rowCopy}>
             <p className={styles.rowCategory}>{product.category[locale]}</p>
             <h2>{product.name[locale]}</h2>

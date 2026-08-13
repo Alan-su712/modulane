@@ -1,72 +1,11 @@
-.stage { position: relative; min-height: 30rem; perspective: 1200px; }
-.ambient {
-  position: absolute;
-  inset: 8% 4% 12%;
-  border-radius: var(--radius-feature);
-  background: radial-gradient(60% 55% at 62% 38%, color-mix(in srgb, var(--signal-soft) 58%, transparent), transparent 72%);
-  filter: blur(2px);
-  pointer-events: none;
-}
-.frame { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
-.planeFront {
-  position: relative;
-  z-index: 3;
-  width: 82%;
-  border: 1px solid var(--structure-strong);
-  border-radius: var(--radius-card);
-  background: var(--surface-elevated);
-  box-shadow: 0 1.6rem 3.4rem rgb(27 33 30 / 14%);
-}
-.planeSecondary {
-  position: absolute;
-  z-index: 2;
-  top: 13%;
-  right: -4%;
-  width: 58%;
-  transform: rotate(-3deg);
-  border: 1px solid var(--structure);
-  border-radius: var(--radius-card);
-  background: color-mix(in srgb, var(--surface-elevated) 86%, transparent);
-  box-shadow: 0 1.1rem 2.4rem rgb(27 33 30 / 10%);
-}
-.planeRail {
-  position: absolute;
-  z-index: 4;
-  left: -5%;
-  top: 34%;
-  display: grid;
-  gap: 0.4rem;
-  padding: 0.8rem 1rem;
-  border: 1px solid var(--structure);
-  border-radius: var(--radius-control);
-  background: color-mix(in srgb, var(--surface-elevated) 92%, transparent);
-  box-shadow: 0 0.8rem 1.8rem rgb(27 33 30 / 8%);
-}
-.planeRail span { color: var(--ink-muted); font: 0.62rem var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; }
-.planeControl {
-  position: absolute;
-  z-index: 5;
-  right: 6%;
-  bottom: -6%;
-  width: 56%;
-  border: 1px solid var(--structure);
-  border-radius: var(--radius-card);
-  background: var(--surface-elevated);
-  box-shadow: 0 1.3rem 2.8rem rgb(27 33 30 / 14%);
-}
-
-[data-theme="dark"] .planeFront, [data-theme="dark"] .planeControl { box-shadow: 0 1.6rem 3.4rem rgb(0 0 0 / 40%); }
-[data-theme="dark"] .planeSecondary { border-color: color-mix(in srgb, var(--signal) 30%, var(--structure)); }
-[data-theme="dark"] .planeRail span { color: var(--ink-muted); }
-
-@media (max-width: 900px) {
-  .stage { min-height: 26rem; }
-  .planeSecondary { right: 0; top: 8%; width: 50%; transform: none; }
-  .frame, .planeFront, .planeSecondary, .planeControl { max-width: 100%; }
-}
-@media (max-width: 760px) {
-  .stage { min-height: 0; }
-  .planeSecondary { display: none; }
-  .planeRail { display: none; }
-  .planeControl { right: 2%; bottom: -8%; width: 62%; }
-}
+.stage { position: relative; min-height: 31rem; perspective: 1200px; }
+.ambient { position: absolute; inset: 7% 4% 10%; border-radius: var(--radius-feature); background: radial-gradient(60% 55% at 62% 38%, color-mix(in srgb, var(--signal-soft) 58%, transparent), transparent 72%); filter: blur(2px); pointer-events: none; }
+.frame { position: relative; width: 100%; height: 100%; min-height: 31rem; transform-style: preserve-3d; }
+.brandPanel { position: relative; z-index: 2; width: 87%; min-height: 26rem; padding: 1.1rem; overflow: hidden; border: 1px solid var(--structure-strong); border-radius: 1.45rem; background: color-mix(in srgb, var(--surface-elevated) 94%, transparent); box-shadow: 0 1.8rem 3.8rem rgb(27 33 30 / 14%); }
+.brandHeader { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--structure); color: var(--ink-muted); font: 0.62rem var(--font-mono); letter-spacing: 0.05em; }.brandHeader strong { color: var(--signal-hover); font-weight: 500; }
+.brandCore { display: flex; align-items: center; gap: 0.75rem; padding: 2.4rem 0 1.4rem; }.brandCore > div { display: grid; gap: 0.25rem; }.brandCore > div > span { color: var(--ink-muted); font: 0.62rem var(--font-mono); }.brandCore strong { font-size: clamp(1.4rem, 2.8vw, 2.4rem); letter-spacing: -0.07em; }.coreMark { display: grid; width: 3.3rem; height: 3.3rem; place-items: center; border: 1px solid var(--signal); border-radius: 50%; background: var(--signal-soft); color: var(--signal-hover); font: 1.2rem var(--font-mono); }
+.systemLine { position: absolute; top: 10.8rem; right: 1.2rem; left: 1.2rem; height: 1px; background: linear-gradient(90deg, transparent, var(--signal), transparent); opacity: 0.7; }.brandNodes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.55rem; }.brandNodes > div { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.45rem; align-items: center; min-height: 3.4rem; padding: 0.55rem; border: 1px solid var(--structure); background: color-mix(in srgb, var(--surface-1) 75%, transparent); }.brandNodes i { grid-row: span 2; width: 0.65rem; height: 0.65rem; border: 1px solid var(--signal); border-radius: 50%; background: var(--signal-soft); }.brandNodes span, .brandFooter span { color: var(--signal-hover); font: 0.54rem var(--font-mono); }.brandNodes strong { font-size: 0.68rem; font-weight: 600; }.brandFooter { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--structure); }.brandFooter span { color: var(--ink-muted); }
+.systemCard { position: absolute; z-index: 1; top: 12%; right: -2%; width: 44%; min-height: 15rem; padding: 0.9rem; transform: rotate(3deg); border: 1px solid var(--structure); border-radius: var(--radius-card); background: color-mix(in srgb, var(--surface-2) 86%, transparent); box-shadow: 0 1rem 2.5rem rgb(27 33 30 / 10%); }.systemCard > span { color: var(--ink-muted); font: 0.58rem var(--font-mono); }.systemCard > div { height: 0.55rem; margin-top: 2.2rem; background: var(--structure); }.systemCard > div + div { width: 76%; margin-top: 0.5rem; background: var(--signal-soft); }.systemCard > div + div + div { width: 52%; margin-top: 0.5rem; }
+[data-theme="dark"] .brandPanel { box-shadow: 0 1.8rem 3.8rem rgb(0 0 0 / 40%); }[data-theme="dark"] .systemCard { border-color: color-mix(in srgb, var(--signal) 30%, var(--structure)); }
+@media (max-width: 760px) { .stage, .frame { min-height: 24rem; }.brandPanel { width: 100%; min-height: 23rem; padding: 0.8rem; border-radius: 1.35rem; }.systemCard { display: none; }.brandCore { padding: 1.5rem 0 1rem; }.systemLine { top: 8.3rem; }.brandNodes { gap: 0.35rem; }.brandNodes > div { min-height: 3rem; padding: 0.4rem; }.brandNodes strong { font-size: 0.6rem; }.brandFooter { margin-top: 0.7rem; }.brandFooter span { font-size: 0.48rem; } }
+@media (prefers-reduced-motion: reduce) { .brandPanel, .systemCard { transform: none !important; } }
