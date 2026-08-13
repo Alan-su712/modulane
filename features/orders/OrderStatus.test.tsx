@@ -20,6 +20,8 @@ describe("客户订单状态页面", () => {
     expect(screen.getAllByText("ord_public_1234567890")).toHaveLength(1);
     expect(screen.queryByText("Order number")).not.toBeInTheDocument();
     expect(screen.getByText("Paid")).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Order progress" })).toBeInTheDocument();
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
     expect(screen.getByText("Modulane All-Access Bundle")).toBeInTheDocument();
     expect(screen.getByText("Aug 12, 2026")).toBeInTheDocument();
     expect(screen.getAllByText("US$249.00")).toHaveLength(3);
@@ -33,6 +35,7 @@ describe("客户订单状态页面", () => {
     expect(screen.getByText("已付款")).toBeInTheDocument();
     expect(screen.getByText("已选择的产品")).toBeInTheDocument();
     expect(screen.getByText("数量")).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "订单进度" })).toBeInTheDocument();
     expect(screen.getAllByText("合计")).toHaveLength(2);
     expect(screen.getByText("2026年8月12日")).toBeInTheDocument();
   });

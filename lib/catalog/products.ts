@@ -93,10 +93,10 @@ export const products: Product[] = [
     category: { en: "Complete collection", zh: "完整组合" },
     name: { en: "Modulane All-Access Bundle", zh: "计划通" },
     summary: {
-      en: "Every Modulane product in one commercial license collection.",
-      zh: "一次获得全部 Modulane 产品、商业授权与后续更新。",
+      en: "Every Modulane product in one commercial license collection, with future product releases and updates included.",
+      zh: "一次获得全部 Modulane 产品、商业授权，以及未来新增产品与更新。",
     },
-    included: { en: ["All six products", "Commercial license", "Future updates"], zh: ["全部六个产品", "商业授权", "后续更新"] },
+    included: { en: ["All six products", "Commercial license", "Future product releases and updates"], zh: ["全部六个产品", "商业授权", "未来产品与更新"] },
     technologies: ["All products"],
   },
 ];

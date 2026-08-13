@@ -64,7 +64,7 @@ export function HomePage({ locale }: { locale: Locale }) {
       <div className={styles.bundleCopy}>
         <p className={styles.sectionEyebrow}>{zh ? "完整系统" : "The complete system"}</p>
         <h2>{zh ? "计划通" : "Modulane All-Access Bundle"}</h2>
-        <p className={styles.bundleBody}>{zh ? "全部六个产品、一份商业授权、后续更新与优先支持。" : "All six products, one commercial license, future updates and priority support."}</p>
+        <p className={styles.bundleBody}>{zh ? "全部六个产品、一份商业授权，以及未来新增产品与更新。" : "All six products, one commercial license, with future product releases and updates included."}</p>
         <div className={styles.bundleFacts}>
           {bundle?.included[locale].map((item) => <span key={item}><Check aria-hidden="true" size={13} />{item}</span>)}
         </div>

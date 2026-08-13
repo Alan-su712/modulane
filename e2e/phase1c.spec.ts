@@ -10,22 +10,19 @@ test("购物车提示支持撤销与查看购物车", async ({ page }) => {
   await expect(page.getByRole("dialog")).toContainText("Your cart is ready when you are.");
 });
 
-test("空间展示在英文和中文下均可通过产品导航操作", async ({ page }) => {
+test("旧空间展示入口在英文和中文下兼容重定向到预览实验室", async ({ page }) => {
   await page.goto("/en/spatial-showcase");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Inspect product interfaces in a kinetic modular gallery");
-  const admin = page.locator("button[aria-pressed]", { hasText: "Admin Workspace" });
-  await admin.click();
-  await expect(admin).toHaveAttribute("aria-pressed", "true");
-  await page.keyboard.press("Escape");
-  await expect(admin).toHaveAttribute("aria-pressed", "false");
+  await expect(page).toHaveURL(/\/en\/preview-lab$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("arranged as a focused spatial system");
   await page.goto("/zh/spatial-showcase");
+  await expect(page).toHaveURL(/\/zh\/preview-lab$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
 
 test("减少动效与移动端空间降级仍保持可访问", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/en/spatial-showcase");
+  await page.goto("/en/preview-lab");
   await page.getByRole("button", { name: "AI Startup Kit" }).first().click();
   await expect(page.getByRole("heading", { name: "AI Startup Kit" })).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

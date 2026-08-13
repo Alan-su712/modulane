@@ -20,8 +20,8 @@ import styles from "./SiteShell.module.css";
 type Props = { children: React.ReactNode; locale: Locale; pathname?: string };
 
 const copy = {
-  en: { home: "Home", products: "Products", bundle: "Bundle", bundleName: "Modulane All-Access Bundle", bundleEyebrow: "The complete system", bundleEditorial: "Every product. One commercial license. Built to work together as a real toolkit.", bundleNote: "6 products · $249", recommended: "Featured", all: "All products", viewAll: "View all products", templates: "Website templates", kits: "UI kits", dashboards: "Dashboards", aiStartup: "AI & Startup", developerTools: "Developer Tools", productivity: "Productivity", fintech: "Fintech", preview: "Preview Lab", license: "License", admin: "Demo Admin", menu: "Open menu", close: "Close menu", closeNavigation: "Close navigation", cart: "Cart", openCart: "Open cart", language: "Language", appearance: "Appearance", theme: "Theme", secondary: "More", productCount: "products", footer: "Digital building blocks for modern product teams." },
-  zh: { home: "首页", products: "产品", bundle: "计划通", bundleName: "计划通", bundleEyebrow: "完整系统", bundleEditorial: "全部产品。一份商业授权。作为一个真实工具箱协同工作。", bundleNote: "6 个产品 · $249", recommended: "精选", all: "全部产品", viewAll: "查看全部产品", templates: "网站模板", kits: "UI 套件", dashboards: "数据面板", aiStartup: "AI 与创业", developerTools: "开发者工具", productivity: "效率工具", fintech: "金融科技", preview: "预览实验室", license: "授权说明", admin: "演示后台", menu: "打开菜单", close: "关闭菜单", closeNavigation: "关闭导航", cart: "购物车", openCart: "打开购物车", language: "语言", appearance: "外观", theme: "主题", secondary: "更多", productCount: "个产品", footer: "为现代产品团队打造的数字构建模块。" },
+  en: { home: "Home", products: "Products", bundleName: "Modulane All-Access Bundle", bundleEyebrow: "The complete system", bundleEditorial: "Every product. One commercial license. Built to work together as a real toolkit.", bundleNote: "6 products · $249", futureHeading: "Future releases included", futureBody: "All future Modulane product releases, product updates, and maintenance releases are included at no additional charge.", futureProducts: "Future products", productUpdates: "Product updates", maintenanceReleases: "Maintenance releases", recommended: "Featured", all: "All products", viewAll: "View all products", templates: "Website templates", kits: "UI kits", dashboards: "Dashboards", aiStartup: "AI & Startup", developerTools: "Developer Tools", productivity: "Productivity", fintech: "Fintech", preview: "Preview Lab", license: "License", admin: "Demo Admin", menu: "Open menu", close: "Close menu", closeNavigation: "Close navigation", cart: "Cart", openCart: "Open cart", language: "Language", appearance: "Appearance", theme: "Theme", secondary: "More", productCount: "products", footer: "Digital building blocks for modern product teams." },
+  zh: { home: "首页", products: "产品", bundleName: "计划通", bundleEyebrow: "完整系统", bundleEditorial: "全部产品。一份商业授权。作为一个真实工具箱协同工作。", bundleNote: "6 个产品 · $249", futureHeading: "未来产品与更新，均已包含", futureBody: "计划通用户可持续获取 Modulane 后续新增产品、产品更新与维护版本，无需额外付费。", futureProducts: "未来新增产品", productUpdates: "产品功能更新", maintenanceReleases: "维护与修复版本", recommended: "精选", all: "全部产品", viewAll: "查看全部产品", templates: "网站模板", kits: "UI 套件", dashboards: "数据面板", aiStartup: "AI 与创业", developerTools: "开发者工具", productivity: "效率工具", fintech: "金融科技", preview: "预览实验室", license: "授权说明", admin: "演示后台", menu: "打开菜单", close: "关闭菜单", closeNavigation: "关闭导航", cart: "购物车", openCart: "打开购物车", language: "语言", appearance: "外观", theme: "主题", secondary: "更多", productCount: "个产品", footer: "为现代产品团队打造的数字构建模块。" },
 } as const;
 
 const menuIndex = [
@@ -144,6 +144,11 @@ function ShellContent({ children, locale, pathname }: Props) {
                 <p className={styles.featuredEditorial}>{text.bundleEditorial}</p>
                 <div className={styles.featuredMeta}><strong>$249</strong><span>{text.bundleNote}</span></div>
                 <div className={styles.featuredPreview}><ProductPreviewFragment compact locale={locale} slug="all-access-bundle" /></div>
+                <div className={styles.entitlement}>
+                  <p className={styles.entitlementHeading}>{text.futureHeading}</p>
+                  <p className={styles.entitlementBody}>{text.futureBody}</p>
+                  <div className={styles.entitlementRows}><span>{text.futureProducts}</span><span>{text.productUpdates}</span><span>{text.maintenanceReleases}</span></div>
+                </div>
                 <Link className={styles.featuredLink} href={localePath(locale, "/products/all-access")} onClick={() => closeProducts()} role="menuitem">{text.recommended}<ChevronRight aria-hidden="true" size={14} /></Link>
               </section>
               <section className={styles.index}>
@@ -174,7 +179,6 @@ function ShellContent({ children, locale, pathname }: Props) {
             </motion.div>}
           </AnimatePresence>
         </div>
-        <Link href={localePath(locale, "/products/all-access")}>{text.bundle}</Link>
         <Link href={localePath(locale, "/license")}>{text.license}</Link>
         <Link href={localePath(locale, "/preview-lab")}>{text.preview}</Link>
       </nav>
@@ -195,7 +199,6 @@ function ShellContent({ children, locale, pathname }: Props) {
                 <Link href={localePath(locale, "/products")} onClick={() => setMenuOpen(false)}>{text.viewAll}</Link>
               </motion.div>}
             </AnimatePresence>
-            <Link className={styles.sheetRow} href={localePath(locale, "/products/all-access")} onClick={() => setMenuOpen(false)}>{text.bundle}</Link>
             <Link className={styles.sheetRow} href={localePath(locale, "/preview-lab")} onClick={() => setMenuOpen(false)}>{text.preview}</Link>
             <Link className={styles.sheetRow} href={localePath(locale, "/license")} onClick={() => setMenuOpen(false)}>{text.license}</Link>
           </div>

@@ -1,10 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const stage = (page: Page) => page.getByRole("region", { name: "Product spatial showcase" });
+const stage = (page: Page) => page.getByRole("region", { name: "Product spatial experience" });
 
 test("桌面空间展廊保持单一画布并支持拖拽与确定性聚焦", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/en/spatial-showcase");
+  await page.goto("/en/preview-lab");
 
   const gallery = stage(page);
   const canvas = gallery.locator("canvas");
@@ -65,7 +65,7 @@ test("桌面空间展廊保持单一画布并支持拖拽与确定性聚焦", as
 test("移动端与减少动态模式使用可操作的二维降级", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/en/spatial-showcase");
+  await page.goto("/en/preview-lab");
 
   const gallery = stage(page);
   await expect(gallery.locator("canvas")).toHaveCount(0);

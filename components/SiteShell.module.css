@@ -44,6 +44,11 @@
 .featuredPreview :global([data-preview-fragment]) { min-height: 7.5rem; }
 .featuredLink { display: inline-flex; align-items: center; gap: 0.3rem; margin-top: auto; padding-top: 0.5rem; align-self: flex-start; color: var(--signal-hover); font-size: 0.76rem; font-weight: 600; text-decoration: none; }
 .featuredLink:hover { text-decoration: underline; text-underline-offset: 3px; }
+.entitlement { display: grid; gap: 0.4rem; margin-top: 0.55rem; padding-top: 0.7rem; border-top: 1px solid var(--structure); }
+.entitlementHeading { margin: 0; color: var(--ink); font-size: 0.75rem; font-weight: 650; }
+.entitlementBody { margin: 0; color: var(--ink-muted); font-size: 0.68rem; line-height: 1.45; }
+.entitlementRows { display: grid; margin-top: 0.15rem; }
+.entitlementRows span { padding: 0.36rem 0; border-top: 1px solid var(--structure); color: var(--ink-muted); font: 0.6rem var(--font-mono); letter-spacing: 0.03em; }
 /* ---- Editorial Product Index: Catalog rows ---- */
 .index { display: flex; flex-direction: column; padding: var(--inset-compact) var(--inset-compact) 0; }
 .indexHeader { display: flex; justify-content: space-between; align-items: baseline; padding: 0.1rem 0.45rem 0.55rem; color: var(--ink-muted); font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.06em; text-transform: uppercase; }

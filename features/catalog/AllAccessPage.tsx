@@ -23,7 +23,7 @@ export function AllAccessPage({ locale }: { locale: Locale }) {
       <div className={styles.heroCopy}>
         <p className={styles.eyebrow}>{zh ? "完整系统" : "The complete system"}</p>
         <h1>{bundle.name[locale]}</h1>
-        <p className={styles.heroSummary}>{zh ? "一次获得全部六个产品。一份商业授权,包含后续更新。" : "Every Modulane product in one place. One commercial license, future updates included."}</p>
+        <p className={styles.heroSummary}>{zh ? "一次获得全部六个产品。一份商业授权覆盖全部六个产品，并包含未来产品与更新。" : "Every Modulane product in one place. One commercial license covers all six products, with future releases and updates included."}</p>
         <div className={styles.heroPrice}><strong>${bundle.price}</strong><span>{zh ? "一次付费" : "one-time payment"}</span></div>
         <button onClick={() => add(bundle.slug)} type="button"><Plus aria-hidden="true" size={16} />{zh ? "加入购物车" : "Add to cart"}</button>
       </div>
@@ -67,14 +67,13 @@ export function AllAccessPage({ locale }: { locale: Locale }) {
       <ul className={styles.cover}>{bundle.included[locale].map((item) => <li key={item}><Check aria-hidden="true" size={15} />{item}</li>)}</ul>
     </section>
 
-    {/* Updates & support */}
+    {/* Updates and license facts */}
     <section className={styles.section}>
-      <div className={styles.sectionHeading}><p className={styles.eyebrow}>{zh ? "更新与支持" : "Updates & support"}</p><h2>{zh ? "长期可用" : "Built to last"}</h2></div>
+      <div className={styles.sectionHeading}><p className={styles.eyebrow}>{zh ? "后续权益" : "Future releases"}</p><h2>{zh ? "持续获得产品与更新" : "Keep the system current"}</h2></div>
       <div className={styles.facts}>{[
-        [zh ? "后续更新" : "Future updates", zh ? "授权期间获得后续改进与更新。" : "Ongoing improvements and updates during your license."],
-        [zh ? "优先邮件支持" : "Priority email support", zh ? "通过电子邮件获得优先支持。" : "Priority help via email."],
-        [zh ? "商业授权" : "Commercial license", zh ? "一个项目的完整商业使用授权。" : "Full commercial coverage for one project."],
-        [zh ? "版本与发布" : "Version / release context", zh ? "按当前产品版本组织，并保留后续发布的上下文。" : "Organized around the current product versions and their release context."],
+        [zh ? "未来产品与更新，均已包含" : "Future releases included", zh ? "计划通用户可持续获取 Modulane 后续新增产品、产品更新与维护版本，无需额外付费。" : "All future Modulane product releases, product updates, and maintenance releases are included at no additional charge."],
+        [zh ? "商业授权" : "Commercial license", zh ? "一份商业授权覆盖全部六个产品。" : "Commercial license coverage for all six products."],
+        [zh ? "产品文件" : "Product files", zh ? "购买后可下载已购买的产品文件。" : "Download the purchased product files after purchase."],
       ].map(([title, body]) => <div className={styles.fact} key={title}><strong>{title}</strong><span>{body}</span></div>)}</div>
     </section>
 
