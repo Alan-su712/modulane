@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CartProvider, useCart } from "../cart/CartProvider";
 import { ReviewOrder } from "./ReviewOrder";
@@ -20,9 +20,15 @@ async function seedAllProducts() {
   await waitFor(() => expect(screen.getByText("6 items")).toBeInTheDocument());
 }
 
+async function seedOneProduct() {
+  fireEvent.click(screen.getByRole("button", { name: "Seed metric-dashboard" }));
+  await waitFor(() => expect(screen.getByText("1 item")).toBeInTheDocument());
+}
+
 afterEach(() => {
   cleanup();
   window.localStorage.clear();
+  vi.restoreAllMocks();
 });
 
 describe("Review Order 计划通推荐", () => {
@@ -52,5 +58,34 @@ describe("Review Order 计划通推荐", () => {
     await waitFor(() => expect(screen.getByText("1 item")).toBeInTheDocument());
     expect(screen.queryByTestId("bundle-recommendation")).not.toBeInTheDocument();
     expect(screen.getByText("Modulane All-Access Bundle")).toBeInTheDocument();
+  });
+
+  it("uses inline email validation instead of native browser validation", async () => {
+    renderReview();
+    await seedOneProduct();
+
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    const input = screen.getByLabelText("Email for your order");
+    const form = input.closest("form");
+    if (!(form instanceof HTMLFormElement)) throw new Error("Review Order form was not rendered");
+
+    expect(form).toHaveAttribute("novalidate");
+    expect(input).not.toHaveAttribute("required");
+    fireEvent.submit(form);
+    expect(await screen.findByText("Please enter your email address.")).toBeInTheDocument();
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(input).toHaveAttribute("aria-describedby", "review-email-error");
+    expect(input).toHaveFocus();
+    expect(fetchSpy).not.toHaveBeenCalled();
+
+    fireEvent.change(input, { target: { value: "not-an-email" } });
+    fireEvent.submit(form);
+    expect(await screen.findByText("Enter a valid email address.")).toBeInTheDocument();
+    expect(fetchSpy).not.toHaveBeenCalled();
+
+    fireEvent.change(input, { target: { value: "buyer@example.com" } });
+    expect(screen.queryByText("Enter a valid email address.")).not.toBeInTheDocument();
+    expect(input).toHaveAttribute("aria-invalid", "false");
+    expect(input).not.toHaveAttribute("aria-describedby");
   });
 });

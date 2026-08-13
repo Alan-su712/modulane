@@ -35,11 +35,20 @@
 .bundlePrice strong { font: clamp(2.2rem, 4vw, 3.4rem) var(--font-mono); letter-spacing: -0.06em; }
 .bundlePrice a { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.8rem 1.1rem; background: var(--ink); color: var(--surface-elevated); border-radius: var(--radius-control); font-size: 0.82rem; text-decoration: none; }
 [data-theme="dark"] .bundlePrice a { background: var(--signal); color: var(--canvas); }
-.finalCta { width: var(--container-width); margin: 0 auto; padding: 6rem 0 5rem; text-align: left; }
+.finalCta { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 0.65fr); gap: clamp(2rem, 6vw, 6rem); align-items: end; width: var(--container-width); margin: 0 auto; padding: 6rem 0 5rem; text-align: left; }
 .finalCta h2 { margin: 0; max-width: 18ch; font-size: clamp(2.3rem, 4.4vw, 4rem); letter-spacing: -0.055em; line-height: 1.02; }
 .finalActions { display: flex; flex-wrap: wrap; gap: 1.6rem; margin-top: 2.2rem; }
 .finalActions a { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--ink); font-size: 0.9rem; text-decoration: none; border-bottom: 1px solid var(--structure-strong); padding-bottom: 0.2rem; }
 .finalActions a:hover { color: var(--signal-hover); border-color: var(--signal-hover); }
+.finalCta h2, .finalActions { grid-column: 1; }
+.finalUtility { grid-column: 2; grid-row: 1 / span 2; align-self: end; padding-top: 0.7rem; border-top: 1px solid var(--structure-strong); }
+.finalUtilityEyebrow { margin: 0 0 0.35rem; color: var(--signal-hover); font: 0.66rem var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.finalUtilityLinks { display: grid; }
+.finalUtilityLinks a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.8rem; border-bottom: 1px solid var(--structure); color: var(--ink); text-decoration: none; }
+.finalUtilityLinks a span { display: grid; gap: 0.15rem; }
+.finalUtilityLinks a strong { font-size: 0.78rem; }
+.finalUtilityLinks a small { color: var(--ink-muted); font-size: 0.7rem; line-height: 1.45; }
+.finalUtilityLinks a:hover { color: var(--signal-hover); }
 
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; }
@@ -53,5 +62,7 @@
   .fact:nth-child(2) { padding-left: 0; }
   .hero { padding: 3rem 0 2.5rem; }
   .systems { padding: 3.5rem 0; }
-  .finalCta { padding: 4rem 0 3.5rem; }
+  .finalCta { grid-template-columns: 1fr; gap: 2.5rem; padding: 4rem 0 3.5rem; }
+  .finalCta h2, .finalActions, .finalUtility { grid-column: 1; grid-row: auto; }
+  .finalUtility { padding-top: 1rem; }
 }

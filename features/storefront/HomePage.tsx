@@ -82,6 +82,14 @@ export function HomePage({ locale }: { locale: Locale }) {
         <Link href={localePath(locale, "/products")}>{zh ? "浏览全部产品" : "Explore products"}<ArrowRight aria-hidden="true" size={15} /></Link>
         <Link href={localePath(locale, "/products/all-access")}>{zh ? "查看计划通" : "View All-Access Bundle"}<ArrowRight aria-hidden="true" size={15} /></Link>
       </div>
+      <div className={styles.finalUtility} data-testid="home-final-utility">
+        <p className={styles.finalUtilityEyebrow}>{zh ? "\u6709\u7528\u94fe\u63a5" : "NEXT STEPS / USEFUL LINKS"}</p>
+        <div className={styles.finalUtilityLinks}>
+          <Link href={localePath(locale, "/preview-lab")}><span><strong>{zh ? "\u9884\u89c8\u5b9e\u9a8c\u5ba4" : "Preview Lab"}</strong><small>{zh ? "\u4f53\u9a8c\u4e24\u4e2a\u53ef\u64cd\u4f5c\u7684\u4ea7\u54c1\u6c99\u76d2\u3002" : "Try two working product sandboxes."}</small></span><ArrowRight aria-hidden="true" size={14} /></Link>
+          <Link href={localePath(locale, "/orders")}><span><strong>{zh ? "\u652f\u6301" : "Support"}</strong><small>{zh ? "\u83b7\u53d6\u8d2d\u4e70\u524d\u540e\u7684\u5e2e\u52a9\u3002" : "Get help before or after purchase."}</small></span><ArrowRight aria-hidden="true" size={14} /></Link>
+          <Link href={localePath(locale, "/orders")}><span><strong>{zh ? "\u8ba2\u5355\u67e5\u8be2" : "Order tracking"}</strong><small>{zh ? "\u4f7f\u7528\u516c\u5f00\u8ba2\u5355\u7f16\u53f7\u67e5\u8be2\u73b0\u6709\u8ba2\u5355\u3002" : "Check an existing order with its public reference."}</small></span><ArrowRight aria-hidden="true" size={14} /></Link>
+        </div>
+      </div>
     </section>
   </main>;
 }

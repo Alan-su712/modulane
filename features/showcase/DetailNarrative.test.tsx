@@ -13,6 +13,7 @@ describe("product detail narratives", () => {
     const narrative = screen.getByTestId(`detail-narrative-${slug}`);
     expect(narrative).toHaveAttribute("data-product-identity", slug);
     expect(narrative).toHaveAttribute("data-detail-narrative", showcaseIdentities[slug].detailArchitecture);
+    expect(narrative).toHaveAttribute("data-detail-alignment", "editorial-grid");
     expect(narrative.querySelectorAll("[data-narrative-lane]")).toHaveLength(3);
   });
 });

@@ -1,4 +1,4 @@
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 
@@ -29,5 +29,13 @@ describe("产品视觉身份场景", () => {
     expect(surface).toHaveAttribute("data-product-identity", slug);
     expect(surface).toHaveAttribute("data-detail-architecture", identity.detailArchitecture);
     expect(surface?.querySelector("[data-preview-fragment]")).toBeNull();
+  });
+
+  it("Metric insight exposes fluid layout semantics without changing its copy", () => {
+    render(<DetailShowcase locale="en" slug="metric-dashboard" />);
+
+    const insight = screen.getByTestId("metric-insight");
+    expect(insight).toHaveAttribute("data-insight-layout", "fluid");
+    expect(screen.getByTestId("metric-insight-copy")).toHaveTextContent("Growth is concentrated in core product workspaces; watch self-serve activation next.");
   });
 });

@@ -8,13 +8,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CartDrawer } from "../features/cart/CartDrawer";
 import { CartToast } from "../features/cart/CartToast";
 import { useCart } from "../features/cart/CartProvider";
-import { ProductPreviewFragment } from "../features/live-preview/ProductPreviewFragment";
 import { getProduct } from "../lib/catalog/products";
 import type { ProductSlug } from "../lib/catalog/types";
 import type { Locale } from "../lib/i18n/locales";
 import { localePath, switchLocalePath } from "../lib/i18n/routes";
 import { getMotionPreset } from "../lib/motion/presets";
 import { ThemeSettings, ThemeShortcut } from "./theme/ThemeToggle";
+import { BundleSystemMiniMap } from "./BundleSystemMiniMap";
 import styles from "./SiteShell.module.css";
 
 type Props = { children: React.ReactNode; locale: Locale; pathname?: string };
@@ -143,7 +143,7 @@ function ShellContent({ children, locale, pathname }: Props) {
                 <h3 className={styles.featuredTitle}>{text.bundleName}</h3>
                 <p className={styles.featuredEditorial}>{text.bundleEditorial}</p>
                 <div className={styles.featuredMeta}><strong>$249</strong><span>{text.bundleNote}</span></div>
-                <div className={styles.featuredPreview}><ProductPreviewFragment compact locale={locale} slug="all-access-bundle" /></div>
+                 <div className={styles.featuredPreview}><BundleSystemMiniMap locale={locale} /></div>
                 <Link className={styles.featuredLink} href={localePath(locale, "/products/all-access")} onClick={() => closeProducts()} role="menuitem">{text.recommended}<ChevronRight aria-hidden="true" size={14} /></Link>
               </section>
               <section className={styles.index}>
@@ -200,7 +200,7 @@ function ShellContent({ children, locale, pathname }: Props) {
             <Link className={styles.sheetRow} href={localePath(locale, "/orders")} onClick={() => setMenuOpen(false)}>{locale === "zh" ? "\u652f\u6301\u67e5\u8be2" : "Support"}</Link>
           </div>
           <div className={styles.sheetSecondary}>
-            <p>{text.secondary}</p>
+             <p>{locale === "zh" ? "\u8bbe\u7f6e / \u66f4\u591a" : "SETTINGS / MORE"}</p>
             <Link className={styles.sheetRow} href={switchLocalePath(localePath(locale, pathname), otherLocale)} onClick={() => setMenuOpen(false)}>{text.language} <span>{locale === "en" ? "中文" : "EN"}</span></Link>
             <div className={styles.sheetRow}><span>{text.appearance}</span><ThemeSettings locale={locale} /></div>
             <Link className={styles.sheetAdmin} href={localePath(locale, "/demo-admin")} onClick={() => setMenuOpen(false)}>{text.admin}</Link>

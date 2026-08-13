@@ -26,7 +26,9 @@ test("主导航移除独立 Bundle 但保留 Featured 权益入口", async ({ pa
   await expect(primary.getByRole("link", { name: "Bundle", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Products" }).click();
   const menu = page.getByRole("menu", { exact: true, name: "Products" });
-  await expect(menu).not.toContainText("Future releases included");
+  await expect(menu.getByTestId("bundle-system-mini-map")).toBeVisible();
+  await expect(menu).toContainText("Future releases included");
+  await expect(menu.locator("[data-preview-fragment]")).toHaveCount(0);
 });
 
 test("Mega Menu 关闭后重开时产品摘要恢复默认", async ({ page }) => {
@@ -173,6 +175,12 @@ test("首页桌面首屏完整显示 CTA 与主 Hero", async ({ page }) => {
     const heroBox = await hero.boundingBox();
     expect((heroBox?.y ?? 0) + (heroBox?.height ?? 0)).toBeLessThanOrEqual(height);
   }
+
+  const utility = page.getByTestId("home-final-utility");
+  await expect(utility).toContainText("NEXT STEPS / USEFUL LINKS");
+  await expect(utility.getByRole("link", { name: /Preview Lab/ })).toHaveAttribute("href", "/en/preview-lab");
+  await expect(utility.getByRole("link", { name: /Support/ })).toHaveAttribute("href", "/en/orders");
+  await expect(utility.getByRole("link", { name: /Order tracking/ })).toHaveAttribute("href", "/en/orders");
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/en");
@@ -367,4 +375,28 @@ test("减弱动效偏好不阻断交互", async ({ page }) => {
   await expect(page.getByRole("menu", { exact: true, name: "Products" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("menu", { exact: true, name: "Products" })).toHaveCount(0);
+});
+
+test("mobile drawer preserves navigation hierarchy and compact appearance settings", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/en");
+  await page.getByRole("button", { name: "Open menu" }).click();
+
+  const drawer = page.getByRole("dialog", { name: "Mobile navigation" });
+  await expect(drawer.locator("header")).toContainText("Modulane");
+  await expect(drawer.getByRole("button", { name: "Close navigation" })).toBeVisible();
+  await expect(drawer.getByRole("link", { name: "Home" })).toBeVisible();
+  await expect(drawer.getByRole("link", { name: "Support" })).toHaveAttribute("href", "/en/orders");
+
+  await drawer.getByRole("button", { name: /Products/ }).click();
+  const productLinks = drawer.locator("[class*=sheetProducts] > a");
+  await expect(productLinks).toHaveCount(8);
+  await expect(productLinks.nth(0)).toContainText("Modulane All-Access Bundle");
+  await expect(productLinks.nth(1)).toContainText("Metric Dashboard");
+  await expect(productLinks.nth(6)).toContainText("Admin Workspace");
+  await expect(productLinks.nth(7)).toContainText("View all products");
+
+  const appearance = drawer.getByRole("group", { name: "Theme" });
+  await expect(appearance).toBeVisible();
+  await expect(appearance.getByRole("button")).toHaveCount(3);
 });

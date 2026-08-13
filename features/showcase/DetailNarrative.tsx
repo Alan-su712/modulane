@@ -15,7 +15,7 @@ const narratives: Record<ShowcaseSlug, Narrative> = {
 
 export function DetailNarrative({ locale, slug }: { locale: Locale; slug: ShowcaseSlug }) {
   const copy = narratives[slug][locale];
-  return <section className={styles.narrative} data-detail-narrative={showcaseIdentities[slug].detailArchitecture} data-product-identity={slug} data-testid={"detail-narrative-" + slug}>
+  return <section className={styles.narrative} data-detail-alignment="editorial-grid" data-detail-narrative={showcaseIdentities[slug].detailArchitecture} data-product-identity={slug} data-testid={"detail-narrative-" + slug}>
     <header><p>{copy.eyebrow}</p><h2>{copy.title}</h2></header>
     <div className={styles.lanes}>{copy.lanes.map(([label, body]) => <article data-narrative-lane="true" key={label}><span>{label}</span><p>{body}</p></article>)}</div>
   </section>;

@@ -1,0 +1,21 @@
+.map { display: grid; gap: 0.65rem; padding: 0.7rem; border: 1px solid var(--structure); border-radius: var(--radius-card); background: color-mix(in srgb, var(--surface-elevated) 78%, var(--signal-soft)); }
+.header { display: flex; align-items: start; justify-content: space-between; gap: 0.7rem; }
+.header p { margin: 0 0 0.2rem; color: var(--signal-hover); font: 0.58rem var(--font-mono); letter-spacing: 0.07em; text-transform: uppercase; }
+.header strong { display: block; font-size: 0.76rem; letter-spacing: -0.02em; }
+.status { display: inline-flex; align-items: center; gap: 0.3rem; color: var(--ink-muted); font: 0.56rem var(--font-mono); white-space: nowrap; }
+.status i, .module > i { display: block; width: 0.34rem; height: 0.34rem; border-radius: 50%; background: var(--signal); }
+.modules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; border: 1px solid var(--structure); background: var(--structure); }
+.module { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.4rem; min-width: 0; min-height: 3.2rem; padding: 0.45rem; background: var(--surface-elevated); }
+.module > span { color: var(--signal-hover); font: 0.55rem var(--font-mono); }
+.module div { min-width: 0; }
+.module strong, .module small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.module strong { font-size: 0.65rem; }
+.module small { margin-top: 0.15rem; color: var(--ink-muted); font: 0.52rem var(--font-mono); }
+.foundation, .benefit { display: grid; gap: 0.18rem; padding-top: 0.55rem; border-top: 1px solid var(--structure); }
+.foundation span, .benefit span { color: var(--ink-muted); font: 0.55rem var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; }
+.foundation strong, .benefit strong { font-size: 0.68rem; }
+.benefit strong { color: var(--signal-hover); }
+
+@media (max-width: 760px) {
+  .modules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
