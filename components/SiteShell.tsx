@@ -168,7 +168,10 @@ function ShellContent({ children, locale, pathname }: Props) {
                     </Link>;
                   })}
                 </div>
-                <p className={styles.indexResponse}>{hovered ? hovered.summary[locale] : text.bundleEditorial}</p>
+                <section aria-label={locale === "zh" ? "\u5f53\u524d\u6a21\u5757" : "Product in focus"} className={styles.productFocus} data-testid="product-focus">
+                  <div className={styles.productFocusHeader}><span>{locale === "zh" ? "\u5f53\u524d\u6a21\u5757" : "PRODUCT IN FOCUS"}</span>{hovered && <span>{hovered.category[locale]}</span>}</div>
+                  {hovered ? <div className={styles.productFocusContent}><div><strong>{hovered.name[locale]}</strong><p>{hovered.summary[locale]}</p></div><Link href={localePath(locale, `/products/${hovered.slug}`)} onClick={() => closeProducts()} role="menuitem">{locale === "zh" ? "\u6253\u5f00\u4ea7\u54c1" : "Open product"}<ChevronRight aria-hidden="true" size={13} /></Link></div> : <div className={styles.productFocusContent}><div><strong>{locale === "zh" ? "\u63a2\u7d22\u4e00\u5957\u4e92\u8054\u7684\u5de5\u5177\u7cfb\u7edf" : "Explore a connected toolkit"}</strong><p>{locale === "zh" ? "\u5c06\u9f20\u6807\u60ac\u505c\u6216\u7126\u70b9\u5230\u4ea7\u54c1\u4e0a\uff0c\u67e5\u770b\u5b83\u5728\u6574\u4f53\u7cfb\u7edf\u4e2d\u7684\u4f5c\u7528\u3002" : "Hover or focus a product to see its role in the system."}</p></div></div>}
+                </section>
                 <Link className={styles.viewAll} href={localePath(locale, "/products")} onClick={() => closeProducts()} role="menuitem">{text.viewAll}<ChevronRight aria-hidden="true" size={13} /></Link>
               </section>
             </motion.div>}

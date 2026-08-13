@@ -34,17 +34,17 @@ test("主导航移除独立 Bundle 但保留 Featured 权益入口", async ({ pa
 test("Mega Menu 关闭后重开时产品摘要恢复默认", async ({ page }) => {
   await page.goto("/en");
   const trigger = page.getByRole("button", { name: "Products" });
-  const response = () => page.locator("[class*=indexResponse]");
-  const defaultText = "Every product. One commercial license. Built to work together as a real toolkit.";
+  const focusPanel = () => page.getByTestId("product-focus");
+  const defaultText = "Explore a connected toolkit";
 
   // hover 一个产品后经 toggle 关闭,重开应恢复默认摘要
   await trigger.click();
-  await expect(response()).toHaveText(defaultText);
+  await expect(focusPanel()).toContainText(defaultText);
   await page.getByRole("menuitem", { name: /Metric Dashboard/ }).hover();
-  await expect(response()).not.toHaveText(defaultText);
+  await expect(focusPanel()).not.toContainText(defaultText);
   await trigger.click();
   await trigger.click();
-  await expect(response()).toHaveText(defaultText);
+  await expect(focusPanel()).toContainText(defaultText);
 });
 
 test("Products Mega Menu 在开合和分类切换时保持外层几何稳定", async ({ page }) => {
@@ -399,4 +399,68 @@ test("mobile drawer preserves navigation hierarchy and compact appearance settin
   const appearance = drawer.getByRole("group", { name: "Theme" });
   await expect(appearance).toBeVisible();
   await expect(appearance.getByRole("button")).toHaveCount(3);
+});
+
+test("mega menu closes the product list with a contextual product focus panel", async ({ page }) => {
+  await page.goto("/en");
+  await page.getByRole("button", { name: "Products" }).click();
+
+  const menu = page.getByRole("menu", { exact: true, name: "Products" });
+  const focusPanel = menu.getByTestId("product-focus");
+  await expect(focusPanel).toContainText("PRODUCT IN FOCUS");
+  await expect(focusPanel).toContainText("Explore a connected toolkit");
+  expect(await focusPanel.evaluate((node) => Number.parseFloat(getComputedStyle(node).borderTopLeftRadius))).toBeGreaterThan(0);
+  await expect(focusPanel.getByRole("menuitem", { name: "Open product" })).toHaveCount(0);
+
+  const metricRow = menu.getByRole("menuitem", { name: /Metric Dashboard/ });
+  await metricRow.hover();
+  await expect(focusPanel).toContainText("Metric Dashboard");
+  await expect(focusPanel).toContainText("Analytics UI kit");
+  await expect(focusPanel.getByRole("menuitem", { name: "Open product" })).toHaveAttribute("href", "/en/products/metric-dashboard");
+});
+
+test("metric narrative headline uses the available desktop row", async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 900 });
+  await page.goto("/en/products/metric-dashboard");
+
+  const title = page.getByTestId("detail-narrative-metric-dashboard").getByRole("heading", { level: 2 });
+  await expect(title).toHaveText("Every signal has a range, a segment, and a next action.");
+  expect(await title.evaluate((node) => {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    return range.getClientRects().length;
+  })).toBe(1);
+});
+
+test("product detail structured grids use card rounding", async ({ page }) => {
+  await page.goto("/en/products/metric-dashboard");
+
+  for (const selector of ["[class*=lanes]", "main > section[class*=section] [class*=facts]"]) {
+    const grid = page.locator(selector).first();
+    await expect(grid).toBeVisible();
+    expect(await grid.evaluate((node) => Number.parseFloat(getComputedStyle(node).borderTopLeftRadius))).toBeGreaterThan(0);
+  }
+});
+
+test("product detail lower content uses a right editorial column on desktop", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/en/products/metric-dashboard");
+
+  const overview = page.locator("main > section[class*=section]").first();
+  const desktopColumns = await overview.evaluate((section) => {
+    const heading = section.children[0].getBoundingClientRect();
+    const content = section.children[1].getBoundingClientRect();
+    return { headingX: heading.x, contentX: content.x };
+  });
+  expect(desktopColumns.contentX).toBeGreaterThan(desktopColumns.headingX + 1);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  const mobileColumns = await overview.evaluate((section) => {
+    const heading = section.children[0].getBoundingClientRect();
+    const content = section.children[1].getBoundingClientRect();
+    return { headingX: heading.x, contentX: content.x, overflow: document.documentElement.scrollWidth > window.innerWidth };
+  });
+  expect(Math.abs(mobileColumns.contentX - mobileColumns.headingX)).toBeLessThanOrEqual(1);
+  expect(mobileColumns.overflow).toBe(false);
 });

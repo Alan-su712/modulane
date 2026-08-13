@@ -67,7 +67,15 @@
 .indexDescriptor { color: var(--ink-muted); font-size: 0.7rem; }
 .indexArrow { color: var(--ink-muted); transition: transform var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease); }
 .indexRow:hover .indexArrow { transform: translateX(2px); color: var(--signal-hover); }
-.indexResponse { min-height: 1.4rem; margin: 0.35rem 0.5rem 0.1rem; color: var(--ink-muted); font-size: 0.7rem; line-height: 1.4; }
+.productFocus { display: flex; flex: 1; flex-direction: column; justify-content: space-between; gap: 1rem; min-height: 9rem; margin-top: 1rem; padding: 1rem 0.5rem; border: 1px solid var(--structure); border-radius: var(--radius-card); background: linear-gradient(135deg, color-mix(in srgb, var(--signal-soft) 42%, transparent), transparent 72%); }
+.productFocusHeader { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; color: var(--signal-hover); font: 0.6rem var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.productFocusHeader span:last-child { max-width: 14rem; color: var(--ink-muted); text-align: right; }
+.productFocusContent { display: flex; justify-content: space-between; align-items: end; gap: 1rem; min-height: 5rem; }
+.productFocusContent > div { min-width: 0; }
+.productFocusContent strong { display: block; max-width: 22ch; font-size: 1.35rem; line-height: 1.05; letter-spacing: -0.035em; }
+.productFocusContent p { max-width: 34ch; margin: 0.5rem 0 0; color: var(--ink-muted); font-size: 0.78rem; line-height: 1.5; }
+.productFocusContent a { display: inline-flex; align-items: center; gap: 0.25rem; align-self: end; flex: 0 0 auto; color: var(--signal-hover); font-size: 0.74rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.productFocusContent a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .viewAll { display: inline-flex; align-items: center; gap: 0.3rem; margin-top: auto; padding: 0.45rem 0.5rem; color: var(--ink); font-size: 0.74rem; text-decoration: none; }
 .viewAll:hover { color: var(--signal-hover); }
 .tools { display: flex; justify-content: end; align-items: center; gap: 0.8rem; }
