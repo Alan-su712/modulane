@@ -1,10 +1,14 @@
 import type { ProductSlug } from "../../lib/catalog/types";
+import { bundleSlug, getBundleRecommendation } from "./bundle-recommendation";
+
+export { bundleSlug } from "./bundle-recommendation";
 
 export type CartNotice = "included-in-all-access" | null;
 
 export type CartFeedback =
   | { kind: "added"; slug: ProductSlug }
   | { kind: "bundle-replaced"; previousItems: ProductSlug[] }
+  | { kind: "bundle-switched"; previousItems: ProductSlug[] }
   | { kind: "included-in-all-access"; slug: ProductSlug }
   | { kind: "already-in-cart"; slug: ProductSlug }
   | null;
@@ -13,20 +17,20 @@ export type CartState = {
   items: ProductSlug[];
   notice: CartNotice;
   feedback: CartFeedback;
+  hydrated: boolean;
   undoItems: ProductSlug[] | null;
 };
 
 export type CartAction =
   | { type: "add"; slug: ProductSlug }
+  | { type: "switch-to-bundle" }
   | { type: "remove"; slug: ProductSlug }
   | { type: "hydrate"; items: ProductSlug[] }
   | { type: "clear-notice" }
   | { type: "clear-feedback" }
   | { type: "undo" };
 
-export const bundleSlug: ProductSlug = "all-access-bundle";
-
-export const initialCartState: CartState = { items: [], notice: null, feedback: null, undoItems: null };
+export const initialCartState: CartState = { items: [], notice: null, feedback: null, hydrated: false, undoItems: null };
 
 export function cartReducer(state: CartState, action: CartAction): CartState {
   if (action.type === "clear-notice") {
@@ -39,15 +43,20 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
 
   if (action.type === "undo") {
     if (!state.undoItems) return state;
-    return { items: state.undoItems, notice: null, feedback: null, undoItems: null };
+    return { items: state.undoItems, notice: null, feedback: null, hydrated: state.hydrated, undoItems: null };
   }
 
   if (action.type === "hydrate") {
-    return { items: action.items, notice: null, feedback: null, undoItems: null };
+    return { items: action.items, notice: null, feedback: null, hydrated: true, undoItems: null };
   }
 
   if (action.type === "remove") {
-    return { items: state.items.filter((item) => item !== action.slug), notice: null, feedback: null, undoItems: null };
+    return { items: state.items.filter((item) => item !== action.slug), notice: null, feedback: null, hydrated: state.hydrated, undoItems: null };
+  }
+
+  if (action.type === "switch-to-bundle") {
+    if (!getBundleRecommendation(state.items)) return state;
+    return { items: [bundleSlug], notice: null, feedback: { kind: "bundle-switched", previousItems: [...state.items] }, hydrated: state.hydrated, undoItems: [...state.items] };
   }
 
   if (action.slug === bundleSlug && state.items.includes(bundleSlug)) {
@@ -60,6 +69,7 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
       items: [bundleSlug],
       notice: null,
       feedback: previousItems.length ? { kind: "bundle-replaced", previousItems } : { kind: "added", slug: bundleSlug },
+      hydrated: state.hydrated,
       undoItems: state.items,
     };
   }
@@ -72,5 +82,5 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
     return { ...state, notice: null, feedback: { kind: "already-in-cart", slug: action.slug }, undoItems: null };
   }
 
-  return { items: [...state.items, action.slug], notice: null, feedback: { kind: "added", slug: action.slug }, undoItems: state.items };
+  return { items: [...state.items, action.slug], notice: null, feedback: { kind: "added", slug: action.slug }, hydrated: state.hydrated, undoItems: state.items };
 }

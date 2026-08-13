@@ -57,4 +57,12 @@ describe("购物车反馈提示", () => {
     vi.advanceTimersByTime(1);
     expect(onClose).toHaveBeenCalledOnce();
   });
+
+  it("显示主动切换计划通的反馈并保留撤销", () => {
+    render(<CartToast feedback={{ kind: "bundle-switched", previousItems: ["metric-dashboard"] }} locale="en" onClose={vi.fn()} onOpenCart={vi.fn()} onUndo={vi.fn()} />);
+
+    expect(screen.getByRole("status")).toHaveTextContent("Switched to All-Access Bundle");
+    expect(screen.getByRole("status")).toHaveTextContent("Modulane All-Access Bundle");
+    expect(screen.getByRole("button", { name: "Undo" })).toBeInTheDocument();
+  });
 });

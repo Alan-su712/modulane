@@ -1,0 +1,50 @@
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+
+import { CartProvider, useCart } from "../cart/CartProvider";
+import { ReviewOrder } from "./ReviewOrder";
+
+const individualSlugs = ["saas-launch-kit", "metric-dashboard", "ai-startup-kit", "developer-tool-kit", "fintech-launch", "admin-workspace"] as const;
+
+function CartSeed() {
+  const { add } = useCart();
+  return <div>{individualSlugs.map((slug) => <button key={slug} onClick={() => add(slug)} type="button">Seed {slug}</button>)}</div>;
+}
+
+function renderReview() {
+  return render(<CartProvider><CartSeed /><ReviewOrder locale="en" /></CartProvider>);
+}
+
+async function seedAllProducts() {
+  for (const slug of individualSlugs) fireEvent.click(screen.getByRole("button", { name: `Seed ${slug}` }));
+  await waitFor(() => expect(screen.getByText("6 items")).toBeInTheDocument());
+}
+
+afterEach(() => {
+  cleanup();
+  window.localStorage.clear();
+});
+
+describe("Review Order 计划通推荐", () => {
+  it("六个单品继续结算时显示克制推荐", async () => {
+    renderReview();
+    await seedAllProducts();
+
+    expect(screen.getByTestId("bundle-recommendation")).toBeInTheDocument();
+    expect(within(screen.getByTestId("bundle-recommendation")).getByText("$414")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Keep individual products" }));
+    expect(screen.queryByTestId("bundle-recommendation")).not.toBeInTheDocument();
+    expect(screen.getByText("6 items")).toBeInTheDocument();
+  });
+
+  it("主动切换后 Review Order 只保留一个计划通商品", async () => {
+    renderReview();
+    await seedAllProducts();
+
+    fireEvent.click(screen.getByRole("button", { name: "Switch to All-Access Bundle" }));
+
+    await waitFor(() => expect(screen.getByText("1 item")).toBeInTheDocument());
+    expect(screen.queryByTestId("bundle-recommendation")).not.toBeInTheDocument();
+    expect(screen.getByText("Modulane All-Access Bundle")).toBeInTheDocument();
+  });
+});

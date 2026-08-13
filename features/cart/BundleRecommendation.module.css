@@ -1,0 +1,8 @@
+.recommendation { display: grid; gap: 0.7rem; margin-top: 1.25rem; padding: 1.2rem; border: 1px solid var(--structure); border-radius: var(--radius-card); background: color-mix(in srgb, var(--signal-soft) 42%, var(--surface-1)); box-shadow: 0 0.8rem 2rem rgb(27 33 30 / 6%); }
+.compact { margin-top: 1.5rem; padding: 1rem; border-radius: 1rem; background: color-mix(in srgb, var(--surface-2) 72%, var(--surface-elevated)); box-shadow: none; }
+.eyebrow { margin: 0; color: var(--signal-hover); font: 0.64rem/1.4 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.recommendation h3 { margin: 0; max-width: 28ch; font-size: 1.05rem; letter-spacing: -0.035em; }
+.body { margin: 0; color: var(--ink-muted); font-size: 0.78rem; line-height: 1.55; }
+.comparison { display: grid; gap: 0; margin: 0.3rem 0 0; border-top: 1px solid var(--structure); }.comparison div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.48rem 0; border-bottom: 1px solid var(--structure); }.comparison dt { color: var(--ink-muted); font-size: 0.74rem; }.comparison dd { margin: 0; color: var(--ink); font: 0.78rem var(--font-mono); }
+.actions { display: grid; gap: 0.5rem; margin-top: 0.25rem; }.actions button { min-height: 2.65rem; padding: 0.65rem 0.8rem; border-radius: var(--radius-control); font: 600 0.76rem var(--font-sans); cursor: pointer; }.primary { border: 1px solid var(--signal); background: var(--signal); color: var(--canvas); }.primary:hover { background: var(--signal-hover); }.secondary { border: 1px solid var(--structure-strong); background: transparent; color: var(--ink); }.secondary:hover { background: var(--surface-2); }
+@media (prefers-reduced-motion: reduce) { .actions button { transition: none; } }

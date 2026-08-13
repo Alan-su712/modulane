@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import { products } from "../../lib/catalog/products";
 import { cartReducer, initialCartState } from "./cart-reducer";
+
+const individualSlugs = products.filter((product) => product.kind === "single").map((product) => product.slug);
 
 describe("购物车规则", () => {
   it("加入全套组合时移除已选单品", () => {
@@ -48,5 +51,14 @@ describe("购物车规则", () => {
     const undone = cartReducer(added, { type: "undo" } as never);
 
     expect(undone.items).toEqual([]);
+  });
+
+  it("用单一 action 原子切换六个单品为计划通", () => {
+    const fullSet = individualSlugs.reduce((state, slug) => cartReducer(state, { type: "add", slug }), initialCartState);
+    const switched = cartReducer(fullSet, { type: "switch-to-bundle" });
+
+    expect(switched.items).toEqual(["all-access-bundle"]);
+    expect(switched.feedback).toEqual({ kind: "bundle-switched", previousItems: individualSlugs });
+    expect(switched.undoItems).toEqual(individualSlugs);
   });
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useReducer, useRef } from "react";
+import { createContext, useContext, useEffect, useMemo, useReducer } from "react";
 
 import { products } from "../../lib/catalog/products";
 import type { ProductSlug } from "../../lib/catalog/types";
@@ -13,9 +13,10 @@ type CartContextValue = {
   notice: "included-in-all-access" | null;
   feedback: import("./cart-reducer").CartFeedback;
   add: (slug: ProductSlug) => void;
+  switchToBundle: () => void;
   remove: (slug: ProductSlug) => void;
   clearNotice: () => void;
-  clearFeedback: () => void;
+    clearFeedback: () => void;
   undo: () => void;
 };
 
@@ -23,7 +24,6 @@ const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [state, dispatch] = useReducer(cartReducer, initialCartState);
-  const ready = useRef(false);
 
   const dispatchCartAction = (action: CartAction) => {
     if (action.type === "add") {
@@ -36,12 +36,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     dispatch({ type: "hydrate", items: parseStoredCart(window.localStorage.getItem("modulane-cart")) });
-    ready.current = true;
   }, []);
 
   useEffect(() => {
-    if (ready.current) window.localStorage.setItem("modulane-cart", serialiseCart(state.items));
-  }, [state.items]);
+    if (state.hydrated) window.localStorage.setItem("modulane-cart", serialiseCart(state.items));
+  }, [state.hydrated, state.items]);
 
   const value = useMemo<CartContextValue>(() => ({
     items: state.items,
@@ -49,6 +48,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     notice: state.notice,
     feedback: state.feedback,
     add: (slug) => dispatchCartAction({ type: "add", slug }),
+    switchToBundle: () => dispatch({ type: "switch-to-bundle" }),
     remove: (slug) => dispatchCartAction({ type: "remove", slug }),
     clearNotice: () => dispatch({ type: "clear-notice" }),
     clearFeedback: () => dispatch({ type: "clear-feedback" }),

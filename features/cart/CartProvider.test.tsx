@@ -8,6 +8,24 @@ function Harness() {
   return <><button onClick={() => add("metric-dashboard")} type="button">Add metric</button><output data-testid="cart-count">{items.length}</output><output data-testid="cart-feedback">{feedback?.kind ?? "none"}</output></>;
 }
 
+function BundleHarness() {
+  const { add, feedback, items, switchToBundle, total } = useCart();
+  const products = ["saas-launch-kit", "metric-dashboard", "ai-startup-kit", "developer-tool-kit", "fintech-launch", "admin-workspace"] as const;
+  return <>
+    {products.map((slug) => <button key={slug} onClick={() => add(slug)} type="button">Add {slug}</button>)}
+    <button onClick={switchToBundle} type="button">Switch bundle</button>
+    <output data-testid="cart-count">{items.length}</output>
+    <output data-testid="bundle-items">{items.join(",")}</output>
+    <output data-testid="bundle-total">{total}</output>
+    <output data-testid="bundle-feedback">{feedback?.kind ?? "none"}</output>
+  </>;
+}
+
+function HydrationHarness() {
+  const { items, total } = useCart();
+  return <><output data-testid="hydrated-items">{items.join(",")}</output><output data-testid="hydrated-total">{total}</output></>;
+}
+
 afterEach(() => {
   cleanup();
   window.localStorage.clear();
@@ -23,5 +41,27 @@ describe("CartProvider 重复加购", () => {
 
     await waitFor(() => expect(screen.getByTestId("cart-count")).toHaveTextContent("1"));
     expect(screen.getByTestId("cart-feedback")).toHaveTextContent("already-in-cart");
+  });
+
+  it("切换计划通只产生一个最终购物车状态并持久化 Bundle", async () => {
+    render(<CartProvider><BundleHarness /></CartProvider>);
+    await waitFor(() => expect(screen.getByTestId("cart-count")).toHaveTextContent("0"));
+
+    for (const slug of ["saas-launch-kit", "metric-dashboard", "ai-startup-kit", "developer-tool-kit", "fintech-launch", "admin-workspace"]) {
+      fireEvent.click(screen.getByRole("button", { name: `Add ${slug}` }));
+    }
+
+    fireEvent.click(screen.getByRole("button", { name: "Switch bundle" }));
+
+    await waitFor(() => expect(screen.getByTestId("bundle-items")).toHaveTextContent("all-access-bundle"));
+    expect(screen.getByTestId("bundle-items")).toHaveTextContent(/^all-access-bundle$/);
+    expect(screen.getByTestId("bundle-total")).toHaveTextContent("249");
+    expect(screen.getByTestId("bundle-feedback")).toHaveTextContent("bundle-switched");
+    expect(window.localStorage.getItem("modulane-cart")).toContain("all-access-bundle");
+
+    cleanup();
+    render(<CartProvider><HydrationHarness /></CartProvider>);
+    await waitFor(() => expect(screen.getByTestId("hydrated-items")).toHaveTextContent("all-access-bundle"));
+    expect(screen.getByTestId("hydrated-total")).toHaveTextContent("249");
   });
 });
