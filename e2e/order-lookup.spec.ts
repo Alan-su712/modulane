@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("Order Lookup only accepts a complete public reference", async ({ page }) => {
   await page.goto("/en/orders");
 
-  const lookup = page.getByRole("region", { name: "Order lookup" });
+  const lookup = page.getByRole("region", { name: "Support" });
   await expect(lookup.getByRole("textbox", { name: "Order reference" })).toBeVisible();
 
   await lookup.getByRole("textbox", { name: "Order reference" }).fill("ord_");
@@ -24,11 +24,34 @@ test("missing public references keep the existing not-found presentation", async
 test("desktop and mobile primary navigation use the final order", async ({ page }) => {
   await page.goto("/en");
   const primary = page.getByRole("navigation", { name: "Primary navigation" });
-  expect(await primary.getByRole("link").evaluateAll((links) => links.map((link) => link.textContent?.trim()))).toEqual(["Home", "Preview Lab", "License", "Order Lookup"]);
+  expect(await primary.getByRole("link").evaluateAll((links) => links.map((link) => link.textContent?.trim()))).toEqual(["Home", "Preview Lab", "License", "Support"]);
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/en");
   await page.getByRole("button", { name: "Open menu" }).click();
   const mobile = page.getByRole("dialog", { name: "Mobile navigation" });
-  expect(await mobile.locator("[class*='sheetPrimary']").getByRole("link").evaluateAll((links) => links.map((link) => link.textContent?.trim()))).toEqual(["Home", "Preview Lab", "License", "Order Lookup"]);
+  expect(await mobile.locator("[class*='sheetPrimary']").getByRole("link").evaluateAll((links) => links.map((link) => link.textContent?.trim()))).toEqual(["Home", "Preview Lab", "License", "Support"]);
+});
+test("support naming, one-line heading, and all-access benefit placement", async ({ page }) => {
+  for (const [locale, supportName] of [["en", "Support"], ["zh", "支持查询"]] as const) {
+    await page.goto(`/${locale}/orders`);
+    const support = page.getByRole("region", { name: supportName });
+    await expect(support).toBeVisible();
+    const headingMetrics = await page.locator("#lookup-steps-heading").evaluate((element) => ({
+      lineCount: Math.round(element.scrollHeight / parseFloat(getComputedStyle(element).lineHeight)),
+      whiteSpace: getComputedStyle(element).whiteSpace,
+    }));
+    expect(headingMetrics).toEqual({ lineCount: 1, whiteSpace: "nowrap" });
+  }
+
+  for (const [locale, benefitName] of [["en", "All-Access benefits"], ["zh", "计划通权益"]] as const) {
+    await page.goto(`/${locale}/products/all-access`);
+    const benefits = page.getByRole("complementary", { name: benefitName });
+    await expect(benefits).toBeVisible();
+    const lastProduct = await page.locator("[class*=includedItem]").nth(5).boundingBox();
+    const benefitBox = await benefits.boundingBox();
+    expect(lastProduct).not.toBeNull();
+    expect(benefitBox).not.toBeNull();
+    expect(benefitBox!.x).toBeGreaterThan(lastProduct!.x);
+  }
 });

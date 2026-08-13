@@ -26,11 +26,7 @@ test("主导航移除独立 Bundle 但保留 Featured 权益入口", async ({ pa
   await expect(primary.getByRole("link", { name: "Bundle", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Products" }).click();
   const menu = page.getByRole("menu", { exact: true, name: "Products" });
-  await expect(menu).toContainText("Future releases included");
-  await expect(menu).toContainText("All future Modulane products, product updates, and maintenance releases are included at no additional charge.");
-  await expect(menu).toContainText("Future products");
-  await expect(menu).toContainText("Product updates");
-  await expect(menu).toContainText("Maintenance releases");
+  await expect(menu).not.toContainText("Future releases included");
 });
 
 test("Mega Menu 关闭后重开时产品摘要恢复默认", async ({ page }) => {
@@ -98,11 +94,6 @@ test("中文 Products 菜单使用本地化产品显示名", async ({ page }) =>
   await expect(menu.getByRole("menuitem", { name: "开发者工具套件" })).toBeVisible();
   await expect(menu.getByRole("menuitem", { name: "后台工作台" })).toBeVisible();
   await expect(menu.getByRole("menuitem", { name: "金融科技发布模板" })).toBeVisible();
-  await expect(menu).toContainText("未来产品与更新，均已包含");
-  await expect(menu).toContainText("计划通用户可持续获取 Modulane 后续新增产品、产品更新与维护版本，无需额外付费。");
-  await expect(menu).toContainText("未来新增产品");
-  await expect(menu).toContainText("产品功能更新");
-  await expect(menu).toContainText("维护与修复版本");
 });
 
 test("产品菜单按 Featured 与真实分类组织桌面与移动入口", async ({ page }) => {

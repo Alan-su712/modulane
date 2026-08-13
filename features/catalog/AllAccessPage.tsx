@@ -58,7 +58,12 @@ export function AllAccessPage({ locale }: { locale: Locale }) {
         <h3>{item.name[locale]}</h3>
         <span>{item.summary[locale]}</span>
         <em>${item.price}</em>
-      </Link>)}</div>
+      </Link>)}<aside aria-label={zh ? "\u8ba1\u5212\u901a\u6743\u76ca" : "All-Access benefits"} className={styles.benefitsItem}>
+        <p className={styles.eyebrow}>{zh ? "\u8ba1\u5212\u901a\u6743\u76ca" : "ALL-ACCESS BENEFITS"}</p>
+        <h3>{zh ? "\u672a\u6765\u4ea7\u54c1\u4e0e\u66f4\u65b0\uff0c\u5747\u5df2\u5305\u542b" : "Future releases included"}</h3>
+        <span>{zh ? "\u8ba1\u5212\u901a\u7528\u6237\u53ef\u6301\u7eed\u83b7\u53d6 Modulane \u540e\u7eed\u65b0\u589e\u4ea7\u54c1\u3001\u4ea7\u54c1\u66f4\u65b0\u4e0e\u7ef4\u62a4\u7248\u672c\uff0c\u65e0\u9700\u989d\u5916\u4ed8\u8d39\u3002" : "All future Modulane products, product updates, and maintenance releases are included at no additional charge."}</span>
+        <div className={styles.benefitRows}><span>{zh ? "\u672a\u6765\u65b0\u589e\u4ea7\u54c1" : "Future products"}</span><span>{zh ? "\u4ea7\u54c1\u529f\u80fd\u66f4\u65b0" : "Product updates"}</span><span>{zh ? "\u7ef4\u62a4\u4e0e\u4fee\u590d\u7248\u672c" : "Maintenance releases"}</span></div>
+      </aside></div>
     </section>
 
     {/* What the bundle covers */}

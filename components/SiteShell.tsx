@@ -20,8 +20,8 @@ import styles from "./SiteShell.module.css";
 type Props = { children: React.ReactNode; locale: Locale; pathname?: string };
 
 const copy = {
-  en: { home: "Home", products: "Products", bundleName: "Modulane All-Access Bundle", bundleEyebrow: "The complete system", bundleEditorial: "Every product. One commercial license. Built to work together as a real toolkit.", bundleNote: "6 products · $249", futureHeading: "Future releases included", futureBody: "All future Modulane products, product updates, and maintenance releases are included at no additional charge.", futureProducts: "Future products", productUpdates: "Product updates", maintenanceReleases: "Maintenance releases", recommended: "Featured", all: "All products", viewAll: "View all products", templates: "Website templates", kits: "UI kits", dashboards: "Dashboards", aiStartup: "AI & Startup", developerTools: "Developer Tools", productivity: "Productivity", fintech: "Fintech", preview: "Preview Lab", license: "License", admin: "Demo Admin", menu: "Open menu", close: "Close menu", closeNavigation: "Close navigation", cart: "Cart", openCart: "Open cart", language: "Language", appearance: "Appearance", theme: "Theme", secondary: "More", productCount: "products", footer: "Digital building blocks for modern product teams." },
-  zh: { home: "首页", products: "产品", bundleName: "计划通", bundleEyebrow: "完整系统", bundleEditorial: "全部产品。一份商业授权。作为一个真实工具箱协同工作。", bundleNote: "6 个产品 · $249", futureHeading: "未来产品与更新，均已包含", futureBody: "计划通用户可持续获取 Modulane 后续新增产品、产品更新与维护版本，无需额外付费。", futureProducts: "未来新增产品", productUpdates: "产品功能更新", maintenanceReleases: "维护与修复版本", recommended: "精选", all: "全部产品", viewAll: "查看全部产品", templates: "网站模板", kits: "UI 套件", dashboards: "数据面板", aiStartup: "AI 与创业", developerTools: "开发者工具", productivity: "效率工具", fintech: "金融科技", preview: "预览实验室", license: "授权说明", admin: "演示后台", menu: "打开菜单", close: "关闭菜单", closeNavigation: "关闭导航", cart: "购物车", openCart: "打开购物车", language: "语言", appearance: "外观", theme: "主题", secondary: "更多", productCount: "个产品", footer: "为现代产品团队打造的数字构建模块。" },
+  en: { home: "Home", products: "Products", bundleName: "Modulane All-Access Bundle", bundleEyebrow: "The complete system", bundleEditorial: "Every product. One commercial license. Built to work together as a real toolkit.", bundleNote: "6 products · $249", recommended: "Featured", all: "All products", viewAll: "View all products", templates: "Website templates", kits: "UI kits", dashboards: "Dashboards", aiStartup: "AI & Startup", developerTools: "Developer Tools", productivity: "Productivity", fintech: "Fintech", preview: "Preview Lab", license: "License", admin: "Demo Admin", menu: "Open menu", close: "Close menu", closeNavigation: "Close navigation", cart: "Cart", openCart: "Open cart", language: "Language", appearance: "Appearance", theme: "Theme", secondary: "More", productCount: "products", footer: "Digital building blocks for modern product teams." },
+  zh: { home: "首页", products: "产品", bundleName: "计划通", bundleEyebrow: "完整系统", bundleEditorial: "全部产品。一份商业授权。作为一个真实工具箱协同工作。", bundleNote: "6 个产品 · $249", recommended: "精选", all: "全部产品", viewAll: "查看全部产品", templates: "网站模板", kits: "UI 套件", dashboards: "数据面板", aiStartup: "AI 与创业", developerTools: "开发者工具", productivity: "效率工具", fintech: "金融科技", preview: "预览实验室", license: "授权说明", admin: "演示后台", menu: "打开菜单", close: "关闭菜单", closeNavigation: "关闭导航", cart: "购物车", openCart: "打开购物车", language: "语言", appearance: "外观", theme: "主题", secondary: "更多", productCount: "个产品", footer: "为现代产品团队打造的数字构建模块。" },
 } as const;
 
 const menuIndex = [
@@ -168,12 +168,6 @@ function ShellContent({ children, locale, pathname }: Props) {
                     </Link>;
                   })}
                 </div>
-                <div className={styles.entitlement}>
-                  <p className={styles.entitlementEyebrow}>{locale === "zh" ? "\u8ba1\u5212\u901a\u6743\u76ca" : "ALL-ACCESS BENEFITS"}</p>
-                  <p className={styles.entitlementHeading}>{text.futureHeading}</p>
-                  <p className={styles.entitlementBody}>{text.futureBody}</p>
-                  <div className={styles.entitlementRows}><span>{text.futureProducts}</span><span>{text.productUpdates}</span><span>{text.maintenanceReleases}</span></div>
-                </div>
                 <p className={styles.indexResponse}>{hovered ? hovered.summary[locale] : text.bundleEditorial}</p>
                 <Link className={styles.viewAll} href={localePath(locale, "/products")} onClick={() => closeProducts()} role="menuitem">{text.viewAll}<ChevronRight aria-hidden="true" size={13} /></Link>
               </section>
@@ -182,7 +176,7 @@ function ShellContent({ children, locale, pathname }: Props) {
         </div>
         <Link href={localePath(locale, "/preview-lab")}>{text.preview}</Link>
         <Link href={localePath(locale, "/license")}>{text.license}</Link>
-        <Link href={localePath(locale, "/orders")}>{locale === "zh" ? "\u8ba2\u5355\u67e5\u8be2" : "Order Lookup"}</Link>
+        <Link href={localePath(locale, "/orders")}>{locale === "zh" ? "\u652f\u6301\u67e5\u8be2" : "Support"}</Link>
       </nav>
       <div className={styles.tools}><Link href={switchLocalePath(localePath(locale, pathname), otherLocale)}>{locale === "en" ? "中文" : "EN"}</Link><ThemeShortcut locale={locale} /><button aria-label={text.openCart} onClick={() => setCartOpen(true)} ref={cartRef} type="button"><ShoppingBag aria-hidden="true" size={16} /><span>{text.cart}</span><AnimatePresence initial={false} mode="popLayout"><motion.b animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.65 }} initial={{ opacity: 0, scale: 0.65 }} key={items.length} transition={getMotionPreset("control", reduceMotion)}>{items.length}</motion.b></AnimatePresence></button><button aria-label={menuOpen ? text.close : text.menu} className={styles.menuButton} onClick={() => setMenuOpen((value) => !value)} ref={menuButtonRef} type="button">{menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}</button></div>
     </div></header>
@@ -203,7 +197,7 @@ function ShellContent({ children, locale, pathname }: Props) {
             </AnimatePresence>
             <Link className={styles.sheetRow} href={localePath(locale, "/preview-lab")} onClick={() => setMenuOpen(false)}>{text.preview}</Link>
             <Link className={styles.sheetRow} href={localePath(locale, "/license")} onClick={() => setMenuOpen(false)}>{text.license}</Link>
-            <Link className={styles.sheetRow} href={localePath(locale, "/orders")} onClick={() => setMenuOpen(false)}>{locale === "zh" ? "\u8ba2\u5355\u67e5\u8be2" : "Order Lookup"}</Link>
+            <Link className={styles.sheetRow} href={localePath(locale, "/orders")} onClick={() => setMenuOpen(false)}>{locale === "zh" ? "\u652f\u6301\u67e5\u8be2" : "Support"}</Link>
           </div>
           <div className={styles.sheetSecondary}>
             <p>{text.secondary}</p>
@@ -216,7 +210,7 @@ function ShellContent({ children, locale, pathname }: Props) {
     </AnimatePresence>
 
     {children}
-    <footer className={styles.footer}><div><strong>Modulane</strong><p>{text.footer}</p></div><div><p>{text.products}</p><Link href={localePath(locale, "/products")}>{text.all}</Link><Link href={localePath(locale, "/products/templates")}>{text.templates}</Link><Link href={localePath(locale, "/products/ui-kits")}>{text.kits}</Link></div><div><p>{locale === "en" ? "Explore" : "探索"}</p><Link href={localePath(locale, "/preview-lab")}>{text.preview}</Link><Link href={localePath(locale, "/license")}>{text.license}</Link><Link href={localePath(locale, "/orders")}>{locale === "zh" ? "\u8ba2\u5355\u67e5\u8be2" : "Order Lookup"}</Link><Link href={localePath(locale, "/demo-admin")}>{text.admin}</Link></div></footer>
+    <footer className={styles.footer}><div><strong>Modulane</strong><p>{text.footer}</p></div><div><p>{text.products}</p><Link href={localePath(locale, "/products")}>{text.all}</Link><Link href={localePath(locale, "/products/templates")}>{text.templates}</Link><Link href={localePath(locale, "/products/ui-kits")}>{text.kits}</Link></div><div><p>{locale === "en" ? "Explore" : "探索"}</p><Link href={localePath(locale, "/preview-lab")}>{text.preview}</Link><Link href={localePath(locale, "/license")}>{text.license}</Link><Link href={localePath(locale, "/orders")}>{locale === "zh" ? "\u652f\u6301\u67e5\u8be2" : "Support"}</Link><Link href={localePath(locale, "/demo-admin")}>{text.admin}</Link></div></footer>
     <CartDrawer locale={locale} onClose={() => setCartOpen(false)} open={cartOpen} returnFocusRef={cartRef} />
     <AnimatePresence mode="popLayout">{feedback && <CartToast feedback={feedback} key="cart-toast" locale={locale} onClose={clearFeedback} onOpenCart={() => { clearFeedback(); setCartOpen(true); }} onUndo={undo} />}</AnimatePresence>
   </>;

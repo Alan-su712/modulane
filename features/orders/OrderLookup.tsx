@@ -29,7 +29,7 @@ export function OrderLookup({ locale }: { locale: Locale }) {
 
   return <main className={styles.page}>
     <header className={styles.header}>
-      <p className={styles.eyebrow}>{zh ? "\u8ba2\u5355\u8ffd\u8e2a" : "ORDER TRACKING"}</p>
+      <p className={styles.eyebrow}>{zh ? "\u652f\u6301\u67e5\u8be2" : "SUPPORT"}</p>
       <h1>{zh ? "\u67e5\u8be2\u4f60\u7684\u8ba2\u5355" : "Find your order"}</h1>
       <p className={styles.intro}>{zh ? "\u8f93\u5165\u4ed8\u6b3e\u5b8c\u6210\u9875\u6216\u786e\u8ba4\u90ae\u4ef6\u4e2d\u7684\u8ba2\u5355\u516c\u5f00\u7f16\u53f7\uff0c\u5373\u53ef\u67e5\u770b\u4ed8\u6b3e\u548c\u4ea4\u4ed8\u8fdb\u5ea6\u3002" : "Enter the public order reference from your payment success page or confirmation email to view payment and delivery status."}</p>
     </header>
@@ -45,8 +45,8 @@ export function OrderLookup({ locale }: { locale: Locale }) {
         </ol>
       </section>
 
-      <section aria-label={zh ? "\u8ba2\u5355\u67e5\u8be2" : "Order lookup"} className={styles.panel}>
-        <p className={styles.eyebrow}>{zh ? "\u8ba2\u5355\u67e5\u8be2" : "ORDER LOOKUP"}</p>
+      <section aria-label={zh ? "\u652f\u6301\u67e5\u8be2" : "Support"} className={styles.panel}>
+        <p className={styles.eyebrow}>{zh ? "\u652f\u6301\u67e5\u8be2" : "SUPPORT"}</p>
         <form onSubmit={submit}>
           <label htmlFor="order-reference">{zh ? "\u8ba2\u5355\u516c\u5f00\u7f16\u53f7" : "Order reference"}</label>
           <input aria-describedby={invalid ? "lookup-error" : "lookup-helper"} aria-invalid={invalid} autoComplete="off" id="order-reference" onChange={(event) => { setReference(event.target.value); if (invalid) setInvalid(false); }} placeholder="ord_..." spellCheck={false} value={reference} />
