@@ -48,10 +48,40 @@ test("support naming, one-line heading, and all-access benefit placement", async
     await page.goto(`/${locale}/products/all-access`);
     const benefits = page.getByRole("complementary", { name: benefitName });
     await expect(benefits).toBeVisible();
+    const benefitBoxStyle = await benefits.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        borderRadius: style.borderRadius,
+        borders: [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth],
+      };
+    });
+    expect(benefitBoxStyle.borderRadius).not.toBe("0px");
+    expect(benefitBoxStyle.borders).toEqual(["1px", "1px", "1px", "1px"]);
+    const benefitHeading = benefits.locator("h3");
+    await expect(benefitHeading).toHaveCSS("white-space", "nowrap");
+    const headingMetrics = await benefitHeading.evaluate((element) => ({
+      lineCount: Math.round(element.scrollHeight / parseFloat(getComputedStyle(element).lineHeight)),
+      fits: element.scrollWidth <= element.clientWidth,
+    }));
+    expect(headingMetrics).toEqual({ lineCount: 1, fits: true });
     const lastProduct = await page.locator("[class*=includedItem]").nth(5).boundingBox();
     const benefitBox = await benefits.boundingBox();
     expect(lastProduct).not.toBeNull();
     expect(benefitBox).not.toBeNull();
     expect(benefitBox!.x).toBeGreaterThan(lastProduct!.x);
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const locale of ["en", "zh"] as const) {
+    await page.goto("/" + locale + "/products/all-access");
+    const benefits = page.locator("[class*=benefitsItem]");
+    await expect(benefits).toBeVisible();
+    const benefitHeading = benefits.locator("h3");
+    const headingMetrics = await benefitHeading.evaluate((element) => ({
+      lineCount: Math.round(element.scrollHeight / parseFloat(getComputedStyle(element).lineHeight)),
+      fits: element.scrollWidth <= element.clientWidth,
+    }));
+    expect(headingMetrics).toEqual({ lineCount: 1, fits: true });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   }
 });

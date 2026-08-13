@@ -28,8 +28,8 @@
 .includedItem h3 { margin: 0; font-size: 1.1rem; letter-spacing: -0.03em; }
 .includedItem span { color: var(--ink-muted); font-size: 0.78rem; line-height: 1.5; }
 .includedItem em { font: 0.8rem var(--font-mono); font-style: normal; color: var(--ink); }
-.benefitsItem { display: grid; grid-column: span 2; align-content: end; gap: 0.55rem; min-height: 100%; padding: 1.2rem; border-top: 1px solid var(--structure-strong); background: var(--surface-1); }
-.benefitsItem h3 { max-width: 18ch; margin: 0; font-size: 1.35rem; letter-spacing: -0.04em; line-height: 1.05; }
+.benefitsItem { display: grid; grid-column: span 2; align-content: end; gap: 0.55rem; min-height: 100%; padding: 1.2rem; border: 1px solid var(--structure); border-radius: var(--radius-card); background: var(--surface-1); }
+.benefitsItem h3 { max-width: none; margin: 0; font-size: 1.35rem; letter-spacing: -0.04em; line-height: 1.05; white-space: nowrap; }
 .benefitsItem > span { max-width: 48ch; color: var(--ink-muted); font-size: 0.8rem; line-height: 1.55; }
 .benefitRows { display: grid; margin-top: 0.55rem; border-top: 1px solid var(--structure); }
 .benefitRows span { padding: 0.55rem 0; border-bottom: 1px solid var(--structure); color: var(--ink-muted); font: 0.68rem var(--font-mono); letter-spacing: 0.03em; }
