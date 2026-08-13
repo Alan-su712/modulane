@@ -90,8 +90,15 @@ export function AllAccessPage({ locale }: { locale: Locale }) {
 
     {/* Per-product alternative */}
     <section className={styles.alt}>
-      <p className={styles.eyebrow}>{zh ? "只想买一件" : "Just one product?"}</p>
-      <Link href={localePath(locale, "/products")}>{zh ? "浏览全部产品" : "Browse individual products"}<ArrowRight aria-hidden="true" size={15} /></Link>
+      <div className={styles.altHeader}>
+        <div><p className={styles.eyebrow}>{zh ? "只想买一件？" : "Just one product?"}</p><h2>{zh ? "选择一个单品开始" : "Choose one module to start"}</h2></div>
+        <Link href={localePath(locale, "/products")}>{zh ? "浏览全部产品" : "Browse individual products"}<ArrowRight aria-hidden="true" size={15} /></Link>
+      </div>
+      <div aria-label={zh ? "单品入口" : "Individual products"} className={styles.altGrid} data-testid="all-access-single-products">
+        {singles.map((item) => <Link data-product-identity={item.slug} href={localePath(locale, `/products/${item.slug}`)} key={item.slug}>
+          <div><p className={styles.eyebrow}>{item.category[locale]}</p><strong>{item.name[locale]}</strong><span>${item.price}</span></div><ArrowRight aria-hidden="true" size={16} />
+        </Link>)}
+      </div>
     </section>
   </main>;
 }

@@ -21,6 +21,11 @@ function BundleHarness() {
   </>;
 }
 
+function RecommendedHarness() {
+  const { addRecommendedProducts, feedback, items } = useCart();
+  return <><button onClick={() => addRecommendedProducts(["metric-dashboard", "admin-workspace", "metric-dashboard"])} type="button">Add recommended</button><output data-testid="recommended-items">{items.join(",")}</output><output data-testid="recommended-feedback">{feedback?.kind ?? "none"}</output></>;
+}
+
 function HydrationHarness() {
   const { items, total } = useCart();
   return <><output data-testid="hydrated-items">{items.join(",")}</output><output data-testid="hydrated-total">{total}</output></>;
@@ -63,5 +68,16 @@ describe("CartProvider 重复加购", () => {
     render(<CartProvider><HydrationHarness /></CartProvider>);
     await waitFor(() => expect(screen.getByTestId("hydrated-items")).toHaveTextContent("all-access-bundle"));
     expect(screen.getByTestId("hydrated-total")).toHaveTextContent("249");
+  });
+
+  it("批量推荐只 dispatch 一次最终状态并去重持久化", async () => {
+    render(<CartProvider><RecommendedHarness /></CartProvider>);
+    await waitFor(() => expect(screen.getByTestId("recommended-items")).toHaveTextContent(/^$/));
+
+    fireEvent.click(screen.getByRole("button", { name: "Add recommended" }));
+
+    await waitFor(() => expect(screen.getByTestId("recommended-items")).toHaveTextContent("metric-dashboard,admin-workspace"));
+    expect(screen.getByTestId("recommended-feedback")).toHaveTextContent("recommended-added");
+    expect(JSON.parse(window.localStorage.getItem("modulane-cart") ?? "{}")).toEqual({ version: 1, items: ["metric-dashboard", "admin-workspace"] });
   });
 });

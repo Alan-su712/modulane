@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ChevronDown, ChevronRight, Menu, ShoppingBag, X } from "lucide-react";
+import { BrainCircuit, ChevronDown, ChevronRight, Menu, ShoppingBag, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { CartDrawer } from "../features/cart/CartDrawer";
@@ -181,7 +181,7 @@ function ShellContent({ children, locale, pathname }: Props) {
         <Link href={localePath(locale, "/license")}>{text.license}</Link>
         <Link href={localePath(locale, "/orders")}>{locale === "zh" ? "\u652f\u6301\u67e5\u8be2" : "Support"}</Link>
       </nav>
-      <div className={styles.tools}><Link href={switchLocalePath(localePath(locale, pathname), otherLocale)}>{locale === "en" ? "中文" : "EN"}</Link><ThemeShortcut locale={locale} /><button aria-label={text.openCart} onClick={() => setCartOpen(true)} ref={cartRef} type="button"><ShoppingBag aria-hidden="true" size={16} /><span>{text.cart}</span><AnimatePresence initial={false} mode="popLayout"><motion.b animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.65 }} initial={{ opacity: 0, scale: 0.65 }} key={items.length} transition={getMotionPreset("control", reduceMotion)}>{items.length}</motion.b></AnimatePresence></button><button aria-label={menuOpen ? text.close : text.menu} className={styles.menuButton} onClick={() => setMenuOpen((value) => !value)} ref={menuButtonRef} type="button">{menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}</button></div>
+      <div className={styles.tools}><Link href={switchLocalePath(localePath(locale, pathname), otherLocale)}>{locale === "en" ? "中文" : "EN"}</Link><ThemeShortcut locale={locale} /><Link aria-label={locale === "zh" ? "AI 产品顾问" : "AI Advisor"} className={styles.aiAdvisorLink} data-testid="ai-advisor-nav" href={localePath(locale, "/ai-advisor")}><BrainCircuit aria-hidden="true" size={16} /><span>{locale === "zh" ? "AI 产品顾问" : "AI Advisor"}</span></Link><button aria-label={text.openCart} onClick={() => setCartOpen(true)} ref={cartRef} type="button"><ShoppingBag aria-hidden="true" size={16} /><span>{text.cart}</span><AnimatePresence initial={false} mode="popLayout"><motion.b animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.65 }} initial={{ opacity: 0, scale: 0.65 }} key={items.length} transition={getMotionPreset("control", reduceMotion)}>{items.length}</motion.b></AnimatePresence></button><button aria-label={menuOpen ? text.close : text.menu} className={styles.menuButton} onClick={() => setMenuOpen((value) => !value)} ref={menuButtonRef} type="button">{menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}</button></div>
     </div></header>
 
     <AnimatePresence onExitComplete={() => menuButtonRef.current?.focus()}>
@@ -199,6 +199,7 @@ function ShellContent({ children, locale, pathname }: Props) {
               </motion.div>}
             </AnimatePresence>
             <Link className={styles.sheetRow} href={localePath(locale, "/preview-lab")} onClick={() => setMenuOpen(false)}>{text.preview}</Link>
+            <Link className={styles.sheetRow} href={localePath(locale, "/ai-advisor")} onClick={() => setMenuOpen(false)}>{locale === "zh" ? "AI 产品顾问" : "AI Advisor"}</Link>
             <Link className={styles.sheetRow} href={localePath(locale, "/license")} onClick={() => setMenuOpen(false)}>{text.license}</Link>
             <Link className={styles.sheetRow} href={localePath(locale, "/orders")} onClick={() => setMenuOpen(false)}>{locale === "zh" ? "\u652f\u6301\u67e5\u8be2" : "Support"}</Link>
           </div>

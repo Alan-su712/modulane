@@ -61,4 +61,39 @@ describe("购物车规则", () => {
     expect(switched.feedback).toEqual({ kind: "bundle-switched", previousItems: individualSlugs });
     expect(switched.undoItems).toEqual(individualSlugs);
   });
+
+  it("用单一 action 原子加入推荐产品并只产生一次反馈", () => {
+    const next = cartReducer(initialCartState, {
+      type: "add-recommended-products",
+      slugs: ["metric-dashboard", "admin-workspace", "metric-dashboard"],
+    });
+
+    expect(next.items).toEqual(["metric-dashboard", "admin-workspace"]);
+    expect(next.feedback).toEqual({ kind: "recommended-added", slugs: ["metric-dashboard", "admin-workspace"] });
+    expect(next.undoItems).toEqual([]);
+  });
+
+  it("批量推荐只加入购物车中尚不存在的单品", () => {
+    const existing = cartReducer(initialCartState, { type: "add", slug: "metric-dashboard" });
+    const next = cartReducer(existing, {
+      type: "add-recommended-products",
+      slugs: ["metric-dashboard", "admin-workspace"],
+    });
+
+    expect(next.items).toEqual(["metric-dashboard", "admin-workspace"]);
+    expect(next.feedback).toEqual({ kind: "recommended-added", slugs: ["admin-workspace"] });
+    expect(next.undoItems).toEqual(["metric-dashboard"]);
+  });
+
+  it("已有计划通时不删除或替换购物车，只保留已包含提示", () => {
+    const withBundle = cartReducer(initialCartState, { type: "add", slug: "all-access-bundle" });
+    const next = cartReducer(withBundle, {
+      type: "add-recommended-products",
+      slugs: ["metric-dashboard", "admin-workspace"],
+    });
+
+    expect(next.items).toEqual(["all-access-bundle"]);
+    expect(next.notice).toBe("included-in-all-access");
+    expect(next.feedback).toEqual({ kind: "included-in-all-access", slug: "metric-dashboard" });
+  });
 });
