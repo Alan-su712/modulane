@@ -32,7 +32,7 @@ export function OrderStatus({ locale, order }: { locale: Locale; order: Customer
           : (isZh ? "如需继续，请联系支持并提供订单公开编号。" : "Contact support with this public reference if you need help.");
 
   return <main className={styles.page}>
-    <section className={styles.panel} aria-labelledby="order-status-title">
+    <section aria-labelledby="order-status-title" className={styles.panel} data-order-status={order.status}>
       <header className={styles.header}>
         <p className={styles.eyeline}>{isZh ? "订单追踪" : "Order tracking"}</p>
         <h1 id="order-status-title">{isException ? (isZh ? "订单需要处理" : "Your order needs attention") : (isZh ? "订单进度" : "Your order is in progress")}</h1>

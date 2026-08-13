@@ -27,7 +27,7 @@ test("主导航移除独立 Bundle 但保留 Featured 权益入口", async ({ pa
   await page.getByRole("button", { name: "Products" }).click();
   const menu = page.getByRole("menu", { exact: true, name: "Products" });
   await expect(menu).toContainText("Future releases included");
-  await expect(menu).toContainText("All future Modulane product releases, product updates, and maintenance releases are included at no additional charge.");
+  await expect(menu).toContainText("All future Modulane products, product updates, and maintenance releases are included at no additional charge.");
   await expect(menu).toContainText("Future products");
   await expect(menu).toContainText("Product updates");
   await expect(menu).toContainText("Maintenance releases");
@@ -120,7 +120,7 @@ test("产品菜单按 Featured 与真实分类组织桌面与移动入口", asyn
   const mobile = page.getByRole("dialog", { name: "移动导航" });
   await expect(mobile.getByRole("button", { name: /产品/ })).toBeVisible();
   await mobile.getByRole("button", { name: /产品/ }).click();
-  await expect(mobile.getByRole("link", { name: "计划通", exact: true })).toHaveAttribute("href", "/zh/products/all-access");
+  await expect(mobile.getByRole("link", { name: /计划通/ })).toHaveAttribute("href", "/zh/products/all-access");
   await expect(mobile.getByRole("link", { name: "查看全部产品" })).toHaveAttribute("href", "/zh/products");
   await expect(mobile.getByRole("link", { name: "SaaS 发布套件" })).toBeVisible();
   await expect(mobile.getByRole("link", { name: "指标仪表盘" })).toBeVisible();
@@ -131,9 +131,9 @@ test("移动主导航删除独立计划通并保留产品子菜单入口", async
   await page.goto("/zh");
   await page.getByRole("button", { name: "打开菜单" }).click();
   const mobile = page.getByRole("dialog", { name: "移动导航" });
-  await expect(mobile.getByRole("link", { name: "计划通", exact: true })).toHaveCount(0);
+  await expect(mobile.getByRole("link", { name: /计划通/ })).toHaveCount(0);
   await mobile.getByRole("button", { name: /产品/ }).click();
-  await expect(mobile.getByRole("link", { name: "计划通", exact: true })).toHaveAttribute("href", "/zh/products/all-access");
+  await expect(mobile.getByRole("link", { name: /计划通/ })).toHaveAttribute("href", "/zh/products/all-access");
 });
 
 test("六个产品详情使用统一演示内边距", async ({ page }) => {
@@ -165,7 +165,7 @@ test("目录筛选和排序展示真实产品", async ({ page }) => {
   await page.goto("/en/products");
   await page.getByRole("button", { name: "UI kits" }).click();
   await expect(page.getByRole("heading", { name: "Metric Dashboard" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Admin Workspace" })).toBeVisible();
+  await expect(page.getByTestId("spatial-context-plane").getByRole("heading", { name: "Admin Workspace" })).toBeVisible();
   await page.getByRole("button", { name: "Price: high to low" }).click();
 });
 
@@ -241,7 +241,7 @@ test("Demo Admin 快速筛选、排序与订单切换不对表格坐标做 layou
 test("Preview Lab 与购物车保持交互", async ({ page }) => {
   await page.goto("/en/preview-lab");
   await page.getByRole("button", { name: "Admin Workspace" }).click();
-  await expect(page.getByRole("heading", { name: "Admin Workspace" })).toBeVisible();
+  await expect(page.getByTestId("spatial-context-plane").getByRole("heading", { name: "Admin Workspace" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Add to cart" })).toHaveCount(1);
   await page.getByRole("button", { name: "Add to cart" }).click();
   await page.getByRole("button", { name: "Open cart" }).click();
@@ -270,12 +270,20 @@ test("六个单品在购物车中显示动态计划通推荐并可原子切换",
   await expect(cart.getByTestId("bundle-recommendation")).toContainText("$414");
   await expect(cart.getByTestId("bundle-recommendation")).toContainText("$249");
   await expect(cart.getByTestId("bundle-recommendation")).toContainText("$165");
+  expect(await cart.getByTestId("bundle-recommendation").evaluate((recommendation) => {
+    const firstItem = recommendation.parentElement?.querySelector("article");
+    return Boolean(firstItem && (recommendation.compareDocumentPosition(firstItem) & Node.DOCUMENT_POSITION_FOLLOWING));
+  })).toBe(true);
   await cart.getByRole("button", { name: "Keep individual products" }).click();
   await expect(cart.getByTestId("bundle-recommendation")).toHaveCount(0);
   await expect(cart).toContainText("$414");
   await cart.getByRole("link", { name: "Review order" }).click();
   await expect(page).toHaveURL(/\/en\/checkout\/review$/);
   await expect(page.getByTestId("bundle-recommendation")).toBeVisible();
+  const secureCheckout = page.getByRole("complementary", { name: "Secure checkout" });
+  await expect(secureCheckout.getByTestId("bundle-recommendation")).toBeVisible();
+  await expect(secureCheckout.locator("[class*=checkoutTotal]")).toContainText("$414");
+  await expect(page.getByRole("region", { name: "Products and license" }).getByTestId("bundle-recommendation")).toHaveCount(0);
   await page.getByRole("button", { name: "Switch to All-Access Bundle" }).click();
   await expect(page.getByText("1 item")).toBeVisible();
   await expect(page.getByTestId("bundle-recommendation")).toHaveCount(0);

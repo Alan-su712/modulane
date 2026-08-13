@@ -31,6 +31,12 @@ describe("Review Order 计划通推荐", () => {
     await seedAllProducts();
 
     expect(screen.getByTestId("bundle-recommendation")).toBeInTheDocument();
+    const secureCheckout = screen.getByRole("complementary", { name: "Secure checkout" });
+    expect(within(secureCheckout).getByTestId("bundle-recommendation")).toBeInTheDocument();
+    const orderTotal = within(secureCheckout).getByText("ORDER TOTAL").parentElement;
+    if (!(orderTotal instanceof HTMLElement)) throw new Error("Order total row was not rendered");
+    expect(within(orderTotal).getByText("$414")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Products and license" })).not.toContainElement(screen.getByTestId("bundle-recommendation"));
     expect(within(screen.getByTestId("bundle-recommendation")).getByText("$414")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Keep individual products" }));
     expect(screen.queryByTestId("bundle-recommendation")).not.toBeInTheDocument();

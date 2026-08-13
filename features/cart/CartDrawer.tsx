@@ -95,12 +95,12 @@ export function CartDrawer({ locale, open, onClose, returnFocusRef }: CartDrawer
       >
         <header className={styles.header}><div><p className={styles.eyeline}>{text.cartMode}</p><h2>{text.cart}</h2></div><button aria-label={text.close} className={styles.iconButton} onClick={handleClose} type="button"><X aria-hidden="true" size={18} /></button></header>
         <div className={styles.items}>
+          {recommendation && <BundleRecommendation compact locale={locale} onKeep={() => setUpgradeDismissed(true)} onSwitch={switchToBundle} recommendation={recommendation} />}
           <AnimatePresence initial={false} mode="popLayout">
             {selectedProducts.length === 0
               ? <motion.div animate={{ opacity: 1 }} className={styles.empty} exit={{ opacity: 0 }} initial={{ opacity: 0 }} key="empty"><p>{text.emptyCart}</p><Link href={localePath(locale, "/products")} onClick={handleClose}>{text.browseProducts}<ArrowRight aria-hidden="true" size={14} /></Link></motion.div>
               : selectedProducts.map((product) => <motion.article animate={{ opacity: 1, x: 0 }} className={styles.item} exit={{ opacity: 0, x: 16 }} initial={{ opacity: 0, x: 10 }} key={product.slug} layout transition={getMotionPreset("layout", reduceMotion)}><div><p className={styles.category}>{product.category[locale]}</p><h3>{product.name[locale]}</h3><p className={styles.price}>${product.price}</p><p className={styles.licenseContext}>{text.commercialLicense}</p></div><button className={styles.remove} onClick={() => remove(product.slug)} type="button">{text.remove}</button></motion.article>)}
           </AnimatePresence>
-          {recommendation && <BundleRecommendation compact locale={locale} onKeep={() => setUpgradeDismissed(true)} onSwitch={switchToBundle} recommendation={recommendation} />}
         </div>
         <footer className={styles.footer}><p>{text.commercialLicense}</p><div className={styles.total}><span>{text.total}</span><AnimatePresence initial={false} mode="popLayout"><motion.strong animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} initial={{ opacity: 0, y: 6 }} key={total} transition={getMotionPreset("micro", reduceMotion)}>${total}</motion.strong></AnimatePresence></div><Link className={styles.checkout} href={nextHref} onClick={handleClose}>{selectedProducts.length ? text.reviewOrder : text.browseProducts}<ArrowRight aria-hidden="true" size={15} /></Link><p className={styles.checkoutNote}>{text.checkoutNote}</p></footer>
       </motion.aside>

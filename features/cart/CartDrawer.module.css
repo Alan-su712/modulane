@@ -7,6 +7,7 @@
 .iconButton, .remove { border: 0; background: transparent; color: var(--ink); cursor: pointer; }
 .iconButton { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 1px solid var(--line); border-radius: var(--radius-control); }
 .items { overflow: auto; padding: 0 var(--space-5); }
+.items > [data-testid="bundle-recommendation"] { margin-top: 0; margin-bottom: var(--space-4); }
 .empty { display: grid; gap: 1rem; margin-top: var(--space-5); color: var(--muted); }
 .empty p { margin: 0; line-height: 1.6; }
 .empty a, .checkout { display: inline-flex; align-items: center; justify-content: space-between; gap: 0.5rem; color: var(--ink); text-decoration: none; }

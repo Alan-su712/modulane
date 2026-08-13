@@ -153,3 +153,16 @@
 - Resend provider 的幂等记录只保留 24 小时；应用数据库发送成功字段负责长期防重。发送成功而数据库持续不可用时，服务以相同幂等键重试并交由 Stripe 重试，无法在不增加 outbox/队列的前提下保证跨 provider 窗口的未知状态自动判定。
 - 生产环境必须配置 verified sender；本轮不要求购买域名、不启用 Stripe Live、不部署。
 - 生产构建需要联网下载 `next/font` 配置的 Google 字体；离线环境会在字体获取阶段失败。
+
+## P3 FINAL COMMERCE 本地支付确认
+
+电脑重启后，Stripe CLI listener 不会由 Next.js 自动恢复。付款成功页只会查询当前订单状态；paid 仍然只能由已验证的 Stripe webhook 推进。
+
+本地验证使用两个终端：
+
+1. 终端 A：npm run dev
+2. 终端 B：首次使用先执行 stripe login，然后执行 npm run stripe:listen
+3. 如果 listener 生成了新的 signing secret，只把它写入未跟踪的 .env.local 中的 STRIPE_WEBHOOK_SECRET，随后重启终端 A；不要打印、提交或复制 secret。
+4. 再完成一次 Stripe Sandbox payment，确认 webhook 返回成功、订单查询页显示公开编号并最终变为 paid。
+
+成功 URL、轮询、localStorage 和浏览器状态都不能直接写入 paid。如果超过 10 秒，成功页显示“付款确认仍在处理中”；超过 30 秒，显示延迟说明并保留“查询订单状态”“查询其他订单”和“浏览产品”动作，同时继续等待服务器确认。
