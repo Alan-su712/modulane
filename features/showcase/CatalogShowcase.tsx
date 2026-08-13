@@ -8,6 +8,7 @@ type CatalogSlug = ShowcaseSlug;
 
 export function CatalogShowcase({ locale, slug }: { locale: Locale; slug: CatalogSlug }) {
   const content = sceneContent(locale, slug);
+  const sceneClass = content.scene === "prompt-result" ? styles.promptResult : content.scene === "request-response" ? styles.requestResponse : styles[content.scene];
 
   return <div className={`${styles.surface} ${styles[content.scene]}`} data-product-identity={slug} data-scene={content.scene} data-showcase-surface="catalog" data-testid={`catalog-showcase-${slug}`}>
     {content.render()}

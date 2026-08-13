@@ -40,6 +40,10 @@
 .rowActions a, .rowActions button { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; text-decoration: none; cursor: pointer; }
 .rowActions a { color: var(--signal-hover); font-weight: 600; }
 .rowActions button { padding: 0.55rem 0.9rem; border: 1px solid var(--structure-strong); background: transparent; color: var(--ink); border-radius: var(--radius-control); }
+.row.editorial { grid-template-columns: 1.25fr 0.75fr; align-items: stretch; }.row.editorial .editorialPreview { min-width: 0; }.row.editorial .editorialCopy { display: grid; align-content: end; padding: 1rem 0 1rem 1rem; }.row.editorial .rowPreview { min-height: 21rem; }
+.row.dashboard { grid-template-columns: 0.72fr 1.28fr; align-items: stretch; }.row.dashboard .dashboardCopy { display: grid; align-items: center; padding-right: 1rem; }.row.dashboard .dashboardPreview { min-width: 0; }.row.dashboard .rowPreview { min-height: 19rem; }.row.dashboard .rowCopy { align-content: center; }
+.row.workflow { grid-template-columns: 1.45fr 0.75fr; align-items: stretch; }.row.workflow .workflowPreview { min-width: 0; }.row.workflow .workflowCopy { display: grid; align-content: center; padding-left: 1rem; }.row.workflow .rowPreview { min-height: 18rem; }.row.workflow .rowSummary { max-width: 32ch; }
+.row.editorial .rowPreview, .row.dashboard .rowPreview, .row.workflow .rowPreview { height: 100%; }
 
 @media (max-width: 900px) {
   .featured, .row { grid-template-columns: 1fr; }

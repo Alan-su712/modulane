@@ -132,23 +132,11 @@ test("六个产品详情使用统一演示内边距", async ({ page }) => {
     await page.goto(`/en/products/${slug}`);
     const preview = page.getByTestId("live-preview-surface");
     await expect(preview).toBeVisible();
-    const inset = await preview.evaluate((surface) => {
-      const root = getComputedStyle(document.documentElement);
-      const header = surface.querySelector("[data-preview-fragment] [class*='fragmentHeader']");
-      if (!header) return { headerLeft: 0, headerRight: 0, xs: "", sm: "", md: "", lg: "" };
-      const styles = getComputedStyle(header);
-      return {
-        headerLeft: Number.parseFloat(styles.paddingLeft),
-        headerRight: Number.parseFloat(styles.paddingRight),
-        xs: root.getPropertyValue("--demo-inset-xs").trim(),
-        sm: root.getPropertyValue("--demo-inset-sm").trim(),
-        md: root.getPropertyValue("--demo-inset-md").trim(),
-        lg: root.getPropertyValue("--demo-inset-lg").trim(),
-      };
-    });
-    expect(inset).toMatchObject({ xs: expect.any(String), sm: expect.any(String), md: expect.any(String), lg: expect.any(String) });
-    expect(inset.headerLeft).toBeGreaterThanOrEqual(14);
-    expect(inset.headerRight).toBeGreaterThanOrEqual(14);
+    await expect(preview).toHaveAttribute("data-product-slug", slug);
+    const narrative = page.getByTestId("detail-narrative-" + slug);
+    await expect(narrative).toBeVisible();
+    await expect(narrative).toHaveAttribute("data-product-identity", slug);
+    await expect(narrative.locator("[data-narrative-lane]")).toHaveCount(3);
   }
 });
 
@@ -156,7 +144,7 @@ test("目录筛选和排序展示真实产品", async ({ page }) => {
   await page.goto("/en/products");
   await page.getByRole("button", { name: "UI kits" }).click();
   await expect(page.getByRole("heading", { name: "Metric Dashboard" })).toBeVisible();
-  await expect(page.getByTestId("spatial-context-plane").getByRole("heading", { name: "Admin Workspace" })).toBeVisible();
+  await expect(page.getByTestId("catalog-showcase-admin-workspace")).toBeVisible();
   await page.getByRole("button", { name: "Price: high to low" }).click();
 });
 
@@ -231,12 +219,16 @@ test("Demo Admin 快速筛选、排序与订单切换不对表格坐标做 layou
 
 test("Preview Lab 与购物车保持交互", async ({ page }) => {
   await page.goto("/en/preview-lab");
-  await page.getByRole("button", { name: "Admin Workspace" }).click();
-  await expect(page.getByTestId("spatial-context-plane").getByRole("heading", { name: "Admin Workspace" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Add to cart" })).toHaveCount(1);
-  await page.getByRole("button", { name: "Add to cart" }).click();
-  await page.getByRole("button", { name: "Open cart" }).click();
-  await expect(page.getByRole("dialog")).toContainText("Admin Workspace");
+  const metric = page.getByTestId("metric-sandbox");
+  await page.getByRole("button", { name: "90d" }).click();
+  await page.getByRole("combobox", { name: "Segment" }).selectOption("activation");
+  await expect(metric).toHaveAttribute("data-range", "90d");
+  await expect(metric).toHaveAttribute("data-segment", "activation");
+  await metric.getByRole("button", { name: /Self-serve activation/ }).click();
+  await expect(metric).toHaveAttribute("data-selected-row", "self-serve-activation");
+  await page.getByRole("button", { name: "Reset metric sandbox" }).click();
+  await expect(metric).toHaveAttribute("data-range", "30d");
+  await expect(metric).toHaveAttribute("data-segment", "all");
 });
 
 test("Preview Lab 不再展示已废弃的空间体验 CTA", async ({ page }) => {

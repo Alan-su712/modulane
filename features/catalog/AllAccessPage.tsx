@@ -7,7 +7,7 @@ import { products } from "../../lib/catalog/products";
 import type { Locale } from "../../lib/i18n/locales";
 import { localePath } from "../../lib/i18n/routes";
 import { useCart } from "../cart/CartProvider";
-import { ProductPreviewFragment } from "../live-preview/ProductPreviewFragment";
+import { SystemMap, SystemMapModule } from "./SystemMap";
 import styles from "./AllAccessPage.module.css";
 
 export function AllAccessPage({ locale }: { locale: Locale }) {
@@ -27,7 +27,7 @@ export function AllAccessPage({ locale }: { locale: Locale }) {
         <div className={styles.heroPrice}><strong>${bundle.price}</strong><span>{zh ? "一次付费" : "one-time payment"}</span></div>
         <button onClick={() => add(bundle.slug)} type="button"><Plus aria-hidden="true" size={16} />{zh ? "加入购物车" : "Add to cart"}</button>
       </div>
-      <div className={styles.heroPreview}><ProductPreviewFragment locale={locale} slug={bundle.slug} /></div>
+      <div className={styles.heroPreview}><SystemMap locale={locale} /></div>
     </section>
 
     {/* Value comparison: buy one vs get all six */}
@@ -53,7 +53,7 @@ export function AllAccessPage({ locale }: { locale: Locale }) {
     <section className={styles.section}>
       <div className={styles.sectionHeading}><p className={styles.eyebrow}>{zh ? "包含的产品" : "Included products"}</p><h2>{zh ? "六个产品,一个系统" : "Six products, one system"}</h2></div>
       <div className={styles.includedGrid}>{singles.map((item) => <Link className={styles.includedItem} href={localePath(locale, `/products/${item.slug}`)} key={item.slug}>
-        <div className={styles.includedPreview}><ProductPreviewFragment compact locale={locale} slug={item.slug} /></div>
+        <div className={styles.includedPreview}><SystemMapModule locale={locale} product={item} /></div>
         <p className={styles.eyebrow}>{item.category[locale]}</p>
         <h3>{item.name[locale]}</h3>
         <span>{item.summary[locale]}</span>

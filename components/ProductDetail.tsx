@@ -9,6 +9,7 @@ import { localePath } from "../lib/i18n/routes";
 import type { Product } from "../lib/catalog/types";
 import { useCart } from "../features/cart/CartProvider";
 import { DetailShowcase } from "../features/showcase/DetailShowcase";
+import { DetailNarrative } from "../features/showcase/DetailNarrative";
 import type { ShowcaseSlug } from "../features/showcase/showcase-identities";
 import styles from "./ProductDetail.module.css";
 import { SiteShell } from "./SiteShell";
@@ -36,6 +37,8 @@ function ProductDetailContent({ locale, product, related }: { locale: Locale; pr
       </div>
       <div className={styles.preview} data-testid="live-preview-surface" data-product-slug={product.slug}><DetailShowcase locale={locale} slug={product.slug as ShowcaseSlug} /></div>
     </section>
+
+    <DetailNarrative locale={locale} slug={product.slug as ShowcaseSlug} />
 
     {/* Overview */}
     <section className={styles.section}>

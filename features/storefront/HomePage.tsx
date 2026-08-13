@@ -6,7 +6,7 @@ import type { Locale } from "../../lib/i18n/locales";
 import { localePath } from "../../lib/i18n/routes";
 import { FeaturedProducts } from "./FeaturedProducts";
 import { HeroSpatialPreview } from "./HeroSpatialPreview";
-import { SpatialProductStack } from "./SpatialProductStack";
+import { WorkflowComposition } from "./HomeWorkflow";
 import styles from "./HomePage.module.css";
 
 export function HomePage({ locale }: { locale: Locale }) {
@@ -57,7 +57,7 @@ export function HomePage({ locale }: { locale: Locale }) {
     </section>
 
     {/* 5 · Interactive Product Moment */}
-    <SpatialProductStack locale={locale} />
+    <WorkflowComposition locale={locale} />
 
     {/* 6 · All-Access Bundle */}
     <section className={styles.bundle}>

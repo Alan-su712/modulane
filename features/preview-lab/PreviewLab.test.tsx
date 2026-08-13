@@ -1,23 +1,41 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
-import { CartProvider } from "../cart/CartProvider";
 import { PreviewLab } from "./PreviewLab";
-
-vi.mock("../cart/CartProvider", async () => {
-  const actual = await vi.importActual<typeof import("../cart/CartProvider")>("../cart/CartProvider");
-  return { ...actual, useCart: () => ({ add: vi.fn() }) };
-});
-vi.mock("../live-preview/ProductPreviewFragment", () => ({ ProductPreviewFragment: () => <div data-testid="preview-fragment" /> }));
 
 afterEach(cleanup);
 
 describe("Preview Lab", () => {
-  it("使用新的空间舞台并可以在产品轨道中切换焦点", () => {
-    render(<CartProvider><PreviewLab locale="en" /></CartProvider>);
+  it("updates metric range, segment, row detail, and reset", () => {
+    render(<PreviewLab locale="en" />);
+    const sandbox = screen.getByTestId("metric-sandbox");
 
-    expect(screen.getByRole("heading", { name: /arranged as a focused spatial system/i })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Admin Workspace/i }));
-    expect(screen.getByTestId("spatial-stage")).toHaveAttribute("data-focused-product", "admin-workspace");
+    fireEvent.click(screen.getByRole("button", { name: "90d" }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Segment" }), { target: { value: "activation" } });
+    fireEvent.click(screen.getByRole("button", { name: /Self-serve activation/i }));
+    expect(sandbox).toHaveAttribute("data-range", "90d");
+    expect(sandbox).toHaveAttribute("data-segment", "activation");
+    expect(sandbox).toHaveAttribute("data-selected-row", "self-serve-activation");
+
+    fireEvent.click(screen.getByRole("button", { name: "Reset metric sandbox" }));
+    expect(sandbox).toHaveAttribute("data-range", "30d");
+    expect(sandbox).toHaveAttribute("data-segment", "all");
+    expect(sandbox).toHaveAttribute("data-selected-row", "none");
+  });
+
+  it("changes the SaaS preview through five controls", () => {
+    render(<PreviewLab locale="en" />);
+    const sandbox = screen.getByTestId("saas-sandbox");
+
+    fireEvent.click(screen.getByRole("button", { name: "Hero: Proof" }));
+    fireEvent.click(screen.getByRole("button", { name: "Theme: Dark" }));
+    fireEvent.click(screen.getByRole("button", { name: "Billing: Annual" }));
+    fireEvent.click(screen.getByRole("button", { name: "CTA: Book a demo" }));
+    fireEvent.click(screen.getByRole("button", { name: "Testimonials: On" }));
+    expect(sandbox).toHaveAttribute("data-hero", "proof");
+    expect(sandbox).toHaveAttribute("data-theme-mode", "dark");
+    expect(sandbox).toHaveAttribute("data-billing", "annual");
+    expect(sandbox).toHaveAttribute("data-cta", "book");
+    expect(screen.getByText("Trusted by teams shipping every week")).toBeInTheDocument();
   });
 });
