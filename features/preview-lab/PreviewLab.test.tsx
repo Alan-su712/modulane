@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { PreviewLab } from "./PreviewLab";
@@ -11,7 +11,9 @@ describe("Preview Lab", () => {
     const sandbox = screen.getByTestId("metric-sandbox");
 
     fireEvent.click(screen.getByRole("button", { name: "90d" }));
-    fireEvent.change(screen.getByRole("combobox", { name: "Segment" }), { target: { value: "activation" } });
+    const segment = screen.getByRole("combobox", { name: "Segment" });
+    fireEvent.click(segment);
+    fireEvent.click(screen.getByRole("option", { name: "Activation" }));
     fireEvent.click(screen.getByRole("button", { name: /Self-serve activation/i }));
     expect(sandbox).toHaveAttribute("data-range", "90d");
     expect(sandbox).toHaveAttribute("data-segment", "activation");
@@ -21,6 +23,23 @@ describe("Preview Lab", () => {
     expect(sandbox).toHaveAttribute("data-range", "30d");
     expect(sandbox).toHaveAttribute("data-segment", "all");
     expect(sandbox).toHaveAttribute("data-selected-row", "none");
+  });
+
+  it("uses the in-app Segment listbox with keyboard, Escape, outside click, and Chinese labels", async () => {
+    render(<PreviewLab locale="zh" />);
+    const segment = screen.getByRole("combobox", { name: "\u5206\u7fa4" });
+
+    expect(document.querySelectorAll("select")).toHaveLength(0);
+    fireEvent.keyDown(segment, { key: "ArrowDown" });
+    expect(screen.getByRole("listbox", { name: "\u5206\u7fa4" })).toBeInTheDocument();
+    fireEvent.keyDown(segment, { key: "ArrowDown" });
+    fireEvent.keyDown(segment, { key: "Enter" });
+    expect(segment).toHaveTextContent("\u6fc0\u6d3b");
+    await waitFor(() => expect(screen.queryByRole("listbox", { name: "\u5206\u7fa4" })).not.toBeInTheDocument());
+
+    fireEvent.click(segment);
+    fireEvent.pointerDown(document.body);
+    await waitFor(() => expect(screen.queryByRole("listbox", { name: "\u5206\u7fa4" })).not.toBeInTheDocument());
   });
 
   it("changes the SaaS preview through five controls", () => {

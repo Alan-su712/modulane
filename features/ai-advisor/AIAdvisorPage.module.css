@@ -1,0 +1,104 @@
+.main { width: var(--container-width); margin: 0 auto; padding: 3rem 0 5rem; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(16rem, 0.92fr); gap: clamp(2rem, 6vw, 7rem); align-items: end; padding: 1rem 0 3rem; border-bottom: 1px solid var(--structure-strong); }
+.eyebrow, .sectionLabel { margin: 0; color: var(--signal-hover); font: 0.66rem/1.4 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.hero h1 { display: grid; gap: 0.08em; max-width: 11ch; margin: 0.65rem 0 0; font-size: clamp(2.7rem, 6vw, 5.8rem); letter-spacing: -0.075em; line-height: 0.98; }
+.hero h1 span:last-child { color: var(--signal-hover); }
+.intro { max-width: 39ch; margin: 0 0 0.25rem; color: var(--ink-muted); font-size: 0.98rem; line-height: 1.65; }
+.advisorGrid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(18rem, 0.95fr); gap: clamp(1.25rem, 3vw, 2.5rem); align-items: start; padding-top: 2rem; }
+.formPanel, .guidancePanel, .resultPanel { min-width: 0; border: 1px solid var(--structure); border-radius: var(--radius-card); background: var(--surface-1); }
+.formPanel { padding: clamp(1.1rem, 3vw, 1.75rem); }
+.fieldGroup { display: grid; gap: 0.55rem; margin: 0 0 1.35rem; }
+.fieldGroup > label, .fieldGroup legend { color: var(--ink); font-size: 0.86rem; font-weight: 600; }
+.fieldGroup legend { padding: 0; }
+.fieldGroup textarea { width: 100%; min-width: 0; border: 1px solid var(--structure-strong); border-radius: var(--radius-control); background: var(--surface-elevated); color: var(--ink); font: inherit; font-size: 0.88rem; line-height: 1.55; outline: none; transition: border-color var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease); }
+.fieldGroup textarea { min-height: 10rem; resize: vertical; padding: 0.85rem 0.9rem; }
+.fieldGroup textarea::placeholder { color: var(--ink-muted); opacity: 0.85; }
+.fieldGroup textarea:focus { border-color: var(--signal); box-shadow: 0 0 0 3px var(--signal-soft); }
+.projectTypeSelect { display: grid; width: 100%; gap: 0.55rem; }
+.projectTypeSelect > span { color: var(--ink); font-size: 0.86rem; font-weight: 600; }
+.projectTypeSelect > button { width: 100%; min-width: 0; min-height: 2.75rem; padding: 0.55rem 0.75rem; font: inherit; font-size: 0.88rem; }
+.fieldGroup textarea[aria-invalid="true"] { border-color: var(--danger); }
+.fieldMeta { display: flex; justify-content: space-between; gap: 1rem; color: var(--ink-muted); font-size: 0.68rem; line-height: 1.4; }
+.fieldMeta span:last-child { flex: 0 0 auto; font-family: var(--font-mono); }
+.privacyNotice { display: flex; align-items: flex-start; gap: 0.35rem; margin: 0; color: var(--ink-muted); font-size: 0.7rem; line-height: 1.45; }
+.privacyNotice svg { flex: 0 0 auto; margin-top: 0.1rem; color: var(--signal-hover); }
+.fieldError { margin: 0; color: var(--danger); font-size: 0.74rem; line-height: 1.45; }
+.checkboxGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
+.checkboxLabel { display: flex; align-items: center; gap: 0.55rem; min-width: 0; padding: 0.65rem 0.7rem; border: 1px solid var(--structure); border-radius: var(--radius-control); color: var(--ink-muted); font-size: 0.78rem; cursor: pointer; }
+.checkboxLabel:hover { border-color: var(--structure-strong); color: var(--ink); }
+.checkboxLabel input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--signal); }
+.examples { display: grid; gap: 0.55rem; padding-top: 0.1rem; }
+.examples p { margin: 0; color: var(--ink-muted); font: 0.64rem var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.examples > div { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.examples button { padding: 0.48rem 0.68rem; border: 1px solid var(--structure); border-radius: 999px; background: transparent; color: var(--ink); font-size: 0.72rem; cursor: pointer; }
+.examples button:hover { border-color: var(--signal); color: var(--signal-hover); background: var(--signal-soft); }
+.formError { margin: 1rem 0 0; padding: 0.75rem 0.85rem; border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--structure)); border-radius: var(--radius-control); background: color-mix(in srgb, var(--danger) 8%, var(--surface-elevated)); color: var(--danger); font-size: 0.78rem; line-height: 1.5; }
+.loading { display: flex; align-items: center; gap: 0.55rem; margin: 1rem 0 0; color: var(--ink-muted); font-size: 0.78rem; }
+.loadingMark { width: 0.55rem; height: 0.55rem; border: 1px solid var(--signal); border-right-color: transparent; border-radius: 50%; animation: advisor-spin 700ms linear infinite; }
+.submit { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; width: 100%; min-height: 3rem; margin-top: 1.1rem; padding: 0.8rem 1rem; border: 1px solid var(--signal); border-radius: var(--radius-control); background: var(--signal); color: var(--canvas); font-size: 0.86rem; font-weight: 700; cursor: pointer; }
+.submit:hover { background: var(--signal-hover); }
+.submit:disabled { cursor: wait; opacity: 0.7; }
+.guidancePanel, .resultPanel { padding: clamp(1.1rem, 3vw, 1.75rem); }
+.guidancePanel { display: grid; align-content: start; min-height: 100%; background: color-mix(in srgb, var(--signal-soft) 34%, var(--surface-1)); }
+.guidancePanel h2, .resultHeader h2 { max-width: 16ch; margin: 0.75rem 0 0; font-size: clamp(1.45rem, 3vw, 2.2rem); letter-spacing: -0.05em; line-height: 1.05; }
+.guidanceList { display: grid; gap: 0; margin: 2rem 0 0; padding: 0; list-style: none; }
+.guidanceList li { display: grid; grid-template-columns: 2rem 1fr; gap: 0.75rem; align-items: start; padding: 1rem 0; border-top: 1px solid var(--structure); }
+.guidanceList li span { color: var(--signal-hover); font: 0.7rem var(--font-mono); }
+.guidanceList li p { margin: 0; color: var(--ink); font-size: 0.86rem; line-height: 1.45; }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--structure-strong); }
+.facts div { display: grid; gap: 0.2rem; min-width: 0; }
+.facts strong { font: 1.35rem var(--font-mono); letter-spacing: -0.04em; }
+.facts span { color: var(--ink-muted); font-size: 0.66rem; line-height: 1.35; }
+.matchingLens { margin-top: clamp(3rem, 8vw, 6rem); padding-top: 1.1rem; border-top: 1px solid var(--structure-strong); }
+.lensHeader { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.lensHeader > p { margin: 0; }
+.lensHeader > span { color: var(--ink-muted); font: 0.62rem var(--font-mono); }
+.lensGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: 0.8rem 0 0; padding: 0; list-style: none; background: var(--structure); }
+.lensItem { display: grid; gap: 0.55rem; min-width: 0; min-height: 7.2rem; padding: 0.8rem; background: color-mix(in srgb, var(--surface-elevated) 72%, transparent); }
+.lensIndex { color: var(--signal-hover); font: 0.66rem var(--font-mono); }
+.lensItem > div { display: grid; gap: 0.28rem; align-content: end; min-width: 0; }
+.lensItem strong { font-size: 0.78rem; letter-spacing: -0.02em; }
+.lensItem > div > span { color: var(--ink-muted); font-size: 0.68rem; line-height: 1.45; }
+.resultPanel { display: grid; gap: 1.3rem; }
+.resultHeader { padding-bottom: 1.2rem; border-bottom: 1px solid var(--structure-strong); }
+.aiDisclosure { display: grid; gap: 0.3rem; margin-bottom: 1rem; padding: 0.7rem 0.75rem; border: 1px solid color-mix(in srgb, var(--signal) 32%, var(--structure)); border-radius: var(--radius-control); background: color-mix(in srgb, var(--signal-soft) 24%, var(--surface-elevated)); }
+.aiDisclosureLabel { display: flex; align-items: center; gap: 0.35rem; margin: 0; color: var(--signal-hover); font: 0.62rem/1.4 var(--font-mono); letter-spacing: 0.08em; }
+.aiDisclosureLabel svg { flex: 0 0 auto; }
+.aiDisclosureText { margin: 0; color: var(--ink-muted); font-size: 0.72rem; line-height: 1.5; }
+.projectSummary { margin: 0.85rem 0 0; color: var(--ink-muted); font-size: 0.84rem; line-height: 1.6; }
+.recommendations { min-width: 0; }
+.productList { display: grid; gap: 0.65rem; margin: 0.65rem 0 0; padding: 0; list-style: none; }
+.productCard { display: grid; grid-template-columns: 1.8rem minmax(0, 1fr); gap: 0.65rem; padding: 0.9rem; border: 1px solid var(--structure); border-radius: var(--radius-control); background: var(--surface-elevated); }
+.productNumber { color: var(--signal-hover); font: 0.7rem var(--font-mono); }
+.productCardBody { min-width: 0; }
+.productCardTop { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
+.productCardTop h3 { margin: 0; font-size: 0.96rem; letter-spacing: -0.025em; }
+.productCardTop > strong { flex: 0 0 auto; color: var(--signal-hover); font: 0.84rem var(--font-mono); }
+.priority { display: inline-block; margin-top: 0.28rem; color: var(--ink-muted); font: 0.6rem var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.reasonLabel { margin: 0.8rem 0 0.15rem; color: var(--ink-muted); font: 0.6rem var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.reason { margin: 0; color: var(--ink-muted); font-size: 0.76rem; line-height: 1.5; }
+.productCardBody > a, .bundleNotNeeded a, .resultActions a { display: inline-flex; align-items: center; gap: 0.3rem; color: var(--signal-hover); font-size: 0.74rem; font-weight: 600; text-decoration: none; }
+.productCardBody > a { margin-top: 0.7rem; }
+.productCardBody > a:hover, .bundleNotNeeded a:hover, .resultActions a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.bundleCard { display: grid; gap: 0.55rem; padding: 1rem; border: 1px solid var(--signal); border-radius: var(--radius-card); background: var(--signal-soft); }
+.bundleCard h3 { margin: 0.15rem 0 0; font-size: 1.1rem; letter-spacing: -0.035em; }
+.bundleReason, .bundleNote, .lowWeight, .bundleNotNeeded { margin: 0; color: var(--ink-muted); font-size: 0.76rem; line-height: 1.5; }
+.priceCompare { display: grid; gap: 0; margin: 0.35rem 0 0; border-top: 1px solid color-mix(in srgb, var(--signal) 42%, var(--structure)); }
+.priceCompare div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid color-mix(in srgb, var(--signal) 42%, var(--structure)); }
+.priceCompare dt { color: var(--ink-muted); font-size: 0.72rem; }.priceCompare dd { margin: 0; color: var(--ink); font: 0.76rem var(--font-mono); }
+.bundleDelta { margin: 0.15rem 0 0; color: var(--signal-hover); font-size: 0.82rem; font-weight: 700; }
+.bundleButton { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 2.6rem; margin-top: 0.25rem; padding: 0.65rem 0.8rem; border: 1px solid var(--signal); border-radius: var(--radius-control); background: var(--surface-elevated); color: var(--ink); font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+.bundleButton:hover { background: var(--canvas); }
+.bundleNotNeeded { padding: 0.9rem; border-top: 1px solid var(--structure); border-bottom: 1px solid var(--structure); }
+.tradeoffs { padding-top: 0.1rem; }.tradeoffs ul { display: grid; gap: 0.45rem; margin: 0.65rem 0 0; padding: 0; list-style: none; }.tradeoffs li { display: flex; align-items: start; gap: 0.45rem; color: var(--ink-muted); font-size: 0.74rem; line-height: 1.45; }.tradeoffs li svg { flex: 0 0 auto; margin-top: 0.1rem; color: var(--signal); }
+.lowWeight { padding-top: 0.1rem; }
+.resultActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; padding-top: 0.2rem; }
+.resultActions button, .resultActions a { display: inline-flex; align-items: center; justify-content: center; gap: 0.32rem; min-width: 0; min-height: 2.45rem; padding: 0.55rem 0.65rem; border: 1px solid var(--structure-strong); border-radius: var(--radius-control); background: transparent; color: var(--ink); font-size: 0.7rem; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; }
+.resultActions button:hover, .resultActions a:hover { background: var(--surface-2); text-decoration: none; }
+.resultActions .addRecommended { grid-column: 1 / -1; border-color: var(--signal); background: var(--signal); color: var(--canvas); }.resultActions .addRecommended:hover { background: var(--signal-hover); }
+.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+@keyframes advisor-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .loadingMark { animation: none; } }
+@media (max-width: 900px) { .hero, .advisorGrid { grid-template-columns: 1fr; }.intro { max-width: 52ch; }.guidancePanel { min-height: auto; } }
+@media (max-width: 760px) { .main { width: min(100% - 1.5rem, 92rem); padding: 2rem 0 3.5rem; }.hero { gap: 1.25rem; padding-bottom: 2.25rem; }.hero h1 { max-width: 12ch; font-size: clamp(2.5rem, 12vw, 4.2rem); }.advisorGrid { padding-top: 1.25rem; }.checkboxGrid { grid-template-columns: 1fr; }.resultActions { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 760px) { .matchingLens { margin-top: 2.5rem; }.lensGrid { grid-template-columns: 1fr; }.lensItem { min-height: 0; } }

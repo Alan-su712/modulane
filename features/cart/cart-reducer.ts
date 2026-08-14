@@ -7,6 +7,7 @@ export type CartNotice = "included-in-all-access" | null;
 
 export type CartFeedback =
   | { kind: "added"; slug: ProductSlug }
+  | { kind: "recommended-added"; slugs: ProductSlug[] }
   | { kind: "bundle-replaced"; previousItems: ProductSlug[] }
   | { kind: "bundle-switched"; previousItems: ProductSlug[] }
   | { kind: "included-in-all-access"; slug: ProductSlug }
@@ -23,6 +24,7 @@ export type CartState = {
 
 export type CartAction =
   | { type: "add"; slug: ProductSlug }
+  | { type: "add-recommended-products"; slugs: ProductSlug[] }
   | { type: "switch-to-bundle" }
   | { type: "remove"; slug: ProductSlug }
   | { type: "hydrate"; items: ProductSlug[] }
@@ -48,6 +50,20 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
 
   if (action.type === "hydrate") {
     return { items: action.items, notice: null, feedback: null, hydrated: true, undoItems: null };
+  }
+
+  if (action.type === "add-recommended-products") {
+    const requested = [...new Set(action.slugs)].filter((slug) => slug !== bundleSlug);
+    if (!requested.length) return state;
+
+    if (state.items.includes(bundleSlug)) {
+      return { ...state, notice: "included-in-all-access", feedback: { kind: "included-in-all-access", slug: requested[0] }, undoItems: null };
+    }
+
+    const added = requested.filter((slug) => !state.items.includes(slug));
+    if (!added.length) return { ...state, notice: null, feedback: { kind: "already-in-cart", slug: requested[0] }, undoItems: null };
+
+    return { items: [...state.items, ...added], notice: null, feedback: { kind: "recommended-added", slugs: added }, hydrated: state.hydrated, undoItems: [...state.items] };
   }
 
   if (action.type === "remove") {

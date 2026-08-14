@@ -3,6 +3,8 @@
 .eyebrow { margin: 0; color: var(--signal-hover); font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; }
 .pageHeader h1 { margin: 0; font-size: clamp(2.4rem, 4.6vw, 4.2rem); letter-spacing: -0.06em; line-height: 1; }
 .intro { color: var(--ink-muted); font-size: 1rem; line-height: 1.6; max-width: 46ch; }
+.advisorLink { display: inline-flex; align-items: center; gap: 0.35rem; width: fit-content; margin-top: 0.4rem; color: var(--signal-hover); font-size: 0.78rem; font-weight: 600; text-decoration: none; }
+.advisorLink:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 
 .featured { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 4vw, 4rem); align-items: center; padding: 3.5rem 0; }
 .featuredCopy { display: grid; gap: 0.4rem; align-content: center; }

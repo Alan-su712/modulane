@@ -22,7 +22,7 @@ export function ProductCatalog({ locale, initialCategory = "all", title, intro }
   const { add } = useCart();
 
   return <main className={styles.main}>
-    <header className={styles.pageHeader}><p className={styles.eyebrow}>{zh ? "\u4ea7\u54c1\u76ee\u5f55" : "Product catalog"}</p><h1>{title}</h1><span className={styles.intro}>{intro}</span></header>
+    <header className={styles.pageHeader}><p className={styles.eyebrow}>{zh ? "\u4ea7\u54c1\u76ee\u5f55" : "Product catalog"}</p><h1>{title}</h1><span className={styles.intro}>{intro}</span>{initialCategory === "all" && <Link className={styles.advisorLink} href={localePath(locale, "/ai-advisor")}>{zh ? "不确定哪套产品适合？咨询 AI 产品顾问" : "Not sure what fits? Ask AI Product Advisor"}<ArrowRight aria-hidden="true" size={14} /></Link>}</header>
 
     {initialCategory === "all" && <section className={styles.featured} aria-label={zh ? "\u63a8\u8350" : "Recommended"}>
       <div className={styles.featuredCopy}>

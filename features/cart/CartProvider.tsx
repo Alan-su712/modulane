@@ -13,6 +13,7 @@ type CartContextValue = {
   notice: "included-in-all-access" | null;
   feedback: import("./cart-reducer").CartFeedback;
   add: (slug: ProductSlug) => void;
+  addRecommendedProducts: (slugs: ProductSlug[]) => void;
   switchToBundle: () => void;
   remove: (slug: ProductSlug) => void;
   clearNotice: () => void;
@@ -48,6 +49,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     notice: state.notice,
     feedback: state.feedback,
     add: (slug) => dispatchCartAction({ type: "add", slug }),
+    addRecommendedProducts: (slugs) => dispatch({ type: "add-recommended-products", slugs }),
     switchToBundle: () => dispatch({ type: "switch-to-bundle" }),
     remove: (slug) => dispatchCartAction({ type: "remove", slug }),
     clearNotice: () => dispatch({ type: "clear-notice" }),

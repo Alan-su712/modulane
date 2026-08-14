@@ -85,3 +85,28 @@ test("support naming, one-line heading, and all-access benefit placement", async
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   }
 });
+
+test("all-access value and release grids use card rounding", async ({ page }) => {
+  await page.goto("/en/products/all-access");
+
+  for (const selector of ["main > section[class*=compare]", "main > section[class*=section] [class*=facts]"]) {
+    const grid = page.locator(selector).first();
+    await expect(grid).toBeVisible();
+    expect(await grid.evaluate((element) => Number.parseFloat(getComputedStyle(element).borderTopLeftRadius))).toBeGreaterThan(0);
+  }
+});
+
+test("all-access bottom section exposes six individual product entry points", async ({ page }) => {
+  await page.goto("/en/products/all-access");
+
+  const products = page.getByTestId("all-access-single-products");
+  await expect(products).toBeVisible();
+  await expect(products.getByRole("link")).toHaveCount(6);
+  await expect(products).toContainText("SaaS Launch Kit");
+  await expect(products).toContainText("Metric Dashboard");
+  await expect(products).toContainText("AI Startup Kit");
+  await expect(products).toContainText("Developer Tool Kit");
+  await expect(products).toContainText("Fintech Launch");
+  await expect(products).toContainText("Admin Workspace");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});

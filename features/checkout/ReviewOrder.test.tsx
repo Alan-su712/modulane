@@ -11,8 +11,8 @@ function CartSeed() {
   return <div>{individualSlugs.map((slug) => <button key={slug} onClick={() => add(slug)} type="button">Seed {slug}</button>)}</div>;
 }
 
-function renderReview() {
-  return render(<CartProvider><CartSeed /><ReviewOrder locale="en" /></CartProvider>);
+function renderReview({ showTestPaymentHint = false }: { showTestPaymentHint?: boolean } = {}) {
+  return render(<CartProvider><CartSeed /><ReviewOrder locale="en" showTestPaymentHint={showTestPaymentHint} /></CartProvider>);
 }
 
 async function seedAllProducts() {
@@ -87,5 +87,19 @@ describe("Review Order 计划通推荐", () => {
     expect(screen.queryByText("Enter a valid email address.")).not.toBeInTheDocument();
     expect(input).toHaveAttribute("aria-invalid", "false");
     expect(input).not.toHaveAttribute("aria-describedby");
+  });
+
+  it("在测试支付模式下显示测试卡提示", async () => {
+    renderReview({ showTestPaymentHint: true });
+    await seedOneProduct();
+
+    expect(screen.getByTestId("test-payment-hint")).toHaveTextContent("4242 4242 4242 4242");
+  });
+
+  it("正式支付模式不显示测试卡提示", async () => {
+    renderReview();
+    await seedOneProduct();
+
+    expect(screen.queryByTestId("test-payment-hint")).not.toBeInTheDocument();
   });
 });

@@ -65,4 +65,19 @@ describe("购物车反馈提示", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Modulane All-Access Bundle");
     expect(screen.getByRole("button", { name: "Undo" })).toBeInTheDocument();
   });
+
+  it("批量推荐只显示一次推荐产品反馈", () => {
+    render(<CartToast feedback={{ kind: "recommended-added", slugs: ["metric-dashboard", "admin-workspace"] }} locale="en" onClose={vi.fn()} onOpenCart={vi.fn()} onUndo={vi.fn()} />);
+
+    expect(screen.getByRole("status")).toHaveTextContent("Recommended setup added");
+    expect(screen.getByRole("status")).toHaveTextContent("Metric Dashboard");
+    expect(screen.getByRole("status")).toHaveTextContent("Admin Workspace");
+    expect(screen.getByRole("button", { name: "Undo" })).toBeInTheDocument();
+  });
+
+  it("批量推荐显示中文单一反馈", () => {
+    render(<CartToast feedback={{ kind: "recommended-added", slugs: ["metric-dashboard", "admin-workspace"] }} locale="zh" onClose={vi.fn()} onOpenCart={vi.fn()} onUndo={vi.fn()} />);
+
+    expect(screen.getByRole("status")).toHaveTextContent("推荐产品已加入购物车");
+  });
 });
