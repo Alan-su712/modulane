@@ -10,6 +10,12 @@ export async function POST(request: Request) {
     const checkout = await startServerCheckout(await request.json(), new URL(request.url).origin);
     return NextResponse.json({ url: checkout.url });
   } catch (error) {
+    const httpStatus = error instanceof CheckoutValidationError ? 400 : 500;
+    console.error("checkout_diagnostic", {
+      stage: "route_response",
+      category: error instanceof CheckoutValidationError ? "validation" : "checkout",
+      httpStatus,
+    });
     if (error instanceof CheckoutValidationError) {
       return NextResponse.json({ message: "结算信息无效。" }, { status: 400 });
     }
