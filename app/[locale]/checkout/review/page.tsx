@@ -14,5 +14,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function ReviewOrderRoute({ params }: { params: Promise<{ locale: string }> }) {
   const locale = getLocale((await params).locale);
   if (!locale) notFound();
-  return <SiteShell locale={locale} pathname="/checkout/review"><ReviewOrder locale={locale} /></SiteShell>;
+  const showTestPaymentHint = process.env.STRIPE_SECRET_KEY?.startsWith("sk_test_") === true;
+  return <SiteShell locale={locale} pathname="/checkout/review"><ReviewOrder locale={locale} showTestPaymentHint={showTestPaymentHint} /></SiteShell>;
 }
