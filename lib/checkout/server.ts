@@ -48,7 +48,7 @@ function createPublicReference() {
 }
 
 export function startServerCheckout(request: Parameters<typeof startCheckout>[0], origin: string) {
-  console.info("checkout_diagnostic", {
+  console.error("checkout_diagnostic", {
     stage: "request_start",
     originHost: getOriginHost(origin),
     stripeMode: getStripeMode(process.env.STRIPE_SECRET_KEY?.trim()),
@@ -60,10 +60,10 @@ export function startServerCheckout(request: Parameters<typeof startCheckout>[0]
 
   return startCheckout(request, origin, {
     createOrder: async (draft) => {
-      console.info("checkout_diagnostic", { stage: "supabase_order_create_start" });
+      console.error("checkout_diagnostic", { stage: "supabase_order_create_start" });
       try {
         const order = await repository.create(draft);
-        console.info("checkout_diagnostic", { stage: "supabase_order_create_success", status: order.status });
+        console.error("checkout_diagnostic", { stage: "supabase_order_create_success", status: order.status });
         return order;
       } catch (error) {
         logCheckoutFailure("supabase_order_create_failure", error, "supabase");
@@ -72,10 +72,10 @@ export function startServerCheckout(request: Parameters<typeof startCheckout>[0]
     },
     createPublicReference,
     createStripeSession: async (input) => {
-      console.info("checkout_diagnostic", { stage: "stripe_session_create_start", mode: input.mode });
+      console.error("checkout_diagnostic", { stage: "stripe_session_create_start", mode: input.mode });
       try {
         const session = await createHostedCheckoutSession(input);
-        console.info("checkout_diagnostic", { stage: "stripe_session_create_success", hasUrl: Boolean(session.url) });
+        console.error("checkout_diagnostic", { stage: "stripe_session_create_success", hasUrl: Boolean(session.url) });
         return session;
       } catch (error) {
         logCheckoutFailure("stripe_session_create_failure", error, "stripe");
@@ -83,10 +83,10 @@ export function startServerCheckout(request: Parameters<typeof startCheckout>[0]
       }
     },
     attachCheckoutSession: async (orderId, sessionId) => {
-      console.info("checkout_diagnostic", { stage: "supabase_session_attach_start" });
+      console.error("checkout_diagnostic", { stage: "supabase_session_attach_start" });
       try {
         const result = await repository.attachCheckoutSession(orderId, sessionId);
-        console.info("checkout_diagnostic", { stage: "supabase_session_attach_success" });
+        console.error("checkout_diagnostic", { stage: "supabase_session_attach_success" });
         return result;
       } catch (error) {
         logCheckoutFailure("supabase_session_attach_failure", error, "supabase");
@@ -94,10 +94,10 @@ export function startServerCheckout(request: Parameters<typeof startCheckout>[0]
       }
     },
     updateOrderStatus: async (orderId, currentStatus, nextStatus) => {
-      console.info("checkout_diagnostic", { stage: "supabase_status_transition_start", from: currentStatus, to: nextStatus });
+      console.error("checkout_diagnostic", { stage: "supabase_status_transition_start", from: currentStatus, to: nextStatus });
       try {
         const result = await repository.updateStatus(orderId, currentStatus, nextStatus);
-        console.info("checkout_diagnostic", { stage: "supabase_status_transition_success", to: nextStatus });
+        console.error("checkout_diagnostic", { stage: "supabase_status_transition_success", to: nextStatus });
         return result;
       } catch (error) {
         logCheckoutFailure("supabase_status_transition_failure", error, "supabase");
