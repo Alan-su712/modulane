@@ -6,8 +6,16 @@ import { startServerCheckout } from "../../../lib/checkout/server";
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
+  console.error("checkout_diagnostic", {
+    stage: "route_request_start",
+    contentType: request.headers.get("content-type")?.split(";", 1)[0] ?? "missing",
+  });
+
   try {
-    const checkout = await startServerCheckout(await request.json(), new URL(request.url).origin);
+    const payload = await request.json();
+    console.error("checkout_diagnostic", { stage: "route_request_parsed" });
+    const checkout = await startServerCheckout(payload, new URL(request.url).origin);
+    console.error("checkout_diagnostic", { stage: "route_response_success", hasUrl: Boolean(checkout.url) });
     return NextResponse.json({ url: checkout.url });
   } catch (error) {
     const httpStatus = error instanceof CheckoutValidationError ? 400 : 500;
