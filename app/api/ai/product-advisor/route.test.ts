@@ -101,30 +101,6 @@ describe("AI 产品顾问 Route Handler", () => {
     expect(JSON.stringify(body)).not.toContain("DeepSeek");
   });
 
-  it("只在本地 server console 输出安全诊断字段", async () => {
-    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    mocks.runProductAdvisor.mockRejectedValueOnce(new mocks.AdvisorUnavailableError("network", {
-      provider: "deepseek",
-      stage: "request",
-      category: "network",
-    }));
-
-    const response = await POST(makeRequest({
-      locale: "en",
-      projectBrief: "A B2B analytics product with a launch site.",
-      priorities: ["analytics"],
-    }, { "x-forwarded-for": "route-test-diagnostic" }));
-
-    expect(response.status).toBe(503);
-    expect(consoleSpy).toHaveBeenCalledWith("[P4A] DeepSeek diagnostic", {
-      provider: "deepseek",
-      stage: "request",
-      category: "network",
-    });
-    expect(JSON.stringify(consoleSpy.mock.calls)).not.toContain("Authorization");
-    expect(JSON.stringify(consoleSpy.mock.calls)).not.toContain("projectBrief");
-  });
-
   it("同一客户端超过五次请求后返回安全限流状态", async () => {
     mocks.runProductAdvisor.mockResolvedValue(validResult);
 

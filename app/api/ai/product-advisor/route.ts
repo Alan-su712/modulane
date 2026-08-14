@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { checkAdvisorRateLimit } from "../../../../lib/ai/advisor-rate-limit";
 import { parseAdvisorRequest } from "../../../../lib/ai/product-advisor-contract";
-import { AdvisorUnavailableError, runProductAdvisor } from "../../../../lib/ai/product-advisor-server";
+import { runProductAdvisor } from "../../../../lib/ai/product-advisor-server";
 
 export const runtime = "nodejs";
 export const maxDuration = 15;
@@ -40,10 +40,7 @@ export async function POST(request: Request) {
   try {
     const result = await runProductAdvisor(parsed.value);
     return NextResponse.json(result);
-  } catch (error) {
-    if (process.env.NODE_ENV === "development" && error instanceof AdvisorUnavailableError && error.diagnostic) {
-      console.error("[P4A] DeepSeek diagnostic", error.diagnostic);
-    }
+  } catch {
     return unavailableResponse();
   }
 }
