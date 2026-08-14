@@ -11,6 +11,11 @@ function getStripeMode(value: string | undefined) {
   return "invalid";
 }
 
+function getSupabaseSecretKeyFormat(value: string | undefined) {
+  if (!value) return "missing";
+  return value.startsWith("sb_secret_") ? "sb_secret" : "unexpected";
+}
+
 function getSafeErrorDetails(error: unknown, category: "supabase" | "stripe" | "internal") {
   if (!error || typeof error !== "object") return { category };
 
@@ -54,9 +59,16 @@ export function startServerCheckout(request: Parameters<typeof startCheckout>[0]
     stripeMode: getStripeMode(process.env.STRIPE_SECRET_KEY?.trim()),
     supabaseUrlPresent: Boolean(process.env.SUPABASE_URL?.trim()),
     supabaseSecretKeyPresent: Boolean(process.env.SUPABASE_SECRET_KEY?.trim()),
+    supabaseSecretKeyFormat: getSupabaseSecretKeyFormat(process.env.SUPABASE_SECRET_KEY?.trim()),
   });
 
-  const repository = createOrderRepository();
+  let repository: ReturnType<typeof createOrderRepository>;
+  try {
+    repository = createOrderRepository();
+  } catch (error) {
+    logCheckoutFailure("supabase_repository_init_failure", error, "supabase");
+    throw error;
+  }
 
   return startCheckout(request, origin, {
     createOrder: async (draft) => {
